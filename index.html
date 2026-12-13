@@ -137,6 +137,15 @@ tbody tr:hover{background:rgba(255,255,255,.018)}
 .day .dh{display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid var(--line);flex-wrap:wrap}
 .day .dh b{font-size:14px}
 .notes2{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:12px 16px;border-top:1px solid var(--line)}
+.cattabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:10px}.cattabs button{display:flex;align-items:center;gap:6px;border:1px solid var(--line2);background:var(--bg2);border-radius:10px;padding:7px 12px;font-size:12.5px;cursor:pointer;color:var(--ink2);white-space:nowrap}.cattabs button span{font-size:15px}.cattabs button em{font-style:normal;font-size:10.5px;background:var(--line);border-radius:8px;padding:1px 6px;color:var(--ink2)}.cattabs button.on{border-color:var(--acc);color:var(--ink);background:var(--acc-bg)}
+.shop>div{min-width:0}.shop>.card{min-width:0}.shbar{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}.shbar input{flex:1;min-width:160px}.shbar select{width:auto}
+.featured{border:1px solid #f5c54233;background:linear-gradient(135deg,#f5c54212,transparent 60%);border-radius:14px;padding:12px;margin-bottom:14px}.fh{font-weight:700;margin-bottom:10px}.fitems{grid-template-columns:repeat(3,1fr)!important}
+.item .rtop{position:absolute;left:0;right:0;top:0;height:3px;border-radius:12px 12px 0 0;background:var(--rc)}.item{overflow:hidden}.item:hover{border-color:var(--rc)}.item .pv{display:flex;justify-content:center}.item .pv .av{box-shadow:0 0 0 2px var(--bg2),0 0 18px -4px var(--rc)}
+.item.wear{border-color:var(--up)}.item .own.eq{color:var(--up)}.item .row2{display:flex;gap:6px;margin-top:8px}.item .row2 .btn{flex:1;margin:0}.item .buy{font-weight:700}.item .rar{font-size:10.5px;color:var(--ink2);text-transform:none;letter-spacing:0;font-weight:500}.item .rar span{font-weight:700}
+.item.big .nm{font-size:14px}
+.stage-av{display:flex;justify-content:center}.stage-st{font-size:12px;margin-top:8px;padding:6px 8px;border-radius:8px;background:var(--bg);color:var(--ink2)}.stage-st.nw{color:var(--acc)}.stage-st.lk{color:#f59e0b}
+.wearing{text-align:left;margin-top:12px}.wchip{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;border:1px solid var(--rc);border-radius:12px;padding:2px 4px 2px 9px;margin:0 4px 4px 0}.wchip button{border:0;background:transparent;color:var(--ink2);cursor:pointer;font-size:14px;line-height:1;padding:0 3px}
+@media(max-width:860px){.fitems{grid-template-columns:1fr 1fr!important}}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chip{padding:4px 10px;border-radius:99px;border:1px solid var(--line2);cursor:pointer;font-size:12px;color:var(--ink2);user-select:none;background:var(--bg2);font-weight:500}
 .chip.on{background:var(--acc-bg);border-color:var(--acc);color:var(--acc)}
@@ -176,6 +185,10 @@ tbody tr:hover{background:rgba(255,255,255,.018)}
 .avb{display:grid;grid-template-columns:180px 1fr;gap:18px}@media(max-width:700px){.avb{grid-template-columns:1fr}}
 .avopt{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}.avopt button{border:1px solid var(--line2);background:var(--bg2);border-radius:8px;padding:4px 8px;cursor:pointer;font-size:12px;color:var(--ink2)}.avopt button.on{border-color:var(--acc);color:var(--acc);background:var(--acc-bg)}
 .mechip{display:flex;align-items:center;gap:8px;padding:3px 10px 3px 3px;border:1px solid var(--line);border-radius:22px;color:var(--ink);text-decoration:none;flex:none;background:var(--bg)}.mechip:hover{border-color:var(--acc)}.mechip .nm{font-size:12.5px;font-weight:600;white-space:nowrap}.mechip .av.ph{display:inline-flex;align-items:center;justify-content:center;background:var(--bg3,#1b2230);color:var(--ink2)}.mechip .av.ph svg{width:18px;height:18px}
+.avw{position:relative;display:inline-block;line-height:0;flex:none}.lvl{position:absolute;right:-3px;bottom:-3px;min-width:16px;height:16px;padding:0 3px;border-radius:9px;background:var(--bg);border:1.5px solid var(--lc);color:var(--lc);font-size:9.5px;font-weight:800;line-height:13px;text-align:center;box-sizing:border-box}.lvl.big{min-width:30px;height:30px;font-size:14px;line-height:26px;border-width:2.5px;border-radius:16px;right:-2px;bottom:-2px}
+.lvbar{height:10px;border-radius:6px;background:var(--line);overflow:hidden;margin:12px 0}.lvbar i{display:block;height:100%;border-radius:6px}
+.lvparts{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}.lvparts div{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px;text-align:center}.lvparts b{display:block;font-size:15px}.lvparts span{font-size:11px;color:var(--ink2)}
+@media(max-width:700px){.lvparts{grid-template-columns:repeat(3,1fr)}}
 .crt{font-size:9.5px;font-weight:800;letter-spacing:.07em;padding:2px 6px;border-radius:5px;margin-left:6px;vertical-align:1px;color:#061a12;background:linear-gradient(90deg,#2fd18f,#5aa6ff);white-space:nowrap}.crt.big{font-size:12px;padding:4px 9px;vertical-align:5px;box-shadow:0 0 14px #2fd18f55}.crt-line{font-size:12px;font-weight:600;color:#2fd18f;margin:-2px 0 4px}
 .item.excl{border-color:#2fd18f66;background:linear-gradient(180deg,#2fd18f14,transparent)}
 .adm{font-size:9px;font-weight:800;letter-spacing:.06em;color:#f5c542;border:1px solid #f5c54255;border-radius:4px;padding:1px 4px;margin-left:6px;vertical-align:1px}
@@ -188,6 +201,9 @@ tbody tr:hover{background:rgba(255,255,255,.018)}
 .avopt .sw{width:24px;height:24px;padding:0;border-radius:50%}.avopt .sw.on{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--acc)}
 .badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}.bdg{border:1px solid var(--line);border-radius:12px;padding:12px;text-align:center;background:var(--bg2)}.bdg .ic{font-size:26px;line-height:1;margin-bottom:6px}.bdg b{display:block;font-size:12.5px}.bdg span{font-size:11px;color:var(--ink3)}.bdg.off{opacity:.35;filter:grayscale(1)}
 .prof-h{display:flex;gap:18px;align-items:center;flex-wrap:wrap}.prof-h h1{margin:0}.wkbar{display:grid;grid-template-columns:110px 1fr 90px;gap:10px;align-items:center;font-size:12px;margin:5px 0}.wkbar .t{height:10px;border-radius:5px;background:var(--line)}.wkbar .t i{display:block;height:100%;border-radius:5px}
+.sbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:12px;margin:-2px 0 10px}.sdots{display:flex;gap:4px}.sdots i{width:22px;height:6px;border-radius:3px;background:var(--line2)}.sdots i.done{background:var(--acc)}.sdots i.now{background:linear-gradient(90deg,var(--acc),var(--line2))}
+.hof,.award,.fi{display:flex;align-items:center;gap:9px;padding:8px 0;border-bottom:1px solid var(--line);color:inherit;text-decoration:none}.hof:last-child,.award:last-child,.fi:last-child{border-bottom:0}.hof{cursor:pointer}.hof:hover .nm b{color:var(--acc)}.hof .nm,.award .nm,.fi .nm{flex:1;min-width:0;font-size:12.5px}
+.hof .sn{font-size:11px;font-weight:800;color:#f5c542;background:#f5c5421a;border-radius:5px;padding:2px 6px}.aic{font-size:18px;width:24px;text-align:center}.feed{max-height:330px;overflow:auto}
 .lg-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}.lg-tabs button{border:1px solid var(--line2);background:transparent;border-radius:999px;padding:6px 14px;cursor:pointer;color:var(--ink2);font-weight:600}.lg-tabs button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .seg{display:inline-flex;border:1px solid var(--line2);border-radius:9px;overflow:hidden}.seg a{padding:6px 12px;color:var(--ink2);font-size:12px;text-decoration:none}.seg a.on{background:var(--acc-bg);color:var(--acc);font-weight:600}.seg button{border:0;background:transparent;padding:6px 12px;cursor:pointer;color:var(--ink2);font-size:12px}.seg button+button{border-left:1px solid var(--line2)}.seg button.on{background:var(--acc-bg);color:var(--acc);font-weight:600}
 .lb-card{padding:16px 18px}.lb-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
@@ -223,7 +239,7 @@ details.card summary{cursor:pointer;list-style:none}details.card summary::-webki
 <script>
 'use strict';
 /* ===== Change the app name here (also <title>, <meta apple-mobile-web-app-title> and manifest.webmanifest) ===== */
-const APP_NAME='Zenith Desk',APP_VER='2026.12.13-16';
+const APP_NAME='Zenith Desk',APP_VER='2026.12.13-18';
 document.title=APP_NAME;document.getElementById('brandName').innerHTML=APP_NAME.replace(/^(\S+)\s(.+)$/,'$1<span style="font-weight:400;color:var(--ink2)"> $2</span>');
 const IC={
  trade:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3v4M6 17v4M4 7h4v10H4zM18 3v6M18 15v6M16 9h4v6h-4zM12 6v3M12 15v3M10 9h4v6h-4z"/></svg>',
@@ -700,14 +716,21 @@ async function leaguePost(){if(!ME||!sb||lgBusy||S.settings.broker!=='league')re
   const {error}=await sb.from('comp_trades').upsert(rows,{onConflict:'user_id,client_id',ignoreDuplicates:true});
   if(!error){todo.forEach(t=>t.posted=true);save();lgAt=0}lgBusy=false}
 let lgSel=localStorage.getItem('zenithdesk.leagueSel')||'',lgSeason=null,lgRows=null,lgList=null,lgAt=0,lgScope=localStorage.getItem('zenithdesk.lgScope')||'league',lgNoRank=false;
-let lgBots=null;
+let lgBots=null,lgInfo=null,lgFeed=null,lgAwards=null,lgAwWeek=null;
+const ago=ts=>{const m=Math.round((Date.now()-Date.parse(ts))/6e4);return m<60?m+' min ago':m<1440?Math.round(m/60)+' h ago':Math.round(m/1440)+' d ago'};
+const addDays=(d,n)=>{const[y,m,dd]=d.split('-').map(Number);return new Date(Date.UTC(y,m-1,dd+n)).toISOString().slice(0,10)};
 async function leagueLoad(){if(!ME)return;const {data}=await sb.from('leagues').select('id,name,code,owner').order('created_at');lgList=data||[];
   if(lgSel||lgList[0]){const lid=lgList.find(l=>l.id===lgSel)?lgSel:lgList[0]?.id;const [bs,lb]=await Promise.all([sb.from('bots').select('id,username,avatar,strategy,about'),sb.from('league_bots').select('bot_id').eq('league_id',lid)]);
     lgBots=bs.error?null:(bs.data||[]).map(b=>({...b,on:!!(lb.data||[]).find(x=>x.bot_id===b.id)}))}
   if(!lgList.find(l=>l.id===lgSel))lgSel=lgList[0]?.id||'';
-  const season=lgSeason==='all'?null:(lgSeason||seasonOf());
+  if(lgSel){const prevW=addDays(seasonOf(),-7);const [si,fd,aw]=await Promise.all([sb.rpc('league_seasons',{p_league:lgSel}),sb.rpc('league_feed',{p_league:lgSel}),sb.rpc('league_awards',{p_league:lgSel,p_week:prevW})]);
+    lgInfo=si.error?null:si.data;lgFeed=fd.error?null:fd.data||[];lgAwards=aw.error?null:aw.data;lgAwWeek=prevW}else{lgInfo=lgFeed=lgAwards=null}
+  if(lgScope==='friends'&&(lgSeason==='season'||/^s\d/.test(lgSeason||'')))lgSeason=seasonOf();
+  if(lgScope==='league'&&lgSel&&lgInfo&&(lgSeason==='season'||/^s\d/.test(lgSeason||''))){const ss=lgInfo.seasons||[];const S0=lgSeason==='season'?ss[ss.length-1]:ss.find(x=>'s'+x.n===lgSeason);
+    if(S0){const r=await sb.rpc('rankings_range',{p_league:lgSel,p_from:S0.start,p_to:S0.end});lgRows=r.data||[];lgAt=Date.now();fetchLevels(lgRows.map(x=>x.user_id));return}}
+  const season=lgSeason==='all'||lgSeason==='season'||/^s\d/.test(lgSeason||'')?(lgSeason==='all'?null:seasonOf()):(lgSeason||seasonOf());
   if(lgSel||lgScope==='friends'){let r=lgNoRank?{error:1}:await sb.rpc('rankings',{p_league:lgScope==='friends'?null:lgSel,p_season:season});
-    if(r.error){lgNoRank=true;r=lgSel&&season?await sb.rpc('leaderboard',{p_league:lgSel,p_season:season}):{data:[]}}lgRows=r.data||[]}else lgRows=[];lgAt=Date.now()}
+    if(r.error){lgNoRank=true;r=lgSel&&season?await sb.rpc('leaderboard',{p_league:lgSel,p_season:season}):{data:[]}}lgRows=r.data||[]}else lgRows=[];lgAt=Date.now();fetchLevels(lgRows.map(x=>x.user_id))}
 const viewLiga=v=>{const inL=S.settings.broker==='league';const cur=seasonOf();lgSeason=lgSeason||cur;
   const wk=d=>{const[y,m,dd]=d.split('-').map(Number);const a=new Date(Date.UTC(y,m-1,dd)),b=new Date(Date.UTC(y,m-1,dd+4));const f=x=>x.toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'UTC'});return f(a)+' – '+f(b)};
   const prev=(()=>{const[y,m,d]=cur.split('-').map(Number);return new Date(Date.UTC(y,m-1,d-7)).toISOString().slice(0,10)})();
@@ -715,21 +738,34 @@ const viewLiga=v=>{const inL=S.settings.broker==='league';const cur=seasonOf();l
   const L=(lgList||[]).find(l=>l.id===lgSel);const rows=lgRows||[];const owner=L&&L.owner===ME.id;
   const mx=Math.max(.01,...rows.map(r=>Math.abs(+r.ret_pct)));
   const seg=(id,opts,val)=>`<div class="seg" id="${id}">${opts.map(([k,l])=>`<button data-v="${k}" class="${val===k?'on':''}">${l}</button>`).join('')}</div>`;
-  const periodLbl=lgSeason==='all'?'All time · average weekly return':lgSeason===cur?'This week · '+wk(cur):'Last week · '+wk(prev);
+  const SS=(lgScope==='league'&&lgInfo&&lgInfo.seasons)||[],curS=SS[SS.length-1],pickS=lgSeason==='season'?curS:SS.find(x=>'s'+x.n===lgSeason);
+  const fd=d=>{const[y,m,dd]=d.split('-').map(Number);return new Date(Date.UTC(y,m-1,dd)).toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'UTC'})};
+  const sRange=x=>fd(x.start)+' – '+fd(addDays(x.end,4));
+  const wkIn=curS?Math.min(lgInfo.weeks,Math.max(1,Math.round((Date.parse(cur)-Date.parse(curS.start))/6048e5)+1)):0;
+  const periodLbl=pickS?`Season ${pickS.n} · ${sRange(pickS)}${pickS===curS?` · week ${wkIn} of ${lgInfo.weeks}`:' · finished'}`:lgSeason==='all'?'All time · average weekly return':lgSeason===cur?'This week · '+wk(cur):'Last week · '+wk(prev);
   v.innerHTML=`<div class="page lg-page"><div class="ph"><div><h1>League</h1><div class="subt" style="margin-bottom:0">Same $10,000 every week · day trades only · ranked by % return</div></div>
    ${inL?'<span class="pill acc">● Trading in League mode</span>':'<button class="btn pri" id="goL">Trade in League mode</button>'}</div>
    ${(lgList||[]).length?`<div class="lg-tabs">${lgList.map(l=>`<button data-l="${l.id}" class="${lgScope==='league'&&l.id===lgSel?'on':''}">${esc(l.name)}</button>`).join('')}${lgNoRank?'':`<button data-l="friends" class="${lgScope==='friends'?'on':''}">All friends</button>`}</div>`:''}
    <div class="card lb-card">
     <div class="lb-head"><div><b style="font-size:15px">${lgScope==='friends'?'All friends':L?esc(L.name):'Leaderboard'}</b><div class="muted" style="font-size:12px">${periodLbl}</div></div>
-     ${seg('lwk',[[cur,'This week'],[prev,'Last week']].concat(lgNoRank?[]:[['all','All time']]),lgSeason)}</div>
-    ${!L&&lgScope==='league'?'<div class="empty"><b>No league yet</b>Create one below or join with a friend’s code.</div>':rows.length?`<table class="lb"><thead><tr><th></th><th>Trader</th><th>${lgSeason==='all'?'Avg week':'Return'}</th><th class="n">P&L</th><th class="n">Trades</th><th class="n">Win rate</th></tr></thead><tbody>${rows.map((r,i)=>{const rp=+r.ret_pct;return`<tr class="${r.user_id===ME.id?'me':''}">
+     ${seg('lwk',[[cur,'This week']].concat(curS?[['season','Season '+curS.n]]:[],[[prev,'Last week']],lgNoRank?[]:[['all','All time']]),pickS&&pickS!==curS?'':lgSeason)}</div>
+    ${curS&&(lgSeason==='season'||lgSeason===cur)?`<div class="sbar"><div class="sdots">${Array.from({length:lgInfo.weeks},(_,i)=>`<i class="${i<wkIn-1?'done':i===wkIn-1?'now':''}"></i>`).join('')}</div><span class="muted">Season ${curS.n} · week ${wkIn} of ${lgInfo.weeks} · standings reset after ${fd(addDays(curS.end,4))} · winner gets 👑 and +1,000 XP</span></div>`:''}
+    ${pickS&&pickS!==curS?`<div class="sbar"><span class="muted">Past season standings.</span> <a href="#liga" id="sback">Back to this week</a></div>`:''}
+    ${!L&&lgScope==='league'?'<div class="empty"><b>No league yet</b>Create one below or join with a friend’s code.</div>':rows.length?`<table class="lb"><thead><tr><th></th><th>Trader</th><th>${lgSeason==='all'?'Avg week':pickS?'Season return':'Return'}</th><th class="n">P&L</th><th class="n">Trades</th><th class="n">Win rate</th></tr></thead><tbody>${rows.map((r,i)=>{const rp=+r.ret_pct;return`<tr class="${r.user_id===ME.id?'me':''}">
       <td class="rk">${i<3&&+r.trades?['🥇','🥈','🥉'][i]:i+1}</td>
-      <td><a href="#perfil/${r.user_id}" class="who">${avatar(r.avatar,r.user_id,30)}<span><b>${esc(r.username)}</b>${r.is_bot?'<span class="bot">BOT</span>':creatorTag(r.user_id)}${r.user_id===ME.id?' <span class="muted" style="font-size:11px">you</span>':''}</span></a></td>
+      <td><a href="#perfil/${r.user_id}" class="who">${avatarLv(r.avatar,r.user_id,30)}<span><b>${esc(r.username)}</b>${r.is_bot?'<span class="bot">BOT</span>':creatorTag(r.user_id)}${r.user_id===ME.id?' <span class="muted" style="font-size:11px">you</span>':''}</span></a></td>
       <td style="min-width:150px"><div class="rbar"><span class="${cls(rp)}"><b>${pct(rp)}</b></span><i><em style="width:${Math.abs(rp)/mx*100}%;background:${rp>=0?'var(--up)':'var(--down)'}"></em></i></div></td>
       <td class="n ${cls(+r.pl)}">${s$(+r.pl)}</td><td class="n">${r.trades}</td><td class="n">${+r.trades?Math.round(r.wins/r.trades*100)+'%':'—'}</td></tr>`}).join('')}</tbody></table>`:'<div class="muted" style="padding:20px 0">Loading…</div>'}
    </div>
+   ${L&&lgScope==='league'&&lgInfo?`<div class="grid g3" style="margin-top:14px">
+    <div class="card"><h3>👑 Hall of champions</h3>${(()=>{const done=SS.filter(x=>x.finished).reverse();return done.length?done.map(x=>{const c=(x.podium||[])[0];return`<div class="hof" data-s="${x.n}"><span class="sn">S${x.n}</span>${c&&+c.pl>0?`${avatarLv(c.avatar,c.id,28)}<span class="nm"><b>${esc(c.username)}</b>${c.is_bot?'<span class="bot">BOT</span>':creatorTag(c.id)}<div class="muted" style="font-size:11px">${sRange(x)}</div></span><span class="${cls(+c.pl)}" style="font-weight:700">${s$(+c.pl)}</span>`:`<span class="nm muted">No champion · ${sRange(x)}</span>`}</div>`}).join(''):`<div class="muted" style="font-size:12.5px">The first champion is crowned when Season ${curS?curS.n:1} ends${curS?' on '+fd(addDays(curS.end,4)):''}. Win the season to get your name here.</div>`})()}</div>
+    <div class="card"><h3>🏆 Last week's awards</h3><div class="muted" style="font-size:11.5px;margin:-4px 0 8px">${wk(prev)}</div>${(()=>{const A=lgAwards||{};const it=[['champion','🥇','Week champion',x=>s$(+x.pl)],['best_trade','🎯','Best trade',x=>`${esc(x.sym)} ${s$(+x.pl)}`],['most_active','⚡','Most active',x=>`${x.n} trades`],['sharpshooter','🔫','Sharpshooter',x=>`${x.wr}% wins`]].filter(([k])=>A[k]);
+      return it.length?it.map(([k,ic,l,f])=>{const x=A[k];return`<a class="award" href="#perfil/${x.id}"><span class="aic">${ic}</span><span class="nm"><span class="muted" style="font-size:11px">${l}</span><div>${avatar(x.avatar,x.id,18)} <b>${esc(x.username)}</b>${x.is_bot?'<span class="bot">BOT</span>':''}</div></span><span style="font-weight:700">${f(x)}</span></a>`}).join(''):'<div class="muted" style="font-size:12.5px">No trades last week. Awards show up every Monday.</div>'})()}</div>
+    <div class="card"><h3>📣 League activity</h3><div class="feed">${(lgFeed||[]).length?(lgFeed||[]).slice(0,12).map(f=>`<div class="fi"><a href="#perfil/${f.user_id}">${avatar(f.avatar,f.user_id,22)}</a><span class="nm"><b>${esc(f.username)}</b>${f.is_bot?'<span class="bot">BOT</span>':''} <span class="muted">${f.dir==='short'?'shorted':'bought'}</span> ${logo(f.sym,14)}<b>${esc(f.sym)}</b><div class="muted" style="font-size:11px">${ago(f.close_ts)}</div></span><span class="${cls(+f.pl)}" style="font-weight:700">${s$(+f.pl)}</span></div>`).join(''):'<div class="muted" style="font-size:12.5px">Closed League trades from everyone in the league show up here.</div>'}</div></div>
+   </div>`:''}
    <div class="grid g3" style="margin-top:14px">
     ${L&&lgScope==='league'?`<div class="card"><h3>Invite friends</h3><div class="muted" style="font-size:12px;margin-bottom:8px">Send this code. They join under League → Join.</div><div style="display:flex;gap:8px;align-items:center"><span class="code">${esc(L.code)}</span><button class="btn sm" id="lcp">Copy</button></div>
+      ${lgInfo?`<div style="margin-top:14px"><div class="muted" style="font-size:12px;margin-bottom:6px">Season length${owner?'':' · set by the league creator'}</div>${owner?`<select id="lsw">${[1,2,4,8].map(n=>`<option value="${n}" ${lgInfo.weeks===n?'selected':''}>${n} week${n>1?'s':''}</option>`).join('')}</select>`:`<b>${lgInfo.weeks} week${lgInfo.weeks>1?'s':''}</b>`}</div>`:''}
       <button class="btn sm dangero" id="llv" style="margin-top:14px">Leave league</button></div>`:''}
     ${L&&lgScope==='league'?`<div class="card"><h3>Bots</h3><div class="muted" style="font-size:12px;margin-bottom:8px">${lgBots?owner?'Add bots to compete against. They trade the same live prices with simple, public rules.':'Only the league creator can add bots.':'Run the profiles SQL update in Supabase to turn on bots.'}</div>
       ${(lgBots||[]).map(b=>`<div class="botrow"><a href="#perfil/${b.id}" class="who">${avatar(b.avatar,b.id,26)}<span><b>${esc(b.username)}</b><span class="bot">BOT</span><div class="muted" style="font-size:11px">${esc(b.strategy)}</div></span></a>${owner?`<label class="tgl"><input type="checkbox" data-bot="${b.id}" ${b.on?'checked':''}><i></i></label>`:b.on?'<span class="pill acc" style="font-size:10px">In league</span>':''}</div>`).join('')}</div>`:''}
@@ -737,13 +773,16 @@ const viewLiga=v=>{const inL=S.settings.broker==='league';const cur=seasonOf();l
       <div style="display:flex;gap:8px;margin-top:8px"><input id="lname" maxlength="40" placeholder="New league name"><button class="btn" id="lmk">Create</button></div></div>
    </div>
    <details class="card" style="margin-top:14px"><summary><b>Rules</b> <span class="muted">· same for everyone, bots included</span></summary><ul class="ink2" style="margin:10px 0 0;padding-left:18px;line-height:1.8">
-     <li>Each week (Mon–Fri) starts fresh with <b>$10,000</b>.</li><li>Day trades only: positions close automatically at 3:55 PM ET.</li>
+     <li>Each week (Mon–Fri) starts fresh with <b>$10,000</b>.</li><li>A <b>season</b> is ${lgInfo?lgInfo.weeks:4} weeks: the season ranking adds up your weekly P&L, then resets. 1st, 2nd and 3rd get +1,000, +500 and +250 XP, and the winner joins the hall of champions.</li><li>Day trades only: positions close automatically at 3:55 PM ET.</li>
      <li>Orders fill only on live quotes during market hours. Manual prices are off.</li><li>2x margin, no commission, $0.01 slippage on market and stop orders.</li>
      <li>Your own risk limits still apply. Ranking: % return from closed trades.</li><li>Bots post their trades after the close (4:05 PM ET), computed from the same IEX prices.</li></ul></details></div>`;
   const q=id=>v.querySelector('#'+id);const reload=async()=>{lgRows=null;await leagueLoad();if(route()==='liga')V.liga(v)};
   if(q('goL'))q('goL').onclick=async()=>{await switchBroker('league');location.hash='operar'};
   v.querySelectorAll('.lg-tabs [data-l]').forEach(b=>b.onclick=()=>{const l=b.dataset.l;if(l==='friends'){lgScope='friends'}else{lgScope='league';lgSel=l;localStorage.setItem('zenithdesk.leagueSel',lgSel)}localStorage.setItem('zenithdesk.lgScope',lgScope);reload()});
   q('lwk').querySelectorAll('button').forEach(b=>b.onclick=()=>{lgSeason=b.dataset.v;reload()});
+  v.querySelectorAll('.hof[data-s]').forEach(el=>el.onclick=()=>{lgSeason='s'+el.dataset.s;reload()});
+  if(q('sback'))q('sback').onclick=e=>{e.preventDefault();lgSeason=cur;reload()};
+  if(q('lsw'))q('lsw').onchange=()=>{const n=+q('lsw').value;modal(`<h2>Change season length to ${n} week${n>1?'s':''}?</h2><div class="subt">A new season starts this week. Past weeks still count for All time.</div><div class="acts"><button class="btn" id="no">Cancel</button><button class="btn pri" id="ok">Start new season</button></div>`,m=>{m.querySelector('#no').onclick=()=>{closeModal();V.liga(v)};m.querySelector('#ok').onclick=async()=>{const {error}=await sb.rpc('set_league_season',{p_league:L.id,p_weeks:n});closeModal();if(error)return toast('Could not change',error.message,'down');toast('New season started',`${n} week${n>1?'s':''} per season`);lgSeason='season';reload()}})};
   if(q('lcp'))q('lcp').onclick=()=>{navigator.clipboard?.writeText(L.code);toast('Code copied',L.code)};
   v.querySelectorAll('[data-bot]').forEach(x=>x.onchange=async()=>{const {error}=await sb.rpc('set_league_bot',{p_league:L.id,p_bot:x.dataset.bot,p_on:x.checked});if(error){toast('Could not change bots',error.message,'down');x.checked=!x.checked;return}toast(x.checked?'Bot added':'Bot removed');if(x.checked)botsRun();reload()});
   q('lmk').onclick=async()=>{const n=q('lname').value.trim();if(n.length<2)return toast('Give the league a name');const {data,error}=await sb.rpc('create_league',{p_name:n});if(error)return toast('Could not create',error.message,'down');lgSel=data.id;lgScope='league';localStorage.setItem('zenithdesk.leagueSel',lgSel);await leagueLoad();V.liga(v);toast('League created','Invite code '+data.code)};
@@ -792,6 +831,15 @@ let OWNED=new Set(),IS_ADMIN=false,SHOP_OK=null,CREATORS=new Set();
 const isExcl=(k,v)=>EXCL.includes(k+':'+v);
 const creatorTag=(id,big)=>CREATORS.has(id)?`<span class="crt${big?' big':''}" title="Owner of Zenith Desk">✦ OWNER</span>`:'';
 const owns=(k,v)=>!isPaid(k,v)||IS_ADMIN||OWNED.has(k+':'+v);
+/* levels: XP comes from the server (levels RPC); level curve and titles live here */
+const LV={},LV_AT={};let LV_OK=null,lvT=null;
+const LV_TITLES=[[40,'Legend','#f59e0b'],[30,'Portfolio Manager','#a855f7'],[20,'Senior Trader','#ec4899'],[15,'Trader','#3b82f6'],[10,'Associate','#14b8a6'],[5,'Analyst','#22c55e'],[1,'Intern','#94a3b8']];
+const lvNeed=L=>25*L*(L-1);/* total XP to reach level L */
+function levelOf(xp){xp=Math.max(0,+xp||0);let L=1;while(lvNeed(L+1)<=xp)L++;const t=LV_TITLES.find(x=>L>=x[0]);return{lv:L,xp,title:t[1],color:t[2],from:lvNeed(L),to:lvNeed(L+1),pct:Math.round((xp-lvNeed(L))/(lvNeed(L+1)-lvNeed(L))*100)}}
+function fetchLevels(ids){if(!sb||!ME||LV_OK===false)return;const now=Date.now();ids=[...new Set(ids.filter(Boolean))].filter(id=>!LV_AT[id]||now-LV_AT[id]>12e4);if(!ids.length)return;ids.forEach(id=>LV_AT[id]=now);
+  sb.rpc('levels',{p_users:ids}).then(({data,error})=>{if(error){LV_OK=false;return}LV_OK=true;(data||[]).forEach(r=>LV[r.user_id]={...levelOf(r.xp),parts:r.parts});clearTimeout(lvT);lvT=setTimeout(()=>{try{render()}catch(e){}},50)})}
+const lvBadge=(id,big)=>{const l=LV[id];return l?`<span class="lvl${big?' big':''}" style="--lc:${l.color}" title="Level ${l.lv} · ${l.title} · ${l.xp.toLocaleString('en-US')} XP">${l.lv}</span>`:''};
+const avatarLv=(a,id,sz,big)=>`<span class="avw">${avatar(a,id,sz)}${lvBadge(id,big)}</span>`;
 async function loadCreators(){if(!sb||!ME)return;const {data,error}=await sb.rpc('creators');if(!error&&Array.isArray(data))CREATORS=new Set(data.map(x=>typeof x==='string'?x:x.user_id||x.creators))}
 async function loadOwned(){loadCreators().then(()=>{try{render()}catch(e){}});if(!sb||!ME){OWNED=new Set();IS_ADMIN=false;SHOP_OK=null;return}const {data,error}=await sb.rpc('my_items');if(error){SHOP_OK=false;OWNED=new Set();IS_ADMIN=false;return}SHOP_OK=true;IS_ADMIN=!!(data&&data.admin);OWNED=new Set((data&&data.items)||[])}
 const money=c=>'$'+(c/100).toFixed(2);
@@ -917,34 +965,56 @@ function editProfile(){if(!PROFILE)return;modal(`<h2>Edit profile</h2><div class
    const u=val(m,'u').trim(),f=sym(val(m,'f')),b=m.querySelector('[name=b]').value.trim().slice(0,160);if(!/^[A-Za-z0-9_.]{3,20}$/.test(u))return toast('Username: 3 to 20 letters, numbers, _ or .','','down');
    const {data,error}=await sb.from('profiles').update({username:u,fav_symbol:f,bio:b}).eq('id',ME.id).select().maybeSingle();if(error)return toast('Could not save',error.code==='23505'?'That username is taken.':/column/.test(error.message)?'Run the profiles SQL update in Supabase first.':error.message,'down');PROFILE=data;closeModal();prof=null;render();toast('Profile saved')})}
 /* shop & inventory */
-let shopTab='shop',shopCat='All',TRY=null;
+let shopTab='shop',shopCat='All',shopSort='featured',shopRar='all',shopQ='',TRY=null;
+const CAT_IC={All:'✨',Hair:'💇',Face:'🙂',Accessories:'👑',Outfits:'👕',Backgrounds:'🌄',Frames:'🖼️',Effects:'💫'};
+const RAR_ORD={creator:0,legendary:1,epic:2,rare:3,common:4};
+const FEATURED=['acc:12','fx:4','frame:4','bg:13','eyes:6','hair:11'];
+const SLOT_L={bg:'Background',skin:'Skin',hair:'Hair',hc:'Hair color',eyes:'Eyes',mouth:'Mouth',fh:'Facial hair',acc:'Accessory',outfit:'Outfit',oc:'Outfit color',frame:'Frame',fx:'Effect'};
 function viewShop(v){if(!sb)return v.innerHTML='<div class="page"><h1>Shop</h1><div class="card">Sign-in is not configured.</div></div>';if(!ME||!PROFILE){v.innerHTML='<div class="page"><h1>Shop & inventory</h1><div class="card"><p class="ink2">Sign in to dress up your character.</p><button class="btn pri" onclick="showLogin()">Sign in</button></div></div>';return}
   shopTab=location.hash.split('/')[1]==='inv'?'inv':'shop';const cur=avNorm(PROFILE.avatar,ME.id);if(!TRY)TRY={...cur};
-  const changed=Object.keys(AV_FREE).some(k=>TRY[k]!==cur[k]),lock=avLocked(TRY);
-  const mine=XITEMS.filter(x=>IS_ADMIN||OWNED.has(x.id)).concat(SHOP.filter(x=>IS_ADMIN||OWNED.has(x.id)));
-  let list=shopTab==='inv'?mine:SHOP;if(shopCat!=='All')list=list.filter(x=>x.cat===shopCat);
-  const cats=['All',...new Set(SHOP.map(x=>x.cat))];
-  const card=x=>{const own=IS_ADMIN||OWNED.has(x.id),wear=cur[x.slot]===x.idx,tr=TRY[x.slot]===x.idx,R=RAR[x.rarity];const pv={...cur,[x.slot]:x.idx};
-    return`<div class="item ${tr?'try':''}${x.excl?' excl':''}" data-try="${x.id}">${own?`<span class="own">${wear?'WEARING':'OWNED'}</span>`:''}${avatar(pv,ME.id,72)}<div class="nm">${esc(x.name)}</div><div class="rar" style="color:${R[2]}">${R[0]}</div>
-      ${own?`<button class="btn sm ${wear?'':'pri'}" data-wear="${x.id}">${wear?'Take off':'Wear'}</button>`:`<div class="pr">${money(x.price)}</div><button class="btn sm" data-buy="${x.id}">Buy</button>`}</div>`};
-  v.innerHTML=`<div class="page"><div class="row" style="align-items:flex-end;justify-content:space-between;gap:10px;flex-wrap:wrap"><div><h1>${shopTab==='inv'?'Inventory':'Shop'}</h1><div class="muted">${shopTab==='inv'?`${mine.length} items${IS_ADMIN?' · owner: everything unlocked, plus the Zenith exclusives':''}`:'Click any item to try it on. Basic items are free in the character editor.'}</div></div>
-    <div class="seg"><a href="#loja" class="${shopTab==='shop'?'on':''}">Shop</a><a href="#loja/inv" class="${shopTab==='inv'?'on':''}">Inventory · ${mine.length}</a></div></div>
+  const changed=Object.keys(AV_FREE).some(k=>TRY[k]!==cur[k]),lock=avLocked(TRY);const ALL=SHOP.concat(XITEMS);
+  const isOwn=x=>IS_ADMIN||OWNED.has(x.id);
+  const mine=XITEMS.filter(isOwn).concat(SHOP.filter(isOwn));
+  const base=shopTab==='inv'?mine:SHOP;
+  let list=base.filter(x=>(shopCat==='All'||x.cat===shopCat)&&(shopRar==='all'||x.rarity===shopRar)&&(!shopQ||x.name.toLowerCase().includes(shopQ.toLowerCase())));
+  const so={featured:(a,b)=>(FEATURED.includes(b.id)-FEATURED.includes(a.id))||RAR_ORD[a.rarity]-RAR_ORD[b.rarity],price_asc:(a,b)=>a.price-b.price,price_desc:(a,b)=>b.price-a.price,rarity:(a,b)=>RAR_ORD[a.rarity]-RAR_ORD[b.rarity],name:(a,b)=>a.name.localeCompare(b.name)}[shopSort];list=list.slice().sort(so);
+  const cats=['All',...new Set(SHOP.map(x=>x.cat))];const cnt=c=>base.filter(x=>c==='All'||x.cat===c).length;
+  const card=(x,big)=>{const own=isOwn(x),wear=cur[x.slot]===x.idx,tr=TRY[x.slot]===x.idx&&!wear,R=RAR[x.rarity];const pv={...cur,[x.slot]:x.idx};
+    return`<div class="item${big?' big':''}${tr?' try':''}${wear?' wear':''}" data-try="${x.id}" style="--rc:${R[2]}"><div class="rtop"></div>
+      ${wear?'<span class="own eq">✓ EQUIPPED</span>':own?'<span class="own">OWNED</span>':''}
+      <div class="pv">${avatar(pv,ME.id,big?120:78)}</div><div class="nm">${esc(x.name)}</div><div class="rar"><span style="color:${R[2]}">● ${R[0]}</span> · ${SLOT_L[x.slot]}</div>
+      ${own?`<button class="btn sm ${wear?'':'pri'}" data-wear="${x.id}">${wear?'Unequip':'Equip'}</button>`:`<div class="row2"><button class="btn sm" data-tryb="${x.id}">${tr?'Trying on':'Try on'}</button><button class="btn sm buy" data-buy="${x.id}">${money(x.price)}</button></div>`}</div>`};
+  const wearing=Object.keys(AV_FREE).map(k=>ALL.find(x=>x.slot===k&&x.idx===TRY[k])).filter(Boolean);
+  const Lv=LV[ME.id];fetchLevels([ME.id]);
+  const feat=shopTab==='shop'&&shopCat==='All'&&shopRar==='all'&&!shopQ?FEATURED.map(id=>SHOP.find(x=>x.id===id)).filter(Boolean):[];
+  v.innerHTML=`<div class="page"><div class="row" style="align-items:flex-end;justify-content:space-between;gap:10px;flex-wrap:wrap"><div><h1>${shopTab==='inv'?'Inventory':'Shop'}</h1><div class="muted">${shopTab==='inv'?`${mine.length} item${mine.length==1?'':'s'}${IS_ADMIN?' · owner: everything unlocked, plus the Zenith exclusives':''}`:'Tap an item to try it on. Basic looks stay free in the character editor.'}</div></div>
+    <div class="seg"><a href="#loja" class="${shopTab==='shop'?'on':''}">🛍️ Shop</a><a href="#loja/inv" class="${shopTab==='inv'?'on':''}">🎒 Inventory · ${mine.length}</a></div></div>
     ${SHOP_OK===false?'<div class="card" style="margin-top:12px;border-color:#f59e0b55"><b>One step left:</b> run <code>migration-3-shop.sql</code> in the Supabase SQL Editor to turn on the inventory.</div>':''}
-    <div class="shop" style="margin-top:14px"><div class="card stage"><div style="display:flex;justify-content:center">${avatar(TRY,ME.id,190)}</div><div style="font-weight:700;margin-top:10px">${esc(PROFILE.username)}${creatorTag(ME.id)}</div>
-      <div class="muted" style="font-size:12px;margin-top:4px;min-height:16px">${changed?(lock.length?`Trying on: ${lock.map(x=>esc(x.name)).join(', ')}`:'New look, not saved yet'):'This is your current look'}</div>
-      <div class="acts" style="margin-top:10px"><button class="btn sm" id="shRe" ${changed?'':'disabled'}>Reset</button><button class="btn sm pri" id="shSave" ${changed&&!lock.length?'':'disabled'}>Save look</button></div>
-      <button class="btn sm" style="margin-top:8px" onclick="avatarBuilder()">Open character editor</button></div>
-    <div><div class="chips">${cats.map(c=>`<button data-cat="${c}" class="${shopCat===c?'on':''}">${c}</button>`).join('')}</div>
-      ${list.length?`<div class="items">${list.map(card).join('')}</div>`:`<div class="card muted">${shopTab==='inv'?'Nothing here yet. Items you get show up here.':'No items.'}</div>`}</div></div></div>`;
-  v.querySelectorAll('[data-cat]').forEach(b=>b.onclick=()=>{shopCat=b.dataset.cat;viewShop(v)});
-  const ALL=SHOP.concat(XITEMS);v.querySelectorAll('[data-try]').forEach(el=>el.onclick=e=>{if(e.target.closest('button'))return;const x=ALL.find(i=>i.id===el.dataset.try);TRY[x.slot]=TRY[x.slot]===x.idx?cur[x.slot]===x.idx?avDefault(ME.id)[x.slot]:cur[x.slot]:x.idx;viewShop(v)});
+    <div class="shop" style="margin-top:14px"><div class="card stage"><div class="stage-av">${avatarLv(TRY,ME.id,200,1)}</div><div style="font-weight:700;margin-top:12px;font-size:15px">${esc(PROFILE.username)}${creatorTag(ME.id)}</div>${Lv?`<div class="muted" style="font-size:12px">Level ${Lv.lv} · ${Lv.title}</div>`:''}
+      <div class="stage-st ${changed?(lock.length?'lk':'nw'):''}">${changed?(lock.length?`🔒 Trying on ${lock.length} item${lock.length>1?'s':''} you don't own`:'✨ New look, not saved yet'):'✓ This is your current look'}</div>
+      <div class="acts" style="margin-top:10px;justify-content:center"><button class="btn sm" id="shRe" ${changed?'':'disabled'}>Reset</button><button class="btn sm pri" id="shSave" ${changed&&!lock.length?'':'disabled'}>Save look</button></div>
+      ${wearing.length?`<div class="wearing"><div class="muted" style="font-size:11px;margin-bottom:6px">Premium items on the preview</div>${wearing.map(x=>`<span class="wchip" style="--rc:${RAR[x.rarity][2]}">${isOwn(x)?'':'🔒 '}${esc(x.name)}<button data-off="${x.slot}" title="Take off">×</button></span>`).join('')}</div>`:''}
+      <button class="btn sm" style="margin-top:12px;width:100%" onclick="avatarBuilder()">🎨 Open character editor</button></div>
+    <div><div class="cattabs">${cats.map(c=>`<button data-cat="${c}" class="${shopCat===c?'on':''}"><span>${CAT_IC[c]||''}</span>${c}<em>${cnt(c)}</em></button>`).join('')}</div>
+      <div class="shbar"><input id="shq" placeholder="Search items…" value="${esc(shopQ)}"><select id="shr"><option value="all">All rarities</option>${['common','rare','epic','legendary'].map(r=>`<option value="${r}" ${shopRar===r?'selected':''}>${RAR[r][0]}</option>`).join('')}</select>
+        <select id="shs">${[['featured','Featured'],['price_asc','Price: low to high'],['price_desc','Price: high to low'],['rarity','Rarity'],['name','Name']].map(([k,l])=>`<option value="${k}" ${shopSort===k?'selected':''}>${l}</option>`).join('')}</select></div>
+      ${feat.length?`<div class="featured"><div class="fh">⭐ Featured</div><div class="items fitems">${feat.slice(0,3).map(x=>card(x,1)).join('')}</div></div>`:''}
+      ${list.length?`<div class="items">${list.map(x=>card(x)).join('')}</div>`:`<div class="card muted">${shopTab==='inv'?'Nothing here yet. Items you get show up here.':'No items match.'}</div>`}</div></div></div>`;
+  const re=()=>viewShop(v);
+  v.querySelectorAll('[data-cat]').forEach(b=>b.onclick=()=>{shopCat=b.dataset.cat;re()});
+  const qi=v.querySelector('#shq');qi.oninput=()=>{shopQ=qi.value;const p=qi.selectionStart;re();const n=v.querySelector('#shq');n.focus();n.setSelectionRange(p,p)};
+  v.querySelector('#shr').onchange=e=>{shopRar=e.target.value;re()};v.querySelector('#shs').onchange=e=>{shopSort=e.target.value;re()};
+  const tryOn=id=>{const x=ALL.find(i=>i.id===id);TRY[x.slot]=TRY[x.slot]===x.idx?(cur[x.slot]===x.idx?avDefault(ME.id)[x.slot]:cur[x.slot]):x.idx;re()};
+  v.querySelectorAll('[data-try]').forEach(el=>el.onclick=e=>{if(e.target.closest('button'))return;tryOn(el.dataset.try)});
+  v.querySelectorAll('[data-tryb]').forEach(b=>b.onclick=()=>tryOn(b.dataset.tryb));
+  v.querySelectorAll('[data-off]').forEach(b=>b.onclick=()=>{const k=b.dataset.off;TRY[k]=isPaid(k,cur[k])&&cur[k]!==TRY[k]?cur[k]:avDefault(ME.id)[k];re()});
   v.querySelectorAll('[data-wear]').forEach(b=>b.onclick=async()=>{const x=ALL.find(i=>i.id===b.dataset.wear);const A={...cur};A[x.slot]=cur[x.slot]===x.idx?avDefault(ME.id)[x.slot]:x.idx;if(await saveLook(A)){TRY={...A};render()}});
-  v.querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>{const x=SHOP.find(i=>i.id===b.dataset.buy);TRY[x.slot]=x.idx;viewShop(v);toast('Purchases open soon',`${x.name} · ${money(x.price)}. You can try it on for now.`)});
-  v.querySelector('#shRe').onclick=()=>{TRY={...cur};viewShop(v)};
+  v.querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>{const x=ALL.find(i=>i.id===b.dataset.buy);TRY[x.slot]=x.idx;re();toast('Purchases open soon',`${x.name} · ${money(x.price)}. You can try it on for now.`)});
+  v.querySelector('#shRe').onclick=()=>{TRY={...cur};re()};
   v.querySelector('#shSave').onclick=async()=>{if(await saveLook({...TRY}))render()}}
 window.addEventListener('hashchange',()=>{if(!/^#loja/.test(location.hash))TRY=null});
 /* profile page */
-const BADGES=[['first','🎯','First trade','Close your first League trade',c=>c.trades>=1],['t10','🔟','Getting started','10 League trades',c=>c.trades>=10],['t50','⚙️','Grinder','50 League trades',c=>c.trades>=50],['t100','💯','Centurion','100 League trades',c=>c.trades>=100],
+const BADGES=[['champ','👑','Season champion','Win a League season',c=>(c.season_titles||0)>=1],['first','🎯','First trade','Close your first League trade',c=>c.trades>=1],['t10','🔟','Getting started','10 League trades',c=>c.trades>=10],['t50','⚙️','Grinder','50 League trades',c=>c.trades>=50],['t100','💯','Centurion','100 League trades',c=>c.trades>=100],
   ['green','🟢','Green week','Finish a week in profit',c=>c.green_weeks>=1],['green5','🌲','Consistent','5 green weeks',c=>c.green_weeks>=5],['champ','🏆','Weekly champion','Win a week in one of your leagues',c=>c.season_wins>=1],['dynasty','👑','Dynasty','Win 3 weeks',c=>c.season_wins>=3],
   ['sniper','🎯','Sharpshooter','60%+ win rate over 20+ trades',c=>c.trades>=20&&c.wins/c.trades>=.6],['big','💰','Big win','A single trade of +$250',c=>+c.best_pl>=250],['plus','📈','In the green','Total P&L positive after 10+ trades',c=>c.trades>=10&&+c.pl>0],['team','🤝','Team player','Join a league',c=>c.leagues>=1]];
 let prof=null,profFor=null;
@@ -954,14 +1024,18 @@ const viewPerfil=v=>{if(!sb||!ME){v.innerHTML=`<div class="page"><h1>Profile</h1
     sb.rpc(isBotId(id)?'bot_card':'profile_card',isBotId(id)?{p_bot:id}:{p_user:id}).then(({data,error})=>{if(profFor!==id)return;if(error){prof={err:/function|schema cache/i.test(error.message)?'Run the profiles SQL update (migration-2-profiles.sql) in Supabase to turn on profiles.':error.message}}else prof=(data&&data[0])||{err:'Profile not found.'};if(route()==='perfil')viewPerfil(v)});return}
   if(prof.err){v.innerHTML=`<div class="page"><h1>Profile</h1><div class="card"><p class="ink2" style="margin:0">${esc(prof.err)}</p></div></div>`;return}
   const c=prof,wr=c.trades?Math.round(c.wins/c.trades*100):null,avgW=c.seasons?(+c.pl/(10000*c.seasons))*100:null;const weeks=c.weeks||[];const mx=Math.max(1,...weeks.map(w=>Math.abs(+w.pl)));
-  const bot=isBotId(c.user_id);if(bot){c.season_wins=c.season_wins||0;c.leagues=c.leagues||0}const allB=!bot&&CREATORS.has(c.user_id),hasB=b=>allB||b[4](c);const got=BADGES.filter(hasB).length;
+  const bot=isBotId(c.user_id);if(bot){c.season_wins=c.season_wins||0;c.leagues=c.leagues||0}fetchLevels([c.user_id]);const L=LV[c.user_id];if(L&&L.parts)c.season_titles=+L.parts.titles||0;const allB=!bot&&CREATORS.has(c.user_id),hasB=b=>allB||b[4](c);const got=BADGES.filter(hasB).length;
   const wkL=d=>{const[y,m,dd]=d.split('-').map(Number);return new Date(Date.UTC(y,m-1,dd)).toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'UTC'})};
-  v.innerHTML=`<div class="page"><div class="card" style="margin-bottom:14px"><div class="prof-h">${avatar(c.avatar,c.user_id,96)}<div style="flex:1;min-width:200px"><h1>${esc(c.username)}${bot?'<span class="bot" style="font-size:12px;padding:3px 8px;vertical-align:4px">BOT</span>':creatorTag(c.user_id,1)}</h1>${!bot&&CREATORS.has(c.user_id)?'<div class="crt-line">Founder and owner of Zenith Desk</div>':''}
+  v.innerHTML=`<div class="page"><div class="card" style="margin-bottom:14px"><div class="prof-h">${avatarLv(c.avatar,c.user_id,96,1)}<div style="flex:1;min-width:200px"><h1>${esc(c.username)}${bot?'<span class="bot" style="font-size:12px;padding:3px 8px;vertical-align:4px">BOT</span>':creatorTag(c.user_id,1)}</h1>${!bot&&CREATORS.has(c.user_id)?'<div class="crt-line">Founder and owner of Zenith Desk</div>':''}
      <div class="ink2" style="margin-top:4px">${bot?`<b>Automated trader.</b> ${esc(c.about)}`:esc(c.bio||'')||(own?'<span class="muted">Add a bio so friends know your style.</span>':'')}</div>
      <div class="muted" style="font-size:12px;margin-top:6px">${bot?'Not a real person · same rules and prices as everyone · trades posted after the close':`Joined ${new Date(c.joined).toLocaleDateString('en-US',{month:'short',year:'numeric'})}`}${!bot&&c.fav_symbol?` · Favorite ${logo(c.fav_symbol,16)}<b>${esc(c.fav_symbol)}</b>`:''}${bot?'':` · ${c.leagues} league${c.leagues==1?'':'s'} · ${got}/${BADGES.length} badges`}</div></div>
      ${own?'<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn pri" id="pav">Edit character</button><button class="btn" id="ped">Edit profile</button></div>':'<a class="btn" href="#liga">Back to League</a>'}</div></div>
    <div class="grid g6" style="margin-bottom:14px">${[['Total P&L',s$(+c.pl),cls(+c.pl)],['Avg weekly return',avgW==null?'—':pct(avgW),cls(avgW)],['Trades',c.trades,''],['Win rate',wr==null?'—':wr+'%',''],['Best trade',c.best_pl==null?'—':s$(+c.best_pl)+(c.best_sym?' · '+esc(c.best_sym):''),'up'],['Weeks won 🏆',c.season_wins,'']].map(([l,x,k])=>`<div class="card kpi-c"><div class="muted" style="font-size:11.5px">${l}</div><div class="${k}" style="font-size:18px;font-weight:700;margin-top:4px">${x}</div></div>`).join('')}</div>
    <div class="grid g2"><div class="card"><h3>Badges</h3><div class="badges">${BADGES.map(b=>`<div class="bdg ${hasB(b)?'':'off'}" title="${esc(b[3])}"><div class="ic">${b[1]}</div><b>${b[2]}</b><span>${b[3]}</span></div>`).join('')}</div></div>
+   ${L?`<div class="card lvcard"><div class="row" style="justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap"><h3 style="margin:0">Level <span style="color:${L.color}">${L.lv}</span> · ${L.title}</h3><span class="muted" style="font-size:12px">${L.xp.toLocaleString('en-US')} XP · ${(L.to-L.xp).toLocaleString('en-US')} XP to level ${L.lv+1}</span></div>
+     <div class="lvbar"><i style="width:${L.pct}%;background:${L.color}"></i></div>
+     <div class="lvparts">${[['trades','League trades','10 each, up to 10 a day'],['wins','Winning trades','+5 each'],['days','Days traded','20 each'],['green','Green weeks','100 each'],['won','Weeks won','300 each'],['season','Season podiums','1,000 / 500 / 250']].map(([k,l,h])=>`<div title="${h}"><b>${(+(L.parts||{})[k]||0).toLocaleString('en-US')}</b><span>${l}</span></div>`).join('')}</div>
+     <div class="muted" style="font-size:11.5px;margin-top:8px">Next title: ${(LV_TITLES.slice().reverse().find(x=>x[0]>L.lv)||[0,'max level'])[1]}${(LV_TITLES.slice().reverse().find(x=>x[0]>L.lv)||[])[0]?' at level '+LV_TITLES.slice().reverse().find(x=>x[0]>L.lv)[0]:''}</div></div>`:''}
    <div class="card"><h3>Weekly results</h3>${weeks.length?weeks.map(w=>`<div class="wkbar"><span class="muted">Week of ${wkL(w.season)}</span><div class="t"><i style="width:${Math.abs(+w.pl)/mx*100}%;background:${+w.pl>=0?'var(--up)':'var(--down)'}"></i></div><span class="n ${cls(+w.pl)}" style="text-align:right">${s$(+w.pl)} · ${pct(+w.pl/100)}</span></div>`).join(''):`<div class="muted">${bot?'No finished weeks yet. Bot trades appear after each market close.':'No League weeks yet. Switch to League mode and make your first trade.'}</div>`}
      <div class="muted" style="font-size:11.5px;margin-top:10px">Worst trade: ${c.worst_pl==null?'—':s$(+c.worst_pl)} · Green weeks: ${c.green_weeks}/${c.seasons}</div></div></div></div>`;
   const pav=v.querySelector('#pav');if(pav)pav.onclick=avatarBuilder;const ped=v.querySelector('#ped');if(ped)ped.onclick=editProfile;
@@ -1086,7 +1160,7 @@ function renderRail(){const r=route();document.getElementById('rail').innerHTML=
   document.getElementById('mnav').innerHTML=ROUTES.map(([k,l,i])=>`<a href="#${k}" class="${r===k?'on':''}">${i}<span>${l.split(' ')[0]}</span></a>`).join('')}
 function renderMe(){const el=document.getElementById('mechip');if(!el)return;if(!sb){el.style.display='none';return}
   if(!ME||!PROFILE){el.href='#perfil';el.innerHTML=`<span class="av ph" style="width:30px;height:30px">${IC.user}</span><span class="nm">Sign in</span>`;el.onclick=e=>{if(!ME){e.preventDefault();showLogin()}};return}
-  el.onclick=null;el.title='Your profile';el.innerHTML=avatar(PROFILE.avatar,ME.id,32)+`<span class="nm">${esc(PROFILE.username)}${creatorTag(ME.id)}</span>`}
+  el.onclick=null;el.title='Your profile';fetchLevels([ME.id]);el.innerHTML=avatarLv(PROFILE.avatar,ME.id,32)+`<span class="nm">${esc(PROFILE.username)}${creatorTag(ME.id)}</span>`}
 function render(){renderRail();renderMkt();renderFeed();renderKPIs();renderMe();curView=V[route()]?route():'operar';V[curView](document.getElementById('view'))}
 window.addEventListener('hashchange',render);
 let uiPending=false;const uiSyms=new Set();
