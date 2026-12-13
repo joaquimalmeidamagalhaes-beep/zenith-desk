@@ -199,16 +199,18 @@ const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slic
 function fresh(){return{
   version:2,createdAt:Date.now(),
   settings:{capital:10000,conta:'margem',alavancagem:2,comissao:0,slippage:0.01,riscoPct:1,perdaMaxDia:200,maxTradesDia:10,maxPos:5,
-    apiKey:'',provider:'finnhub',alpKey:'',alpSecret:'',foraHorario:false,autoZerar:true,pdtAntigo:false,som:true,estiloPadrao:'day'},
+    apiKey:'',provider:'finnhub',alpKey:'',alpSecret:'',broker:'sim',foraHorario:false,autoZerar:true,pdtAntigo:false,som:true,estiloPadrao:'day'},
   cash:10000,positions:{},orders:[],fills:[],trades:[],alerts:[],
   watchlist:['SPY','QQQ','AAPL','NVDA','TSLA','AMD','MSFT','AVGO','MU','COST'],
   sel:'SPY',days:{},lastQuotes:{}
 }}
-let S;try{S=JSON.parse(localStorage.getItem(KEY)||localStorage.getItem('pregao.v2'))}catch(e){}
+const KEY_ALP='zenithdesk.alpaca.v1',MODE_KEY='zenithdesk.mode';
+const keyFor=m=>m==='alpaca'?KEY_ALP:KEY;
+let S;try{const m=localStorage.getItem(MODE_KEY);S=JSON.parse(localStorage.getItem(keyFor(m))||(m==='alpaca'?'null':localStorage.getItem('pregao.v2')))}catch(e){}
 if(!S||S.version!==2)S=fresh();
 S.settings={...fresh().settings,...S.settings};
 let saveT;function save(){clearTimeout(saveT);saveT=setTimeout(saveNow,150)}
-function saveNow(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function saveNow(){try{localStorage.setItem(keyFor(S.settings.broker),JSON.stringify(S))}catch(e){}}
 
 /* ---------- utilidades ---------- */
 const fmt=new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'});
@@ -323,6 +325,7 @@ function srcLabel(s){const q=Q[s];if(!q||q.last==null)return hasData()?'waiting 
 
 /* ---------- conta ---------- */
 function acct(){
+  if(isAlp()&&S.alp&&S.alp.acct)return alpAcct();
   let mv=0,gross=0,open=0;
   for(const[s,p]of Object.entries(S.positions)){const l=lastPx(s)??p.avg;mv+=p.qty*l;gross+=Math.abs(p.qty*l);open+=(l-p.avg)*p.qty}
   const eq=S.cash+mv;const today=todayNY();
@@ -366,6 +369,7 @@ function submit(o,children){
   o.validDate=sessionDateFor(o.createdAt);
   const err=validate(o);
   if(err){o.status='rejeitada';o.reason=err;S.orders.push(o);save();toast('Order rejected',err,'down');beep(220,.18);scheduleUI();return null}
+  if(isAlp())return alpSubmit(o,children);
   if(o.type==='mkt'&&!canExecuteNow()){o.status='rejeitada';o.reason='Market closed: market orders only fill during regular hours (9:30 AM–4:00 PM ET). Use a limit order, or turn on “fill outside market hours” in Settings to practice.';S.orders.push(o);toast('Order rejected',o.reason,'down');save();scheduleUI();return null}
   S.orders.push(o);
   (children||[]).forEach(c=>S.orders.push({id:uid(),createdAt:Date.now(),status:'pendente',parent:o.id,oco:o.id,sym:o.sym,qty:o.qty,estilo:o.estilo,reduceOnly:true,tif:'gtc',...c}));
@@ -373,6 +377,7 @@ function submit(o,children){
   processOrders(o.sym);save();scheduleUI();syncSubs();return o;
 }
 function processOrders(s){
+  if(isAlp())return;
   const l=lastPx(s);if(l==null||!canExecuteNow())return;
   const slip=S.settings.slippage||0;
   for(const o of S.orders.filter(o=>o.sym===s&&o.status==='aberta').sort((a,b)=>a.createdAt-b.createdAt)){
@@ -405,41 +410,153 @@ function fillCheck(o,price,cur){
   else{const add=(Math.abs(nq)-(Math.sign(nq)===Math.sign(cur)?Math.abs(cur):0))*price;if(add>acct().bp+1e-6)return'Not enough buying power.'}
   return null;
 }
-function newTrade(s,dir,estilo){const t={id:uid(),sym:s,dir,openTs:Date.now(),closeTs:null,inQty:0,inVal:0,outQty:0,outVal:0,maxQty:0,pl:0,fees:0,fills:[],estilo:estilo||S.settings.estiloPadrao,stopPlan:null,alvoPlan:null,setup:'',erros:[],emocao:'',nota:0,notas:'',stopMoves:0};S.trades.push(t);return t}
-function applyFill(s,q,price,fee,o){
-  const p=S.positions[s]||{qty:0,avg:0,openTs:Date.now()};const q0=p.qty;let realized=0;
-  S.cash-=q*price+fee;
+function newTrade(s,dir,estilo,ts=Date.now()){const t={id:uid(),sym:s,dir,openTs:ts,closeTs:null,inQty:0,inVal:0,outQty:0,outVal:0,maxQty:0,pl:0,fees:0,fills:[],estilo:estilo||S.settings.estiloPadrao,stopPlan:null,alvoPlan:null,setup:'',erros:[],emocao:'',nota:0,notas:'',stopMoves:0};S.trades.push(t);return t}
+function applyFill(s,q,price,fee,o,ts=Date.now()){
+  const P=isAlp()?alpState().jpos:S.positions;
+  const p=P[s]||{qty:0,avg:0,openTs:ts};const q0=p.qty;let realized=0;
+  if(!isAlp())S.cash-=q*price+fee;
   let tr=S.trades.find(t=>t.sym===s&&!t.closeTs);
-  const f={id:uid(),orderId:o.id,sym:s,side:q>0?'buy':'sell',qty:Math.abs(q),px:price,ts:Date.now(),fee,realized:0};
+  const f={id:uid(),orderId:o.id,sym:s,side:q>0?'buy':'sell',qty:Math.abs(q),px:price,ts,fee,realized:0};
   let nq;
   if(q0===0||Math.sign(q0)===Math.sign(q)){
-    if(q0===0||!tr){p.openTs=Date.now();tr=newTrade(s,q>0?'long':'short',o.estilo)}
+    if(q0===0||!tr){p.openTs=ts;tr=newTrade(s,q>0?'long':'short',o.estilo,ts)}
     p.avg=(q0*p.avg+q*price)/(q0+q);nq=q0+q;
     tr.inQty+=Math.abs(q);tr.inVal+=Math.abs(q)*price;tr.maxQty=Math.max(tr.maxQty,Math.abs(nq));
     const kids=S.orders.filter(c=>c.parent===o.id);const sl=kids.find(c=>c.type==='stp'),tp=kids.find(c=>c.type==='lmt');
     if(sl&&tr.stopPlan==null)tr.stopPlan=sl.stop;if(tp&&tr.alvoPlan==null)tr.alvoPlan=tp.limit;
   }else{
-    const cq=Math.min(Math.abs(q),Math.abs(q0));realized=cq*(price-p.avg)*Math.sign(q0);
+    const cq=Math.min(Math.abs(q),Math.abs(q0));
+    if(!tr){tr=newTrade(s,q0>0?'long':'short',o.estilo,p.openTs||ts);tr.inQty=Math.abs(q0);tr.inVal=Math.abs(q0)*p.avg;tr.maxQty=Math.abs(q0);tr.setup='Imported position'}realized=cq*(price-p.avg)*Math.sign(q0);
     tr.outQty+=cq;tr.outVal+=cq*price;tr.pl+=realized;nq=q0+q;
-    if(nq===0||Math.sign(nq)!==Math.sign(q0))tr.closeTs=Date.now();
+    if(nq===0||Math.sign(nq)!==Math.sign(q0))tr.closeTs=ts;
     if(nq!==0&&Math.sign(nq)!==Math.sign(q0)){const rem=Math.abs(nq);tr.fees+=fee;tr.fills.push(f.id);fee=0;
-      tr=newTrade(s,nq>0?'long':'short',o.estilo);tr.inQty=rem;tr.inVal=rem*price;tr.maxQty=rem;p.avg=price;p.openTs=Date.now()}
+      tr=newTrade(s,nq>0?'long':'short',o.estilo,ts);tr.inQty=rem;tr.inVal=rem*price;tr.maxQty=rem;p.avg=price;p.openTs=ts}
   }
-  p.qty=nq;if(nq===0)delete S.positions[s];else S.positions[s]=p;
+  p.qty=nq;if(nq===0)delete P[s];else P[s]=p;
   tr.fees+=fee;if(!tr.fills.includes(f.id))tr.fills.push(f.id);f.realized=realized;S.fills.push(f);
   return f;
 }
-function cancelOrder(id,silent){const o=S.orders.find(x=>x.id===id);if(!o)return;if(o.status==='aberta'||o.status==='pendente'){o.status='cancelada';o.reason='Canceled by you';S.orders.filter(c=>c.parent===id&&c.status==='pendente').forEach(c=>{c.status='cancelada';c.reason='Parent order canceled'});save();scheduleUI();if(!silent)toast('Order canceled',`${o.sym} · ${TYPE[o.type]}`)}}
+function cancelOrder(id,silent){const o=S.orders.find(x=>x.id===id);if(!o)return;if(isAlp())return alpCancel(o,silent);if(o.status==='aberta'||o.status==='pendente'){o.status='cancelada';o.reason='Canceled by you';S.orders.filter(c=>c.parent===id&&c.status==='pendente').forEach(c=>{c.status='cancelada';c.reason='Parent order canceled'});save();scheduleUI();if(!silent)toast('Order canceled',`${o.sym} · ${TYPE[o.type]}`)}}
 function flatten(s,why){const p=S.positions[s];if(!p)return;
   if(!lastPx(s))return toast('No quote to close '+s,'Enter a manual price.','down');
   if(!canExecuteNow())return toast('Market closed','To close outside market hours, turn on “fill outside market hours” in Settings.','warn');
+  if(isAlp())return alpFlatten(s);
   S.orders.filter(o=>o.sym===s&&(o.status==='aberta'||o.status==='pendente')).forEach(o=>{o.status='cancelada';o.reason='Position closed'});
   submit({sym:s,side:p.qty>0?'sell':'buy',type:'mkt',qty:Math.abs(p.qty),reduceOnly:true,tag:why||'zerar'})}
 function checkRisk(){const a=acct();const d=dayInfo();if(!d.lock&&S.settings.perdaMaxDia>0&&a.realDay<=-S.settings.perdaMaxDia){d.lock=true;toast('Daily lock activated',`Today’s loss (${$(-a.realDay)}) hit your limit. New entries are blocked until the next session.`,'warn');beep(300,.3)}save()}
 function checkAlerts(s){const l=lastPx(s);S.alerts.filter(a=>a.on&&a.sym===s).forEach(a=>{if(a.cond==='acima'?l>=a.px:l<=a.px){a.on=false;a.hitAt=Date.now();toast(`Alert: ${s} reached ${$(a.px)}`,`Now ${$(l)}`,'warn');beep(1200,.25);setTimeout(()=>beep(1200,.25),300)}})}
+/* ---------- Alpaca paper broker ---------- */
+const isAlp=()=>S.settings.broker==='alpaca';
+const ALP_TRADE='https://paper-api.alpaca.markets/v2';
+const ap=x=>String(x>=1?Math.round(x*100)/100:Math.round(x*10000)/10000);
+const ATYPE={mkt:'market',lmt:'limit',stp:'stop',stplmt:'stop_limit'},RTYPE={market:'mkt',limit:'lmt',stop:'stp',stop_limit:'stplmt',trailing_stop:'stp'};
+const ASTAT={filled:'executada',canceled:'cancelada',replaced:'cancelada',expired:'expirada',done_for_day:'expirada',rejected:'rejeitada',suspended:'rejeitada',held:'pendente'};
+function alpState(){return S.alp=S.alp||{after:new Date(Date.now()-1000).toISOString(),seen:[],jpos:{},seeded:false,acct:null,meta:{},syncedAt:0,err:''}}
+async function alpReq(path,opt={},keys){const h=keys?alpHeaders(keys.k,keys.s):alpHeaders();if(opt.body)h['Content-Type']='application/json';
+  const r=await fetch(ALP_TRADE+path,{...opt,headers:h});let j=null;try{j=await r.json()}catch(e){}
+  if(!r.ok){const e=new Error(j&&j.message||('HTTP '+r.status));e.status=r.status;throw e}return j}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+async function alpSubmit(o,children){const A=alpState();
+  const cid='zd-'+uid();const exit=!!o.reduceOnly;
+  const body={symbol:o.sym,qty:String(o.qty),side:o.side,type:ATYPE[o.type],time_in_force:o.tif==='gtc'?'gtc':'day',client_order_id:cid};
+  if(o.limit)body.limit_price=ap(o.limit);if(o.stop)body.stop_price=ap(o.stop);
+  const sl=(children||[]).find(c=>c.type==='stp'),tp=(children||[]).find(c=>c.type==='lmt');
+  if(sl&&tp){body.order_class='bracket';body.stop_loss={stop_price:ap(sl.stop)};body.take_profit={limit_price:ap(tp.limit)}}
+  else if(sl){body.order_class='oto';body.stop_loss={stop_price:ap(sl.stop)}}
+  else if(tp){body.order_class='oto';body.take_profit={limit_price:ap(tp.limit)}}
+  A.meta[cid]={estilo:o.estilo,tag:o.tag,exit,t:Date.now()};
+  const tmp={...o,id:cid,cid,local:true,createdAt:Date.now(),status:'aberta'};S.orders.push(tmp);save();scheduleUI();syncSubs();
+  try{await alpReq('/orders',{method:'POST',body:JSON.stringify(body)});
+    toast('Order sent to Alpaca',`${o.side==='buy'?'Buy':'Sell'} ${o.qty} ${o.sym} · ${TYPE[o.type]}${o.limit?' '+px(o.limit):''}${o.stop?' stop '+px(o.stop):''}`);alpSync()}
+  catch(e){tmp.status='rejeitada';tmp.reason='Alpaca: '+e.message;toast('Order rejected',tmp.reason,'down');beep(220,.18);save();scheduleUI()}
+  return tmp}
+async function alpCancel(o,silent){
+  if(!o.alpId){o.status='cancelada';o.reason='Canceled by you';save();scheduleUI();return}
+  try{await alpReq('/orders/'+o.alpId,{method:'DELETE'});if(!silent)toast('Cancel sent',`${o.sym} · ${TYPE[o.type]}`)}
+  catch(e){if(!silent)toast('Could not cancel',e.message,'down')}
+  alpSync()}
+async function alpReplace(o,c){
+  const body={};if(c.qty&&c.qty!==o.qty)body.qty=String(c.qty);if(c.limit&&c.limit!==o.limit)body.limit_price=ap(c.limit);if(c.stop&&c.stop!==o.stop)body.stop_price=ap(c.stop);
+  if(!Object.keys(body).length)return;
+  try{const n=await alpReq('/orders/'+o.alpId,{method:'PATCH',body:JSON.stringify(body)});const m=alpState().meta;if(m[o.cid]&&n&&n.client_order_id)m[n.client_order_id]=m[o.cid];toast('Order modified')}
+  catch(e){toast('Could not modify',e.message,'down')}
+  alpSync()}
+const alpOpenFor=s=>S.orders.filter(o=>o.sym===s&&o.alpId&&(o.status==='aberta'||o.status==='pendente'));
+async function alpCancelAll(s){const ids=[...new Set(alpOpenFor(s).map(o=>o.parentAlp||o.alpId))];
+  await Promise.all(ids.map(id=>alpReq('/orders/'+id,{method:'DELETE'}).catch(()=>{})));
+  for(let i=0;i<8;i++){await sleep(500);try{const l=await alpReq('/orders?status=open&symbols='+encodeURIComponent(s));if(!l.length)return}catch(e){return}}}
+async function alpFlatten(s){
+  toast('Closing '+s,'Canceling its orders, then closing at market.');
+  await alpCancelAll(s);
+  try{await alpReq('/positions/'+encodeURIComponent(s),{method:'DELETE'});toast('Close sent',s)}catch(e){toast('Could not close '+s,e.message,'down')}
+  alpSync()}
+async function alpProtect(s,sl,tp){const p=S.positions[s];if(!p)return;const side=p.qty>0?'sell':'buy',qty=String(Math.abs(p.qty));
+  const exits=alpOpenFor(s).filter(o=>o.reduceOnly);const ids=[...new Set(exits.map(o=>o.parentAlp||o.alpId))];
+  await Promise.all(ids.map(id=>alpReq('/orders/'+id,{method:'DELETE'}).catch(()=>{})));
+  if(!sl&&!tp){toast('Protection removed');return alpSync()}
+  const cid='zd-'+uid();alpState().meta[cid]={exit:true,t:Date.now()};
+  const body=sl&&tp?{symbol:s,qty,side,type:'limit',time_in_force:'gtc',order_class:'oco',limit_price:ap(tp),take_profit:{limit_price:ap(tp)},stop_loss:{stop_price:ap(sl)},client_order_id:cid}
+    :sl?{symbol:s,qty,side,type:'stop',time_in_force:'gtc',stop_price:ap(sl),client_order_id:cid}:{symbol:s,qty,side,type:'limit',time_in_force:'gtc',limit_price:ap(tp),client_order_id:cid};
+  let err;for(let i=0;i<6;i++){try{await alpReq('/orders',{method:'POST',body:JSON.stringify(body)});err=null;break}catch(e){err=e;if(e.status!==403)break;await sleep(600)}}
+  if(err)toast('Could not save protection',err.message,'down');else toast('Protection sent to Alpaca');
+  alpSync()}
+function alpMapOrders(list){const A=alpState(),out=[];
+  const one=(x,par)=>{const m=A.meta[x.client_order_id]||(par&&A.meta[par.client_order_id])||{};
+    let st=ASTAT[x.status]||'aberta';
+    if(par&&x.status==='held'&&(par.status==='filled'||(A.meta[par.client_order_id]||{}).exit))st='aberta';
+    out.push({id:x.id,alpId:x.id,parentAlp:par?par.id:null,cid:x.client_order_id,sym:x.symbol,side:x.side==='buy'?'buy':'sell',type:RTYPE[x.type]||'mkt',
+      qty:Math.abs(+x.qty)||+x.filled_qty||0,limit:x.limit_price!=null?+x.limit_price:undefined,stop:x.stop_price!=null?+x.stop_price:undefined,
+      status:st,reason:x.status==='rejected'?'Rejected by Alpaca':x.status==='replaced'?'Replaced':x.status==='canceled'?'Canceled':x.status==='expired'||x.status==='done_for_day'?'Expired':'',
+      createdAt:Date.parse(x.created_at),filledAt:x.filled_at?Date.parse(x.filled_at):null,fillPx:x.filled_avg_price?+x.filled_avg_price:null,
+      tif:x.time_in_force==='gtc'?'gtc':'dia',estilo:m.estilo,tag:m.tag,parent:par?par.id:undefined,reduceOnly:!!par||!!m.exit})};
+  list.forEach(x=>{one(x,null);(x.legs||[]).forEach(l=>one(l,x))});return out}
+let alpBusy=false;
+async function alpSync(){if(!isAlp()||alpBusy||!S.settings.alpKey||!S.settings.alpSecret)return;alpBusy=true;const A=alpState();
+  try{
+    if(!A.seeded){const ps=await alpReq('/positions');ps.forEach(x=>{const q=Math.abs(+x.qty)*(x.side==='short'?-1:1);A.jpos[x.symbol]={qty:q,avg:+x.avg_entry_price,openTs:Date.now()};
+        if(!S.trades.find(t=>t.sym===x.symbol&&!t.closeTs)){const t=newTrade(x.symbol,q>0?'long':'short',S.settings.estiloPadrao);t.inQty=Math.abs(q);t.inVal=Math.abs(q)*+x.avg_entry_price;t.maxQty=Math.abs(q);t.setup='Imported position'}});A.seeded=true}
+    // 1) fills -> journal
+    let page=0,newFills=[];
+    while(page++<5){const acts=await alpReq('/account/activities/FILL?direction=asc&page_size=100&after='+encodeURIComponent(A.after));
+      const fresh=acts.filter(a=>!A.seen.includes(a.id));
+      fresh.forEach(a=>{A.seen.push(a.id);newFills.push(a)});
+      if(acts.length)A.after=new Date(Date.parse(acts[acts.length-1].transaction_time)-1000).toISOString();
+      if(acts.length<100)break}
+    if(A.seen.length>400)A.seen=A.seen.slice(-400);
+    // 2) orders
+    const ol=await alpReq('/orders?status=all&nested=true&limit=200&direction=desc&after='+encodeURIComponent(new Date(Date.now()-14*864e5).toISOString()));
+    const mapped=alpMapOrders(ol);const cids=new Set(mapped.map(o=>o.cid));
+    S.orders=[...S.orders.filter(o=>!o.alpId&&(o.status==='rejeitada'||(o.local&&!cids.has(o.cid)&&Date.now()-o.createdAt<20000))),...mapped];
+    newFills.forEach(a=>{const q=(a.side==='buy'?1:-1)*Math.abs(+a.qty),price=+a.price,o=S.orders.find(x=>x.alpId===a.order_id)||{id:a.order_id};
+      const f=applyFill(a.symbol,q,price,0,{id:o.parentAlp||o.id,estilo:o.estilo||S.settings.estiloPadrao},Date.parse(a.transaction_time)||Date.now());
+      if(newFills.length<=4){beep(q>0?990:660);toast(`Filled: ${q>0?'bought':'sold'} ${Math.abs(q)} ${a.symbol}`,`at ${$(price)}${f.realized?` · P&L ${s$(f.realized)}`:''}`,q>0?'up':'down')}});
+    if(newFills.length>4)toast(`${newFills.length} fills synced from Alpaca`,'Added to your journal.');
+    // 3) positions
+    const ps=await alpReq('/positions');const old=S.positions;S.positions={};
+    ps.forEach(x=>{const s=x.symbol,q=Math.abs(+x.qty)*(x.side==='short'?-1:1);S.positions[s]={qty:q,avg:+x.avg_entry_price,openTs:(old[s]&&old[s].openTs)||(A.jpos[s]&&A.jpos[s].openTs)||Date.now(),_z:old[s]&&old[s]._z};
+      if(!Q[s]||Q[s].last==null){Q[s]=Q[s]||{};Q[s].last=+x.current_price;Q[s].ts=Date.now();Q[s].src='cotação';if(x.lastday_price)Q[s].pc=+x.lastday_price}});
+    // 4) account
+    const ac=await alpReq('/account');A.acct={equity:+ac.equity,cash:+ac.cash,bp:+ac.buying_power,lastEq:+ac.last_equity,dt:+ac.daytrade_count,pdt:!!ac.pattern_day_trader,status:ac.status,blocked:ac.trading_blocked||ac.account_blocked,num:ac.account_number};S.cash=+ac.cash;
+    A.syncedAt=Date.now();if(A.err){A.err='';toast('Alpaca reconnected')}
+    if(newFills.length)checkRisk();
+  }catch(e){const m=e.status===401||e.status===403?'Alpaca rejected the keys. Check them in Settings (paper keys).':'Alpaca: '+e.message;if(A.err!==m)toast('Alpaca sync problem',m,'down');A.err=m}
+  finally{alpBusy=false;save();scheduleUI();syncSubs()}}
+function alpAcct(){const ac=S.alp.acct;let mv=0,gross=0,open=0;
+  for(const[s,p]of Object.entries(S.positions)){const l=lastPx(s)??p.avg;mv+=p.qty*l;gross+=Math.abs(p.qty*l);open+=(l-p.avg)*p.qty}
+  const eq=S.cash+mv,today=todayNY();
+  const realDay=S.fills.filter(f=>ny(f.ts).date===today).reduce((a,f)=>a+(f.realized||0)-(f.fee||0),0);
+  const tradesToday=S.trades.filter(t=>ny(t.openTs).date===today).length;
+  return{eq,mv,gross,open,realDay,dayPL:ac.lastEq?eq-ac.lastEq:realDay+open,bp:ac.bp,tradesToday}}
+async function switchBroker(to){
+  saveNow();let n;try{n=JSON.parse(localStorage.getItem(keyFor(to)))}catch(e){}
+  if(!n||n.version!==2){n=fresh();n.watchlist=[...S.watchlist];n.alerts=[]}
+  n.settings={...S.settings,broker:to};n.sel=S.sel;n.lastQuotes={...S.lastQuotes,...(n.lastQuotes||{})};
+  S=n;localStorage.setItem(MODE_KEY,to);saveNow();render();if(to==='alpaca')alpSync()}
+setInterval(()=>{if(isAlp()&&!document.hidden)alpSync()},4000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&isAlp())alpSync()});
 setInterval(()=>{
   const sess=session().k,n=ny();
-  S.orders.forEach(o=>{if((o.status==='aberta'||o.status==='pendente')&&o.tif==='dia'){const vd=o.validDate||sessionDateFor(o.createdAt);if(n.date>vd||(n.date===vd&&n.min>=960)){o.status='expirada';o.reason='Day order expired'}}});
+  S.orders.forEach(o=>{if((o.status==='aberta'||o.status==='pendente')&&o.tif==='dia'&&!o.alpId&&!o.local){const vd=o.validDate||sessionDateFor(o.createdAt);if(n.date>vd||(n.date===vd&&n.min>=960)){o.status='expirada';o.reason='Day order expired'}}});
   if(S.settings.autoZerar&&sess==='open'&&n.min>=955){const ds=Object.keys(S.positions).filter(s=>{const t=S.trades.find(t=>t.sym===s&&!t.closeTs);return t&&t.estilo==='day'&&!S.positions[s]._z});
     if(ds.length){ds.forEach(s=>{S.positions[s]._z=1;flatten(s,'auto 15h55')});toast('Auto-flatten','Day-trade positions closed at 3:55 PM ET.','warn')}}
   renderMkt();renderFeed();if(curView==='operar')renderQHead();save();
@@ -464,7 +581,7 @@ function renderFeed(){const e=document.getElementById('feed');let t,c='';
   e.className='pill '+c;e.lastElementChild.textContent=t;e.firstElementChild.className='dot'+(wsState==='on'&&session().k==='open'?' pulse':'');e.style.cursor='pointer';e.title='Market data: '+PROV_NAME[prov()]+(wsErr?' · '+wsErr:'')+' (Settings)';e.onclick=()=>location.hash='ajustes'}
 function renderKPIs(){const a=acct();
   document.getElementById('kpis').innerHTML=[['Equity',$(a.eq),''],['Day P&L',s$(a.dayPL),cls(a.dayPL)],['Open P&L',s$(a.open),cls(a.open)],['Buying power',$(a.bp),'','k-opt'],['Trades today',`${a.tradesToday}/${S.settings.maxTradesDia}`,a.tradesToday>=S.settings.maxTradesDia?'down':'','k-opt']]
-  .map(([l,v,c,k])=>`<div class="kpi ${k||''}"><div class="l">${l}</div><div class="v ${c}">${v}</div></div>`).join('')+(dayInfo().lock?'<span class="pill down" style="align-self:center">Daily lock</span>':'')}
+  .map(([l,v,c,k])=>`<div class="kpi ${k||''}"><div class="l">${l}</div><div class="v ${c}">${v}</div></div>`).join('')+(dayInfo().lock?'<span class="pill down" style="align-self:center">Daily lock</span>':'')+(isAlp()?`<span class="pill ${S.alp?.err?'down':'acc'}" style="align-self:center;cursor:pointer" title="${esc(S.alp?.err||'Orders go to your Alpaca paper account'+(S.alp?.syncedAt?' · synced '+tBR(S.alp.syncedAt):''))}" onclick="location.hash='ajustes'">${S.alp?.err?'Alpaca: sync error':'Alpaca paper'}</span>`:'')}
 const symq=document.getElementById('symq');
 symq.addEventListener('keydown',e=>{if(e.key==='Enter'){const s=sym(symq.value);if(s){if(!S.watchlist.includes(s))S.watchlist.push(s);selectSym(s);symq.value='';symq.blur();if(route()!=='operar')location.hash='operar';else render()}}});
 function selectSym(s){if(s!==S.sel){tk.limit='';tk.stop='';tk.sl='';tk.tp=''}S.sel=s;save();fetchQuote(s);syncSubs()}
@@ -599,7 +716,9 @@ function modifyOrder(id){const o=S.orders.find(x=>x.id===id);
    <div id="w"></div><div class="acts"><button class="btn" onclick="closeModal()">Back</button><button class="btn pri" id="ok">Save</button></div>`,m=>{
    m.addEventListener('input',()=>{const s=num(val(m,'s'));m.querySelector('#w').innerHTML=o.reduceOnly&&o.type==='stp'&&stopWidened(o.sym,o.stop,s)?'<div class="banner" style="margin-top:10px">You’re <b>widening your stop</b>. That raises your loss above the plan.</div>':''});
    m.querySelector('#ok').onclick=()=>{const q=parseInt(val(m,'q'));if(q>0)o.qty=q;const l=num(val(m,'l'));if(l)o.limit=l;const s=num(val(m,'s'));
-     if(s){if(o.reduceOnly&&o.type==='stp'&&stopWidened(o.sym,o.stop,s)){const tr=S.trades.find(t=>t.sym===o.sym&&!t.closeTs);if(tr)tr.stopMoves=(tr.stopMoves||0)+1}o.stop=s}
+     if(s&&o.reduceOnly&&o.type==='stp'&&stopWidened(o.sym,o.stop,s)){const tr=S.trades.find(t=>t.sym===o.sym&&!t.closeTs);if(tr)tr.stopMoves=(tr.stopMoves||0)+1}
+     if(isAlp()){closeModal();return alpReplace(o,{qty:q>0?q:null,limit:l||null,stop:s||null})}
+     if(s)o.stop=s;
      o.modifiedAt=Date.now();save();closeModal();processOrders(o.sym);scheduleUI();toast('Order modified')}})}
 function protect(s){const p=S.positions[s];const buy=p.qty>0;const so=S.orders.find(o=>o.sym===s&&o.status==='aberta'&&o.type==='stp'&&o.reduceOnly);const to=S.orders.find(o=>o.sym===s&&o.status==='aberta'&&o.type==='lmt'&&o.reduceOnly);
   modal(`<h2>Stop & target · ${s}</h2><div class="subt">${buy?'Long':'Short'} ${Math.abs(p.qty)} at ${$(p.avg)}. Both orders are linked (OCO): when one fills, the other is canceled.</div>
@@ -608,8 +727,9 @@ function protect(s){const p=S.positions[s];const buy=p.qty>0;const so=S.orders.f
    m.addEventListener('input',()=>{const sl=num(val(m,'sl'));m.querySelector('#w').innerHTML=so&&stopWidened(s,so.stop,sl)?'<div class="banner" style="margin-top:10px">You’re <b>widening your stop</b>. That raises your loss above the plan.</div>':''});
    m.querySelector('#ok').onclick=()=>{const sl=num(val(m,'sl')),tp=num(val(m,'tp'));const l=lastPx(s);
     if(sl&&l&&(buy?sl>=l:sl<=l))return toast('Stop on the wrong side',`With price at ${$(l)}, the stop would fill immediately.`,'down');
-    const g=uid();[so,to].forEach(o=>{if(o){o.status='cancelada';o.reason='Replaced'}});
     const tr=S.trades.find(t=>t.sym===s&&!t.closeTs);if(so&&tr&&stopWidened(s,so.stop,sl))tr.stopMoves=(tr.stopMoves||0)+1;
+    if(isAlp()){if(tr){if(sl&&tr.stopPlan==null)tr.stopPlan=sl;if(tp&&tr.alvoPlan==null)tr.alvoPlan=tp}closeModal();return alpProtect(s,sl,tp)}
+    const g=uid();[so,to].forEach(o=>{if(o){o.status='cancelada';o.reason='Replaced'}});
     const base={sym:s,qty:Math.abs(p.qty),side:buy?'sell':'buy',reduceOnly:true,tif:'gtc',oco:g,parent:g,status:'aberta',createdAt:Date.now()};
     if(sl)S.orders.push({...base,id:uid(),type:'stp',stop:sl});if(tp)S.orders.push({...base,id:uid(),type:'lmt',limit:tp});
     if(tr){if(sl&&tr.stopPlan==null)tr.stopPlan=sl;if(tp&&tr.alvoPlan==null)tr.alvoPlan=tp}
@@ -739,6 +859,11 @@ V.ajustes=v=>{const st=S.settings;
        <div class="hint" style="margin-top:6px">Free plan: one live stream at a time (a second device falls back to quotes every 5 s), up to 30 symbols. Prices come from the IEX exchange.</div></div>
      <div style="display:flex;gap:8px;margin-top:10px"><button class="btn pri" id="ksave">Save &amp; connect</button><button class="btn" id="ktest">Test with AAPL</button></div><div id="kres" class="muted" style="margin-top:8px;font-size:12px"></div>
      <div class="muted" style="font-size:12px;margin-top:6px">Keys stay in this browser only. To set up your phone, download a backup here and restore it there.</div></div>
+   <div class="card"><h3>Broker</h3>
+     <p class="ink2" style="margin-top:0">Where your orders go. Your journal, reports and discipline locks work the same in both.</p>
+     <label class="f">Orders go to<select id="brk"><option value="sim" ${!isAlp()?'selected':''}>Built-in simulator (this device only)</option><option value="alpaca" ${isAlp()?'selected':''}>Alpaca paper account (synced on all devices)</option></select></label>
+     <div id="brkst" class="muted" style="font-size:12px;margin-top:8px">${isAlp()?(S.alp?.err?`<span class="down">${esc(S.alp.err)}</span>`:S.alp?.acct?`Connected · account ${esc(S.alp.acct.num||'')} · equity ${$(S.alp.acct.equity)} · synced ${tBR(S.alp.syncedAt)}${S.alp.acct.pdt?' · flagged as pattern day trader':''}`:'Connecting…'):'Each mode keeps its own journal. Switching back and forth loses nothing.'}</div>
+     <div class="hint" style="margin-top:6px">Alpaca uses the Key ID and Secret from Market data. With Alpaca, balance, buying power and fills come from Alpaca; starting capital, leverage, commission and slippage below only apply to the simulator. To reset the Alpaca balance, use Reset in the Alpaca dashboard (it may give you new keys).</div></div>
    <div class="card"><h3>Account</h3><div class="fgrid">
      <label class="f">Starting capital ($)<input id="cap" inputmode="decimal" value="${st.capital}"><span class="hint">Changing this resets the account</span></label>
      <label class="f">Account type<select id="conta"><option value="margem" ${st.conta==='margem'?'selected':''}>Margin (allows shorting)</option><option value="caixa" ${st.conta==='caixa'?'selected':''}>Cash (no leverage)</option></select></label>
@@ -760,7 +885,7 @@ V.ajustes=v=>{const st=S.settings;
    <div class="card"><h3>Backup</h3><p class="ink2" style="margin-top:0">Clearing browser data erases the account. Download a backup now and then; it also lets you move the account to another device.</p>
      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn pri" id="bexp">Download backup</button><label class="btn">Restore backup<input type="file" id="bimp" accept=".json" style="display:none"></label></div>
      <div class="muted" style="font-size:12px;margin-top:8px">${S.trades.length} trades · ${S.orders.length} orders · ${S.fills.length} fills</div></div>
-   <div class="card"><h3 class="down">Reset account</h3><p class="ink2" style="margin-top:0">Deletes positions, orders, trades and journal. Keeps settings, API key and watchlist.</p><button class="btn dangero" id="rst">Reset account</button></div>
+   <div class="card"><h3 class="down">Reset account</h3><p class="ink2" style="margin-top:0">${isAlp()?'Clears the journal in this mode. Your Alpaca positions and orders stay; reset those in the Alpaca dashboard.':'Deletes positions, orders, trades and journal. Keeps settings, API key and watchlist.'}</p><button class="btn dangero" id="rst">Reset account</button></div>
   </div>
   <div class="muted" style="font-size:12px;margin-top:18px">Shortcuts on the Trade screen: <span class="kbd">B</span> buy · <span class="kbd">S</span> sell · <span class="kbd">Z</span> close symbol · <span class="kbd">/</span> search. Paper trading for practice, no real money. Not investment advice.</div></div>`;
   const g=id=>document.getElementById(id);
@@ -770,6 +895,14 @@ V.ajustes=v=>{const st=S.settings;
     if(cap&&cap!==st.capital){modal(`<h2>Change capital to ${$(cap)}?</h2><div class="subt">This resets the account (positions, orders and trades).</div><div class="acts"><button class="btn" id="no">Cancel</button><button class="btn pri" id="ok">Change &amp; reset</button></div>`,m=>{m.querySelector('#no').onclick=()=>{closeModal();render()};m.querySelector('#ok').onclick=()=>{st.capital=cap;resetAcct();closeModal();render()}});return}
     saveNow();renderKPIs();toast('Settings saved')};
   ['conta','alav','estp','rp','pmd','mtd','mp','az','pdt','com','slp','fh','som','cap'].forEach(id=>g(id).addEventListener('change',upd));
+  g('brk').onchange=async()=>{const to=g('brk').value;const st2=g('brkst');
+    if(to==='sim'){await switchBroker('sim');toast('Using the built-in simulator');return}
+    const k=g('ak').value.trim()||st.alpKey,sec=g('as').value.trim()||st.alpSecret;
+    if(!k||!sec){g('brk').value='sim';st2.innerHTML='<span class="down">First choose Alpaca under Market data and paste your paper Key ID and Secret.</span>';return}
+    st2.textContent='Checking your Alpaca paper account…';
+    try{const ac=await alpReq('/account',{}, {k,s:sec});st.alpKey=k;st.alpSecret=sec;if(!st.apiKey||st.provider!=='finnhub')st.provider='alpaca';
+      await switchBroker('alpaca');connectWS();toast('Connected to Alpaca paper',`Equity ${$(+ac.equity)}`)}
+    catch(e){g('brk').value='sim';st2.innerHTML=`<span class="down">Alpaca said: ${esc(e.message)}. Use paper keys and check both are complete.</span>`}};
   g('prov').onchange=()=>{const a=g('prov').value==='alpaca';g('pa').style.display=a?'block':'none';g('pf').style.display=a?'none':'block';g('kres').textContent=''};
   g('ksave').onclick=()=>{st.provider=g('prov').value;st.apiKey=g('k').value.trim();st.alpKey=g('ak').value.trim();st.alpSecret=g('as').value.trim();saveNow();restOk=null;connectWS();
     if(prov()==='alpaca')fetchSnaps(neededSyms());else neededSyms().slice(0,5).forEach((s,i)=>setTimeout(()=>fetchQuote(s),i*300));
@@ -785,11 +918,11 @@ V.ajustes=v=>{const st=S.settings;
   g('bimp').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(d.version!==2||!d.settings)throw 0;S=d;S.settings={...fresh().settings,...S.settings};saveNow();connectWS();render();toast('Backup restored')}catch(x){toast('Invalid file',`This isn’t a ${APP_NAME} backup.`,'down')}};r.readAsText(f)};
   g('rst').onclick=()=>modal(`<h2>Reset the account?</h2><div class="subt">This can’t be undone without a backup.</div><div class="acts"><button class="btn" onclick="closeModal()">Cancel</button><button class="btn sell" id="ok">Reset</button></div>`,m=>m.querySelector('#ok').onclick=()=>{resetAcct();closeModal();render();toast('Account reset')});
 };
-function resetAcct(){const keep={settings:S.settings,watchlist:S.watchlist,sel:S.sel,lastQuotes:S.lastQuotes};S={...fresh(),...keep};S.cash=S.settings.capital;saveNow()}
+function resetAcct(){const keep={settings:S.settings,watchlist:S.watchlist,sel:S.sel,lastQuotes:S.lastQuotes};S={...fresh(),...keep};S.cash=S.settings.capital;saveNow();if(isAlp())alpSync()}
 function download(name,data,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
 
 /* ---------- início ---------- */
-render();connectWS();
+render();connectWS();if(isAlp())alpSync();
 if(S.settings.apiKey)neededSyms().slice(0,8).forEach((s,i)=>setTimeout(()=>fetchQuote(s),i*400));
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 window.addEventListener('beforeunload',saveNow);
