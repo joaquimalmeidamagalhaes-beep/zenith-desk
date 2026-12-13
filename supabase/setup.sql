@@ -123,3 +123,9 @@ language sql stable security definer set search_path = public as $$
 $$;
 
 grant execute on function public.create_league(text), public.join_league(text), public.leaderboard(uuid, date), public.is_member(uuid) to authenticated;
+
+-- 6) API access. Needed when "Grant API access to new tables automatically" was off at project creation.
+-- Row level security above still decides which rows each user can see or change.
+grant usage on schema public to anon, authenticated;
+grant select, insert, update, delete on public.profiles, public.user_state, public.leagues, public.league_members, public.comp_trades to authenticated;
+grant execute on all functions in schema public to authenticated;
