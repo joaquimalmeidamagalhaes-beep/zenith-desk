@@ -165,6 +165,7 @@ tbody tr:hover{background:rgba(255,255,255,.018)}
 .login .box{width:100%;max-width:380px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:28px 26px;box-shadow:0 30px 80px rgba(0,0,0,.45)}
 .login h1{font-size:22px;margin:14px 0 4px}.login .tabs{display:flex;gap:6px;margin:18px 0 14px}.login .tabs button{flex:1;padding:8px;border-radius:8px;border:1px solid var(--line2);background:transparent;cursor:pointer}.login .tabs button.on{background:var(--acc-bg);border-color:var(--acc);color:var(--acc)}
 .login label{display:block;margin-top:10px;font-size:12px;color:var(--ink2)}.login label input{margin-top:4px}.login .go{width:100%;margin-top:16px;padding:10px}.login .msg{min-height:18px;margin-top:10px;font-size:12px}.login .skip{display:block;text-align:center;margin-top:14px;font-size:12px;color:var(--ink3);cursor:pointer}
+.wlsug{display:none;position:absolute;left:12px;right:12px;top:calc(100% - 6px);z-index:30;background:var(--panel2);border:1px solid var(--line2);border-radius:8px;box-shadow:0 12px 30px rgba(0,0,0,.4);overflow:hidden}.wlsug .it{display:flex;gap:8px;align-items:baseline;padding:7px 10px;cursor:pointer}.wlsug .it:hover{background:var(--acc-bg)}.wlsug .it span{color:var(--ink3);font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1}.wlsug .it i{color:var(--up);font-style:normal}.wlsug .more{color:var(--acc);border-top:1px solid var(--line)}
 .lb td.rk{width:34px;font-weight:700;color:var(--ink3)}.lb tr.me td{background:var(--acc-bg)}.lb .medal1{color:#f4bf4f}.lb .medal2{color:#c9d3df}.lb .medal3{color:#d08b5b}
 </style>
 </head>
@@ -188,7 +189,7 @@ tbody tr:hover{background:rgba(255,255,255,.018)}
 <script>
 'use strict';
 /* ===== Change the app name here (also <title>, <meta apple-mobile-web-app-title> and manifest.webmanifest) ===== */
-const APP_NAME='Zenith Desk',APP_VER='2026.12.13-8';
+const APP_NAME='Zenith Desk',APP_VER='2026.12.13-9';
 document.title=APP_NAME;document.getElementById('brandName').innerHTML=APP_NAME.replace(/^(\S+)\s(.+)$/,'$1<span style="font-weight:400;color:var(--ink2)"> $2</span>');
 const IC={
  trade:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3v4M6 17v4M4 7h4v10H4zM18 3v6M18 15v6M16 9h4v6h-4zM12 6v3M12 15v3M10 9h4v6h-4z"/></svg>',
@@ -753,6 +754,30 @@ const viewLib=v=>{const pop=POPULAR.map(s=>ASSETS&&ASSETS.find(a=>a[0]===s)||[s,
   if(prov()==='alpaca'&&hasData()){const vis=list.slice(0,Math.min(libLimit,150)).map(a=>a[0]).filter(s=>(!Q[s]||Q[s].last==null)&&!libAsked.has(s));vis.forEach(s=>libAsked.add(s));if(vis.length&&!viewLib._busy){viewLib._busy=true;fetchSnaps(vis.slice(0,150)).finally(()=>{viewLib._busy=false;if(route()==='biblioteca'&&!document.querySelector('#lq:focus'))viewLib(document.getElementById('view'))})}}
 };
 
+function wlAdd(x){if(x&&!S.watchlist.includes(x)){S.watchlist.push(x);save();syncSubs();fetchQuote(x);toast(x+' added to watchlist')}renderWL()}
+function wlSug(q){const el=document.getElementById('wlsug');if(!el)return;q=q.trim();if(!q){el.innerHTML='';el.style.display='none';return}
+  if(!ASSETS)libLoad().then(()=>{const i=document.getElementById('wladd');if(i&&i.value.trim())wlSug(i.value)}).catch(()=>{});
+  const m=ASSETS?libSearch(q,{}).slice(0,8):[[sym(q),'','','']];
+  el.style.display=m.length?'block':'none';
+  el.innerHTML=m.map(a=>`<div class="it" data-add="${a[0]}"><b>${a[0]}</b><span>${esc(a[1]||'')}</span>${S.watchlist.includes(a[0])?'<i>✓</i>':''}</div>`).join('')+`<div class="it more" data-lib="1">Browse all stocks…</div>`;
+  el.querySelectorAll('[data-add]').forEach(x=>x.onmousedown=e=>{e.preventDefault();wlAdd(x.dataset.add);const i=document.getElementById('wladd');i.value='';wlSug('')});
+  el.querySelector('[data-lib]').onmousedown=e=>{e.preventDefault();const i=document.getElementById('wladd');libPicker(i.value);i.value='';wlSug('')}}
+function libPicker(q0){let q=q0||'',f={ex:'all',type:'all',short:false},lim=100;
+  modal(`<h2>Add to watchlist</h2><div class="subt" id="lpsub">${ASSETS?`${ASSETS.length.toLocaleString('en-US')} US stocks and ETFs`:'Loading the full list…'}</div>
+   <div style="display:flex;gap:8px;flex-wrap:wrap"><input id="lpq" value="${esc(q)}" placeholder="Search ticker or company" autocomplete="off" spellcheck="false" style="flex:1;min-width:180px">
+   <select id="lpt" style="width:auto"><option value="all">Stocks &amp; ETFs</option><option value="stock">Stocks only</option><option value="etf">ETFs &amp; funds</option></select></div>
+   <div id="lpl" style="max-height:52vh;overflow:auto;margin-top:10px"></div>
+   <div class="acts"><a href="#biblioteca" class="btn" onclick="closeModal()">Open full library</a><button class="btn pri" onclick="closeModal()">Done</button></div>`,m=>{
+    const draw=()=>{const box=m.querySelector('#lpl');if(!box)return;
+      const list=ASSETS?(q.trim()?libSearch(q,f):(f.type==='all'?POPULAR.map(s=>ASSETS.find(a=>a[0]===s)).filter(Boolean):libSearch('',f))):[];
+      box.innerHTML=!ASSETS?'<div class="muted">Loading…</div>':list.length?`<table><tbody>${list.slice(0,lim).map(a=>{const w=S.watchlist.includes(a[0]);return`<tr><td style="width:80px"><b>${a[0]}</b></td><td class="ink2">${esc(a[1])}${a[3].includes('e')?' <span class="pill" style="font-size:10px">ETF</span>':''}</td><td class="muted">${esc(a[2])}</td><td class="n"><button class="btn sm ${w?'':'pri'}" data-t="${a[0]}">${w?'✓ Added':'+ Add'}</button></td></tr>`}).join('')}</tbody></table>${list.length>lim?`<div style="text-align:center;margin-top:8px"><button class="btn sm" id="lpm">Show more</button></div>`:''}`:'<div class="muted">No matches.</div>';
+      if(!q.trim()&&f.type==='all'&&ASSETS)box.insertAdjacentHTML('afterbegin','<div class="muted" style="font-size:12px;margin-bottom:6px">Popular · type to search everything</div>');
+      box.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{const s=b.dataset.t;if(S.watchlist.includes(s))S.watchlist=S.watchlist.filter(x=>x!==s);else{S.watchlist.push(s);fetchQuote(s)}save();syncSubs();renderWL();draw()});
+      const mm=box.querySelector('#lpm');if(mm)mm.onclick=()=>{lim+=200;draw()}};
+    let t;m.querySelector('#lpq').oninput=e=>{clearTimeout(t);t=setTimeout(()=>{q=e.target.value;lim=100;draw()},120)};
+    m.querySelector('#lpt').onchange=e=>{f.type=e.target.value;draw()};
+    draw();if(!ASSETS)libLoad().then(()=>{const sb2=m.querySelector('#lpsub');if(sb2)sb2.textContent=ASSETS.length.toLocaleString('en-US')+' US stocks and ETFs';draw()}).catch(e=>{const b=m.querySelector('#lpl');if(b)b.innerHTML=`<div class="muted">${esc(e.message)}</div>`})})}
+
 /* ---------- navegação ---------- */
 const route=()=>(location.hash.slice(1)||'operar').split('/')[0];
 let curView=null;
@@ -789,13 +814,15 @@ V.operar=v=>{
   tk.estilo=tk.estilo||S.settings.estiloPadrao;
   v.innerHTML=`<div class="trade">
     <section class="pane wl"><h4>Watchlist <span class="muted" style="text-transform:none;letter-spacing:0">${S.watchlist.length}</span></h4><div id="wl"></div>
-      <div style="padding:10px 12px"><input id="wladd" placeholder="+ add symbol" style="text-transform:uppercase"></div></section>
+      <div style="padding:10px 12px;position:relative"><div style="display:flex;gap:6px"><input id="wladd" placeholder="+ add symbol or company" autocomplete="off" spellcheck="false"><button class="btn sm" id="wllib" title="Browse all stocks">${IC.lib.replace('<svg','<svg width="15" height="15"')}</button></div><div id="wlsug" class="wlsug"></div></div></section>
     <div class="qhead" id="qh"></div>
     <div class="chart" id="chart"></div>
     <section class="pane ticket" id="ticket"></section>
     <section class="bottom"><div class="tabs" id="btabs"></div><div class="tabbody" id="bbody"></div></section>
   </div>`;
-  document.getElementById('wladd').addEventListener('keydown',e=>{if(e.key==='Enter'){const x=sym(e.target.value);if(x&&!S.watchlist.includes(x)){S.watchlist.push(x);save();syncSubs();fetchQuote(x)}e.target.value='';renderWL()}});
+  document.getElementById('wladd').addEventListener('keydown',e=>{if(e.key==='Enter'){const first=document.querySelector('#wlsug [data-add]');const x=first?first.dataset.add:sym(e.target.value);wlAdd(x);e.target.value='';wlSug('')}else if(e.key==='Escape'){e.target.value='';wlSug('')}});
+  document.getElementById('wladd').addEventListener('input',e=>wlSug(e.target.value));document.getElementById('wladd').addEventListener('blur',()=>setTimeout(()=>wlSug(''),200));
+  document.getElementById('wllib').onclick=()=>libPicker();
   renderWL();renderQHead();buildChart(S.sel);buildTicket();renderBottom();
 };
 function renderWL(){const el=document.getElementById('wl');if(!el)return;
