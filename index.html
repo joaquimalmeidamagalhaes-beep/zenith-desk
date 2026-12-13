@@ -160,6 +160,11 @@ tbody tr:hover{background:rgba(255,255,255,.018)}
   .mnav{display:flex;position:fixed;bottom:0;left:0;right:0;background:var(--bg2);border-top:1px solid var(--line);justify-content:space-around;padding:6px 0 calc(6px + env(safe-area-inset-bottom));z-index:40}
   .mnav a{display:flex;flex-direction:column;align-items:center;font-size:10.5px;color:var(--ink3);gap:2px}.mnav a.on{color:var(--acc)}.mnav svg{width:20px;height:20px}
 }
+.login{position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;padding:20px;background:radial-gradient(1200px 600px at 20% -10%,rgba(90,166,255,.14),transparent),radial-gradient(900px 500px at 110% 110%,rgba(47,209,143,.12),transparent),var(--bg)}
+.login .box{width:100%;max-width:380px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:28px 26px;box-shadow:0 30px 80px rgba(0,0,0,.45)}
+.login h1{font-size:22px;margin:14px 0 4px}.login .tabs{display:flex;gap:6px;margin:18px 0 14px}.login .tabs button{flex:1;padding:8px;border-radius:8px;border:1px solid var(--line2);background:transparent;cursor:pointer}.login .tabs button.on{background:var(--acc-bg);border-color:var(--acc);color:var(--acc)}
+.login label{display:block;margin-top:10px;font-size:12px;color:var(--ink2)}.login label input{margin-top:4px}.login .go{width:100%;margin-top:16px;padding:10px}.login .msg{min-height:18px;margin-top:10px;font-size:12px}.login .skip{display:block;text-align:center;margin-top:14px;font-size:12px;color:var(--ink3);cursor:pointer}
+.lb td.rk{width:34px;font-weight:700;color:var(--ink3)}.lb tr.me td{background:var(--acc-bg)}.lb .medal1{color:#f4bf4f}.lb .medal2{color:#c9d3df}.lb .medal3{color:#d08b5b}
 </style>
 </head>
 <body>
@@ -178,6 +183,7 @@ tbody tr:hover{background:rgba(255,255,255,.018)}
 <div class="scrim" id="scrim"><div class="modal" id="modal"></div></div>
 <div class="toasts" id="toasts"></div>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 'use strict';
 /* ===== Change the app name here (also <title>, <meta apple-mobile-web-app-title> and manifest.webmanifest) ===== */
@@ -188,10 +194,11 @@ const IC={
  journal:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h11a3 3 0 0 1 3 3v13H7a3 3 0 0 1-3-3z"/><path d="M8 9h6M8 13h6"/></svg>',
  report:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18M6 16l4-5 4 3 5-7"/></svg>',
  orders:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>',
+ trophy:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 21h8M9 17h6"/></svg>',
  gear:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg>',
  logo:'<svg width="34" height="34" viewBox="0 0 64 64"><defs><linearGradient id="rbg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#141c27"/><stop offset="1" stop-color="#0a0e13"/></linearGradient><linearGradient id="rln" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#2fd18f"/><stop offset="1" stop-color="#5aa6ff"/></linearGradient><radialGradient id="rgl"><stop offset="0" stop-color="#5aa6ff" stop-opacity=".55"/><stop offset="1" stop-color="#5aa6ff" stop-opacity="0"/></radialGradient></defs><rect width="64" height="64" rx="14" fill="url(#rbg)"/><path d="M12 48h40" stroke="#2a3644" stroke-width="2" stroke-linecap="round"/><circle cx="47" cy="17" r="10" fill="url(#rgl)"/><path d="M14 41 L25 30 L32 36 L47 17" fill="none" stroke="url(#rln)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="47" cy="17" r="4.2" fill="#e6edf5"/><metadata><c2pa:manifest>AAAWgmp1bWIAAAAeanVtZGMycGEAEQAQgAAAqgA4m3EDYzJwYQAAABZcanVtYgAAAEdqdW1kYzJtYQARABCAAACqADibcQN1cm46YzJwYTpiNWY3YTZlOS1mMDg5LTRiYWQtOTFiZS1iZDNiYjk0ZjQ3ZjEAAAADl2p1bWIAAAApanVtZGMyYXMAEQAQgAAAqgA4m3EDYzJwYS5hc3NlcnRpb25zAAAAALxqdW1iAAAARGp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuaW5ncmVkaWVudC52MwAAAAAYYzJzaLvcNMgxI+s3uh8iVxJLmzgAAABwY2JvcqNpZGM6Zm9ybWF0bWltYWdlL3N2Zyt4bWxqaW5zdGFuY2VJRHgseG1wOmlpZDphZjhjNTU1Ny05MDc4LTQwOWUtYWQ4MC1lN2RmMjU3MzI3MDRscmVsYXRpb25zaGlwaHBhcmVudE9mAAAB4mp1bWIAAABBanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5hY3Rpb25zLnYyAAAAABhjMnNogDxIslb2N3ZnUJklNjQ2QwAAAZljYm9yomdhY3Rpb25zgqJmYWN0aW9ua2MycGEub3BlbmVkanBhcmFtZXRlcnOha2luZ3JlZGllbnRzgaJjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFggMSzJT1haXcYVDtmYxLkSqsGySI+kqGLaIUp5TfrKfY+kZmFjdGlvbngdY29tLmFudGhyb3BpYy5jbGF1ZGUucHJvdmlkZWRqcGFyYW1ldGVyc6F4H2NvbS5hbnRocm9waWMub3JpZ2luLWNvbmZpZGVuY2VndW5rbm93bmtkZXNjcmlwdGlvbnhmQ2xhdWRlIHByb3ZpZGVkIHRoaXMgZmlsZSBhdCB0aGUgcmVxdWVzdCBvZiBhIHVzZXIgYW5kIG1heSBoYXZlIGNyZWF0ZWQgb3IgbW9kaWZpZWQgdGhlIGZpbGUgY29udGVudHMubXNvZnR3YXJlQWdlbnShZG5hbWVmQ2xhdWRlcmFsbEFjdGlvbnNJbmNsdWRlZPUAAADIanVtYgAAAEBqdW1kY2JvcgARABCAAACqADibcRNjMnBhLmhhc2guZGF0YQAAAAAYYzJzaKTtn78U3jWht42HEvnxGWoAAACAY2JvcqVjYWxnZnNoYTI1NmNwYWRMAAAAAAAAAAAAAAAAZGhhc2hYICoVRGGXF9yP2lwkqmxXM8NtKYdJ5b5vcn2pU3Fz2ooBZG5hbWVuanVtYmYgbWFuaWZlc3RqZXhjbHVzaW9uc4GiZXN0YXJ0GQPdZmxlbmd0aBkeBAAAAj5qdW1iAAAAJ2p1bWRjMmNsABEAEIAAAKoAOJtxA2MycGEuY2xhaW0udjIAAAACD2Nib3KlY2FsZ2ZzaGEyNTZpc2lnbmF0dXJleE1zZWxmI2p1bWJmPS9jMnBhL3VybjpjMnBhOmI1ZjdhNmU5LWYwODktNGJhZC05MWJlLWJkM2JiOTRmNDdmMS9jMnBhLnNpZ25hdHVyZWppbnN0YW5jZUlEeCx4bXA6aWlkOmIyZGUwOWVkLWY4ODAtNDNkMC04ZjliLWRmNGYyOWYwMDQ4MHJjcmVhdGVkX2Fzc2VydGlvbnODomN1cmx4LXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaW5ncmVkaWVudC52M2RoYXNoWCAxLMlPWFpdxhUO2ZjEuRKqwbJIj6SoYtohSnlN+sp9j6JjdXJseCpzZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmFjdGlvbnMudjJkaGFzaFggQsdNODQvopNnFzK/tRWFZEEHSb4RYB5TyVyH7YP0KdSiY3VybHgpc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5oYXNoLmRhdGFkaGFzaFggdEoB+P1XQbVZBalkiy8xaFxJrPG4OJ25v8uu6tyzOTN0Y2xhaW1fZ2VuZXJhdG9yX2luZm+jZG5hbWVvQW50aHJvcGljIEZpbGVzZ3ZlcnNpb25lMS4wLjBrc3BlY1ZlcnNpb25lMi40LjAAABA4anVtYgAAAChqdW1kYzJjcwARABCAAACqADibcQNjMnBhLnNpZ25hdHVyZQAAABAIY2JvctKEWQISogEmGCFZAgowggIGMIIBjaADAgECAhRA5aAK7sI50L64g/oGQgU9Z1UTADAKBggqhkjOPQQDAzBJMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEuMCwGA1UEAxMlQW50aHJvcGljIENvbnRlbnQgQ3JlZGVudGlhbHMgUm9vdCBDQTAeFw0yNjA4MDcxODQzNTZaFw0yODA4MDYxOTQzNTZaMEQxFzAVBgNVBAoTDkFudGhyb3BpYywgUEJDMSkwJwYDVQQDEyBBbnRocm9waWMgQ2xhdWRlIENvbnRlbnQgU2lnbmluZzBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABJh6CmvLUBgFFNU0vUKlOVtE6djd17L5SuwX0LemFisBM3dkd/3cyjxFA3Qo5S46fX0/ihY0VZ7mfb9KF703t5OjWDBWMA4GA1UdDwEB/wQEAwIHgDAVBgNVHSUEDjAMBgorBgEEAYPoXgIBMAwGA1UdEwEB/wQCMAAwHwYDVR0jBBgwFoAUzlHiBIFOZFsj+OPEz5o+nMHXXMIwCgYIKoZIzj0EAwMDZwAwZAIwMXMdFJ4BetLLVY7ORuE9noqbbAZOZn/aArXyTwFAZfKrPzxF2vPoJNf1+UCdg1XGAjBwX1zd9WGqYkqmL5SFqw1QySjr1zJfpJM9+1rdDwSPLMOPOjKuiXjoU/pUUeG9RwmhY3BhZFkNngAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPZYQE3XN8l5Us+tjQke83nKdTGG2RK39HinCrRA0Y7k3hw6TWRMQ2p2xtBHPyQA8GV9X+vRMHB0sVPvI6r1yGciRho=</c2pa:manifest></metadata></svg>'
 };
-const ROUTES=[['operar','Trade',IC.trade],['diario','Trade journal',IC.journal],['relatorios','Reports',IC.report],['ordens','Orders & fills',IC.orders],['ajustes','Settings',IC.gear]];
+const ROUTES=[['operar','Trade',IC.trade],['diario','Trade journal',IC.journal],['relatorios','Reports',IC.report],['ordens','Orders & fills',IC.orders],['liga','League',IC.trophy],['ajustes','Settings',IC.gear]];
 
 /* ---------- estado ---------- */
 const KEY='zenithdesk.v1';
@@ -205,12 +212,13 @@ function fresh(){return{
   sel:'SPY',days:{},lastQuotes:{}
 }}
 const KEY_ALP='zenithdesk.alpaca.v1',MODE_KEY='zenithdesk.mode';
-const keyFor=m=>m==='alpaca'?KEY_ALP:KEY;
-let S;try{const m=localStorage.getItem(MODE_KEY);S=JSON.parse(localStorage.getItem(keyFor(m))||(m==='alpaca'?'null':localStorage.getItem('pregao.v2')))}catch(e){}
+const KEY_LEAGUE='zenithdesk.league.v1';
+const keyFor=m=>m==='alpaca'?KEY_ALP:m==='league'?KEY_LEAGUE:KEY;
+let S;try{const m=localStorage.getItem(MODE_KEY);S=JSON.parse(localStorage.getItem(keyFor(m))||(m==='alpaca'||m==='league'?'null':localStorage.getItem('pregao.v2')))}catch(e){}
 if(!S||S.version!==2)S=fresh();
 S.settings={...fresh().settings,...S.settings};
 let saveT;function save(){clearTimeout(saveT);saveT=setTimeout(saveNow,150)}
-function saveNow(){try{localStorage.setItem(keyFor(S.settings.broker),JSON.stringify(S))}catch(e){}}
+function saveNow(){try{localStorage.setItem(keyFor(S.settings.broker),JSON.stringify(S))}catch(e){}try{cloudQueue()}catch(e){}}
 
 /* ---------- utilidades ---------- */
 const fmt=new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'});
@@ -311,7 +319,7 @@ setInterval(()=>{if(!hasData())return;const list=neededSyms();if(!list.length)re
 function onTick(s,p,ts,src){
   if(!isFinite(p)||p<=0)return;
   const q=Q[s]=Q[s]||{};const prev=q.last;
-  q.last=p;q.ts=ts;q.src=src;q.dir=prev==null?0:p>prev?1:p<prev?-1:0;
+  q.last=p;q.ts=ts;q.src=src;q._rx=Date.now();q.dir=prev==null?0:p>prev?1:p<prev?-1:0;
   if(q.pc){q.d=p-q.pc;q.dp=(p/q.pc-1)*100}
   if(src==='ao vivo'&&q.h!=null){q.h=Math.max(q.h,p);q.l=Math.min(q.l||p,p)}
   S.lastQuotes[s]={last:p,ts,pc:q.pc,o:q.o,h:q.h,l:q.l,d:q.d,dp:q.dp};
@@ -347,6 +355,7 @@ function validate(o){
   if(!o.qty||o.qty<=0||!Number.isInteger(o.qty))return'Invalid quantity.';
   if((o.type==='lmt'||o.type==='stplmt')&&!(o.limit>0))return'Enter the limit price.';
   if((o.type==='stp'||o.type==='stplmt')&&!(o.stop>0))return'Enter the stop (trigger) price.';
+  if(S.settings.broker==='league'){const q=Q[o.sym];if(!q||q.last==null||!(q.src==='ao vivo'||q.src==='cotação')||Date.now()-(q._rx||q.ts)>180000)return'League mode needs a live quote for this symbol. Connect market data in Settings (manual prices are off in the League).'}
   if(o.reduceOnly)return null;
   const nq=cur+(o.side==='buy'?o.qty:-o.qty);
   const opening=Math.abs(nq)>Math.abs(cur)||Math.sign(nq)===-Math.sign(cur);
@@ -378,6 +387,7 @@ function submit(o,children){
 }
 function processOrders(s){
   if(isAlp())return;
+  if(S.settings.broker==='league'&&!(Q[s]&&(Q[s].src==='ao vivo'||Q[s].src==='cotação')))return;
   const l=lastPx(s);if(l==null||!canExecuteNow())return;
   const slip=S.settings.slippage||0;
   for(const o of S.orders.filter(o=>o.sym===s&&o.status==='aberta').sort((a,b)=>a.createdAt-b.createdAt)){
@@ -400,7 +410,7 @@ function fill(o,price){
   if(!S.positions[o.sym])S.orders.filter(c=>c.sym===o.sym&&c.reduceOnly&&(c.status==='aberta'||c.status==='pendente')).forEach(c=>{c.status='cancelada';c.reason='Position closed'});
   beep(o.side==='buy'?990:660);
   toast(`Filled: ${o.side==='buy'?'bought':'sold'} ${o.qty} ${o.sym}`,`at ${$(price)}${f.realized?` · P&L ${s$(f.realized-f.fee)}`:''}`,o.side==='buy'?'up':'down');
-  checkRisk();syncSubs();
+  checkRisk();syncSubs();if(S.settings.broker==='league')leaguePost();
 }
 function fillCheck(o,price,cur){
   const st=S.settings;const nq=cur+(o.side==='buy'?o.qty:-o.qty);
@@ -551,7 +561,7 @@ async function switchBroker(to){
   saveNow();let n;try{n=JSON.parse(localStorage.getItem(keyFor(to)))}catch(e){}
   if(!n||n.version!==2){n=fresh();n.watchlist=[...S.watchlist];n.alerts=[]}
   n.settings={...S.settings,broker:to};n.sel=S.sel;n.lastQuotes={...S.lastQuotes,...(n.lastQuotes||{})};
-  S=n;localStorage.setItem(MODE_KEY,to);saveNow();render();if(to==='alpaca')alpSync()}
+  S=n;localStorage.setItem(MODE_KEY,to);if(to==='league')leagueRules();saveNow();render();if(to==='alpaca')alpSync();if(to==='league'){toast('League mode','Weekly $10,000 account · day trades only · same rules for everyone.');leaguePost()}}
 setInterval(()=>{if(isAlp()&&!document.hidden)alpSync()},4000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&isAlp())alpSync()});
 setInterval(()=>{
@@ -561,6 +571,127 @@ setInterval(()=>{
     if(ds.length){ds.forEach(s=>{S.positions[s]._z=1;flatten(s,'auto 15h55')});toast('Auto-flatten','Day-trade positions closed at 3:55 PM ET.','warn')}}
   renderMkt();renderFeed();if(curView==='operar')renderQHead();save();
 },5000);
+
+/* ---------- cloud: login, sync, league (Supabase) ---------- */
+const SB_URL='https://wctjdtimtgvazxwrmlzy.supabase.co',SB_KEY='sb_publishable_uTLKJVp721Qr-9T1O_AKwA_3Dcxe-gO';
+const sb=(()=>{try{return window.supabase?window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}}):null}catch(e){return null}})();
+let ME=null,PROFILE=null,cloudAt=0,cloudT=null,cloudDirty=false,cloudReady=false;
+const MODES=['sim','alpaca','league'];
+const stripSecrets=d=>({...d,lastQuotes:{},settings:{...d.settings,apiKey:'',alpKey:'',alpSecret:''}});
+function cloudQueue(){if(!ME||!cloudReady)return;cloudDirty=true;if(cloudT)return;cloudT=setTimeout(()=>{cloudT=null;cloudPush()},8000)}
+async function cloudPush(force){if(!ME||!cloudReady||(!cloudDirty&&!force))return;cloudDirty=false;
+  S.updatedAt=Date.now();try{localStorage.setItem(keyFor(S.settings.broker),JSON.stringify(S))}catch(e){}
+  const {error}=await sb.from('user_state').upsert({user_id:ME.id,mode:S.settings.broker,data:stripSecrets(S),updated_at:new Date().toISOString()});
+  if(!error)cloudAt=Date.now()}
+async function cloudPull(){if(!ME)return;const {data,error}=await sb.from('user_state').select('mode,data');if(error){cloudReady=true;return}
+  let changed=false;
+  for(const row of data||[]){if(!MODES.includes(row.mode)||!row.data||row.data.version!==2)continue;
+    let loc=null;try{loc=JSON.parse(localStorage.getItem(keyFor(row.mode)))}catch(e){}
+    if(loc&&(loc.updatedAt||0)>=(row.data.updatedAt||0))continue;
+    const keep=loc?.settings||(row.mode===S.settings.broker?S.settings:{});
+    const merged={...row.data,lastQuotes:loc?.lastQuotes||{},settings:{...row.data.settings,apiKey:keep.apiKey||S.settings.apiKey||'',alpKey:keep.alpKey||S.settings.alpKey||'',alpSecret:keep.alpSecret||S.settings.alpSecret||'',provider:keep.provider||S.settings.provider||row.data.settings.provider,broker:row.mode}};
+    localStorage.setItem(keyFor(row.mode),JSON.stringify(merged));
+    if(row.mode===S.settings.broker){S=merged;S.settings={...fresh().settings,...S.settings};changed=true}}
+  cloudReady=true;cloudAt=Date.now();
+  if(changed){if(S.settings.broker==='league')leagueRules();render();connectWS();toast('Account synced','Loaded your latest data from the cloud.')}
+  cloudQueue()}
+async function loadProfile(){if(!ME)return;let {data}=await sb.from('profiles').select('*').eq('id',ME.id).maybeSingle();
+  if(!data){const want=(ME.user_metadata&&ME.user_metadata.username)||'';if(want){const r=await sb.from('profiles').insert({id:ME.id,username:want}).select().maybeSingle();data=r.data}}
+  PROFILE=data;if(!PROFILE)askUsername()}
+function askUsername(msg){modal(`<h2>Pick a username</h2><div class="subt">${msg?`<span class="down">${esc(msg)}</span>`:'This is the name your friends see on the leaderboard. 3 to 20 letters, numbers, _ or .'}</div>
+  <label class="f">Username<input name="u" maxlength="20" autocomplete="off" spellcheck="false"></label><div class="acts"><button class="btn pri" id="ok">Save</button></div>`,m=>m.querySelector('#ok').onclick=async()=>{const u=val(m,'u').trim();
+    if(!/^[A-Za-z0-9_.]{3,20}$/.test(u))return askUsername('Use 3 to 20 letters, numbers, _ or .');
+    const {data,error}=await sb.from('profiles').upsert({id:ME.id,username:u}).select().maybeSingle();
+    if(error)return askUsername(error.code==='23505'?'That username is taken.':error.message);PROFILE=data;closeModal();render();toast('Welcome, '+u)})}
+function showLogin(note){if(!sb)return toast('Online features unavailable','Check your connection and reload.','warn');
+  document.getElementById('login')?.remove();let tab='in';const el=document.createElement('div');el.className='login';el.id='login';
+  const draw=()=>{el.innerHTML=`<div class="box">${IC.logo}<h1>${esc(APP_NAME)}</h1><div class="ink2">Paper trading practice. Compete with friends in weekly day-trading leagues.</div>
+   <div class="tabs"><button data-t="in" class="${tab==='in'?'on':''}">Sign in</button><button data-t="up" class="${tab==='up'?'on':''}">Create account</button></div>
+   ${tab==='up'?'<label>Username<input id="lu" maxlength="20" autocomplete="username" spellcheck="false" placeholder="shown on the leaderboard"></label>':''}
+   <label>Email<input id="le" type="email" autocomplete="email" spellcheck="false"></label>
+   <label>Password<input id="lp" type="password" autocomplete="${tab==='up'?'new-password':'current-password'}" placeholder="${tab==='up'?'at least 8 characters':''}"></label>
+   <button class="btn pri go" id="lgo">${tab==='up'?'Create account':'Sign in'}</button>
+   <div class="msg" id="lmsg">${note?esc(note):''}</div>
+   ${tab==='in'?'<a class="skip" id="lfg">Forgot password?</a>':''}<a class="skip" id="lsk">Continue without an account (this device only)</a></div>`;
+   el.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{tab=b.dataset.t;note='';draw()});
+   const msg=(t,c)=>{const e=el.querySelector('#lmsg');e.className='msg '+(c||'');e.textContent=t};
+   el.querySelector('#lsk').onclick=()=>{localStorage.setItem('zenithdesk.skipLogin','1');el.remove()};
+   const fg=el.querySelector('#lfg');if(fg)fg.onclick=async()=>{const em=el.querySelector('#le').value.trim();if(!em)return msg('Type your email first.','down');
+     const {error}=await sb.auth.resetPasswordForEmail(em,{redirectTo:location.origin+location.pathname});msg(error?error.message:'Check your email for a reset link.',error?'down':'up')};
+   const go=async()=>{const em=el.querySelector('#le').value.trim(),pw=el.querySelector('#lp').value;if(!em||!pw)return msg('Enter email and password.','down');
+     el.querySelector('#lgo').disabled=true;msg('…');
+     try{if(tab==='up'){const u=el.querySelector('#lu').value.trim();if(!/^[A-Za-z0-9_.]{3,20}$/.test(u)){msg('Username: 3 to 20 letters, numbers, _ or .','down');return}
+         if(pw.length<8){msg('Password needs at least 8 characters.','down');return}
+         const {data:tk}=await sb.from('profiles').select('id').eq('username',u).maybeSingle().then(r=>r,()=>({data:null}));if(tk){msg('That username is taken.','down');return}
+         const {data,error}=await sb.auth.signUp({email:em,password:pw,options:{data:{username:u},emailRedirectTo:location.origin+location.pathname}});
+         if(error){msg(error.message,'down');return}
+         if(!data.session){tab='in';note='Account created. Check your email to confirm it, then sign in.';draw();return}}
+       else{const {error}=await sb.auth.signInWithPassword({email:em,password:pw});if(error){msg(error.message==='Invalid login credentials'?'Wrong email or password.':error.message,'down');return}}
+     }finally{const b=el.querySelector('#lgo');if(b)b.disabled=false}};
+   el.querySelector('#lgo').onclick=go;el.querySelectorAll('input').forEach(i=>i.onkeydown=e=>{if(e.key==='Enter')go()});
+   setTimeout(()=>el.querySelector(tab==='up'?'#lu':'#le')?.focus(),50)};
+  draw();document.body.appendChild(el)}
+async function onSession(session){const was=ME&&ME.id;ME=session?session.user:null;
+  if(!ME){PROFILE=null;cloudReady=false;return}
+  document.getElementById('login')?.remove();
+  if(was===ME.id)return;
+  await loadProfile();await cloudPull();if(S.settings.broker==='league')leaguePost();render()}
+if(sb){
+  sb.auth.onAuthStateChange((ev,session)=>{
+    if(ev==='PASSWORD_RECOVERY')setTimeout(()=>modal(`<h2>Set a new password</h2><label class="f">New password<input name="p" type="password" autocomplete="new-password"></label><div class="acts"><button class="btn pri" id="ok">Save</button></div>`,m=>m.querySelector('#ok').onclick=async()=>{const p=val(m,'p');if(p.length<8)return toast('At least 8 characters','','down');const {error}=await sb.auth.updateUser({password:p});if(error)return toast('Could not save',error.message,'down');closeModal();toast('Password updated')}),300);
+    setTimeout(()=>onSession(session),0)});
+  sb.auth.getSession().then(({data})=>{if(!data.session&&localStorage.getItem('zenithdesk.skipLogin')!=='1')showLogin()});
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)cloudPush();else if(ME)cloudPull()});
+/* league */
+function seasonOf(ts=Date.now()){const n=ny(ts);const[y,m,d]=n.date.split('-').map(Number);const back=n.dow===0?-1:n.dow===6?-2:n.dow-1;const t=new Date(Date.UTC(y,m-1,d-back));return t.toISOString().slice(0,10)}
+const LEAGUE_CASH=10000;
+function leagueRules(){if(S.settings.broker!=='league')return;
+  Object.assign(S.settings,{capital:LEAGUE_CASH,conta:'margem',alavancagem:2,comissao:0,slippage:0.01,foraHorario:false,autoZerar:true,estiloPadrao:'day',pdtAntigo:false});
+  const cur=seasonOf();if(S.season!==cur){const had=!!S.season;S.orders.forEach(o=>{if(o.status==='aberta'||o.status==='pendente'){o.status='cancelada';o.reason='New League week'}});
+    S.positions={};S.cash=LEAGUE_CASH;S.season=cur;S.days={};if(had)toast('New League week','Your League account is back to $10,000. Good luck!')}}
+let lgBusy=false;
+async function leaguePost(){if(!ME||!sb||lgBusy||S.settings.broker!=='league')return;const todo=S.trades.filter(t=>t.closeTs&&!t.posted&&t.outQty>0);if(!todo.length)return;lgBusy=true;
+  const rows=todo.map(t=>({client_id:t.id,season:seasonOf(t.openTs),sym:t.sym,dir:t.dir,qty:Math.round(t.outQty),entry:+(t.inVal/t.inQty).toFixed(4),exit:+(t.outVal/t.outQty).toFixed(4),pl:+(t.pl-t.fees).toFixed(2),open_ts:new Date(t.openTs).toISOString(),close_ts:new Date(t.closeTs).toISOString()}));
+  const {error}=await sb.from('comp_trades').upsert(rows,{onConflict:'user_id,client_id',ignoreDuplicates:true});
+  if(!error){todo.forEach(t=>t.posted=true);save();lgAt=0}lgBusy=false}
+let lgSel=localStorage.getItem('zenithdesk.leagueSel')||'',lgSeason=null,lgRows=null,lgList=null,lgAt=0;
+async function leagueLoad(){if(!ME)return;const {data}=await sb.from('leagues').select('id,name,code,owner').order('created_at');lgList=data||[];
+  if(!lgList.find(l=>l.id===lgSel))lgSel=lgList[0]?.id||'';
+  if(lgSel){const r=await sb.rpc('leaderboard',{p_league:lgSel,p_season:lgSeason||seasonOf()});lgRows=r.data||[]}else lgRows=[];lgAt=Date.now()}
+const viewLiga=v=>{const inL=S.settings.broker==='league';const cur=seasonOf();lgSeason=lgSeason||cur;
+  const wk=d=>{const[y,m,dd]=d.split('-').map(Number);const a=new Date(Date.UTC(y,m-1,dd)),b=new Date(Date.UTC(y,m-1,dd+4));const f=x=>x.toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'UTC'});return f(a)+' – '+f(b)};
+  const prev=(()=>{const[y,m,d]=cur.split('-').map(Number);return new Date(Date.UTC(y,m-1,d-7)).toISOString().slice(0,10)})();
+  if(!sb||!ME){v.innerHTML=`<div class="page"><h1>League</h1><div class="subt">Weekly day-trading competition with friends.</div><div class="card" style="max-width:520px"><p class="ink2" style="margin-top:0">${sb?'Sign in to create or join a league.':'Online features could not load. Check your connection and reload.'}</p>${sb?'<button class="btn pri" id="lin">Sign in or create account</button>':''}</div></div>`;const b=v.querySelector('#lin');if(b)b.onclick=()=>showLogin();return}
+  const L=(lgList||[]).find(l=>l.id===lgSel);
+  const rows=lgRows||[];
+  v.innerHTML=`<div class="page"><div class="ph"><div><h1>League</h1><div class="subt" style="margin-bottom:0">Week of ${wk(lgSeason)} · everyone starts with $10,000 · ranked by % return</div></div>
+   <div style="display:flex;gap:6px;flex-wrap:wrap">${inL?'<span class="pill acc">You are trading in League mode</span>':'<button class="btn pri" id="goL">Trade in League mode</button>'}</div></div>
+   <div class="grid g2">
+   <div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h3 style="margin:0">${L?esc(L.name):'Leaderboard'}</h3>
+     <div style="display:flex;gap:6px">${(lgList||[]).length>1?`<select id="lsel" style="width:auto">${lgList.map(l=>`<option value="${l.id}" ${l.id===lgSel?'selected':''}>${esc(l.name)}</option>`).join('')}</select>`:''}<select id="lwk" style="width:auto"><option value="${cur}" ${lgSeason===cur?'selected':''}>This week</option><option value="${prev}" ${lgSeason===prev?'selected':''}>Last week</option></select></div></div>
+     ${L?`<div class="muted" style="font-size:12px;margin:6px 0 10px">Invite code <b class="kbd" style="font-size:13px;color:var(--ink)">${esc(L.code)}</b> · send it to your friends</div>`:''}
+     ${!L?'<div class="empty"><b>No league yet</b>Create one or join with a friend’s code.</div>':rows.length?`<table class="lb"><thead><tr><th></th><th>Trader</th><th class="n">Return</th><th class="n">P&L</th><th class="n">Trades</th><th class="n">Win rate</th></tr></thead><tbody>${rows.map((r,i)=>`<tr class="${r.user_id===ME.id?'me':''}"><td class="rk ${i<3&&+r.trades?'medal'+(i+1):''}">${i+1}</td><td><b>${esc(r.username)}</b></td><td class="n ${cls(+r.ret_pct)}"><b>${pct(+r.ret_pct)}</b></td><td class="n ${cls(+r.pl)}">${s$(+r.pl)}</td><td class="n">${r.trades}</td><td class="n">${+r.trades?Math.round(r.wins/r.trades*100)+'%':'—'}</td></tr>`).join('')}</tbody></table>`:'<div class="muted">Loading…</div>'}
+     <div class="muted" style="font-size:11.5px;margin-top:10px">Counts closed trades from League mode. Updates every 30 s.</div></div>
+   <div class="card"><h3>Rules (same for everyone)</h3><ul class="ink2" style="margin:0;padding-left:18px;line-height:1.7">
+     <li>Each week (Mon–Fri) starts fresh with <b>$10,000</b>.</li><li>Day trades only: open positions are closed automatically at 3:55 PM ET.</li>
+     <li>Orders fill only on live quotes during market hours (9:30–4:00 ET). Manual prices are off.</li><li>2x margin, no commission, $0.01 slippage on market and stop orders.</li>
+     <li>Your own risk limits (max daily loss, max trades) still apply. Use them!</li><li>Ranking: % return from closed trades.</li></ul></div>
+   <div class="card"><h3>Create a league</h3><div style="display:flex;gap:8px"><input id="lname" maxlength="40" placeholder="e.g. Bentley Traders"><button class="btn pri" id="lmk">Create</button></div></div>
+   <div class="card"><h3>Join with a code</h3><div style="display:flex;gap:8px"><input id="lcode" maxlength="6" placeholder="6-character code" style="text-transform:uppercase"><button class="btn pri" id="ljn">Join</button></div>
+     ${L?`<button class="btn sm dangero" id="llv" style="margin-top:12px">Leave “${esc(L.name)}”</button>`:''}</div>
+   </div></div>`;
+  const q=id=>v.querySelector('#'+id);
+  if(q('goL'))q('goL').onclick=async()=>{await switchBroker('league');location.hash='operar'};
+  if(q('lsel'))q('lsel').onchange=async()=>{lgSel=q('lsel').value;localStorage.setItem('zenithdesk.leagueSel',lgSel);lgRows=null;await leagueLoad();if(route()==='liga')V.liga(v)};
+  q('lwk').onchange=async()=>{lgSeason=q('lwk').value;lgRows=null;await leagueLoad();if(route()==='liga')V.liga(v)};
+  q('lmk').onclick=async()=>{const n=q('lname').value.trim();if(n.length<2)return toast('Give the league a name');const {data,error}=await sb.rpc('create_league',{p_name:n});if(error)return toast('Could not create',error.message,'down');lgSel=data.id;localStorage.setItem('zenithdesk.leagueSel',lgSel);await leagueLoad();V.liga(v);toast('League created','Invite code '+data.code)};
+  q('ljn').onclick=async()=>{const c=q('lcode').value.trim().toUpperCase();if(c.length!==6)return toast('Codes have 6 characters');const {data,error}=await sb.rpc('join_league',{p_code:c});if(error)return toast('Could not join',error.message,'down');lgSel=data.id;localStorage.setItem('zenithdesk.leagueSel',lgSel);await leagueLoad();V.liga(v);toast('Joined '+data.name)};
+  if(q('llv'))q('llv').onclick=()=>modal(`<h2>Leave ${esc(L.name)}?</h2><div class="subt">You can join again later with the code.</div><div class="acts"><button class="btn" onclick="closeModal()">Cancel</button><button class="btn sell" id="ok">Leave</button></div>`,m=>m.querySelector('#ok').onclick=async()=>{await sb.from('league_members').delete().eq('league_id',L.id).eq('user_id',ME.id);closeModal();lgSel='';await leagueLoad();V.liga(v)});
+  if(lgRows===null||Date.now()-lgAt>5000){lgAt=Date.now();leagueLoad().then(()=>{if(route()==='liga')V.liga(v)})}
+};
+setInterval(()=>{if(route()==='liga'&&ME&&!document.hidden)leagueLoad().then(()=>{if(route()==='liga'&&!document.querySelector('#view input:focus'))V.liga(document.getElementById('view'))});if(S.settings.broker==='league'){const s0=S.season;leagueRules();if(S.season!==s0)render();leaguePost()}},30000);
+if(S.settings.broker==='league')leagueRules();
 
 /* ---------- navegação ---------- */
 const route=()=>(location.hash.slice(1)||'operar').split('/')[0];
@@ -581,13 +712,14 @@ function renderFeed(){const e=document.getElementById('feed');let t,c='';
   e.className='pill '+c;e.lastElementChild.textContent=t;e.firstElementChild.className='dot'+(wsState==='on'&&session().k==='open'?' pulse':'');e.style.cursor='pointer';e.title='Market data: '+PROV_NAME[prov()]+(dataErr?' · '+dataErr:wsErr?' · '+wsErr:'')+' (Settings)';e.onclick=()=>location.hash='ajustes'}
 function renderKPIs(){const a=acct();
   document.getElementById('kpis').innerHTML=[['Equity',$(a.eq),''],['Day P&L',s$(a.dayPL),cls(a.dayPL)],['Open P&L',s$(a.open),cls(a.open)],['Buying power',$(a.bp),'','k-opt'],['Trades today',`${a.tradesToday}/${S.settings.maxTradesDia}`,a.tradesToday>=S.settings.maxTradesDia?'down':'','k-opt']]
-  .map(([l,v,c,k])=>`<div class="kpi ${k||''}"><div class="l">${l}</div><div class="v ${c}">${v}</div></div>`).join('')+(dayInfo().lock?'<span class="pill down" style="align-self:center">Daily lock</span>':'')+(isAlp()?`<span class="pill ${S.alp?.err?'down':'acc'}" style="align-self:center;cursor:pointer" title="${esc(S.alp?.err||'Orders go to your Alpaca paper account'+(S.alp?.syncedAt?' · synced '+tBR(S.alp.syncedAt):''))}" onclick="location.hash='ajustes'">${S.alp?.err?'Alpaca: sync error':'Alpaca paper'}</span>`:'')}
+  .map(([l,v,c,k])=>`<div class="kpi ${k||''}"><div class="l">${l}</div><div class="v ${c}">${v}</div></div>`).join('')+(dayInfo().lock?'<span class="pill down" style="align-self:center">Daily lock</span>':'')+(S.settings.broker==='league'?`<span class="pill acc" style="align-self:center;cursor:pointer" onclick="location.hash='liga'">League</span>`:'')+(isAlp()?`<span class="pill ${S.alp?.err?'down':'acc'}" style="align-self:center;cursor:pointer" title="${esc(S.alp?.err||'Orders go to your Alpaca paper account'+(S.alp?.syncedAt?' · synced '+tBR(S.alp.syncedAt):''))}" onclick="location.hash='ajustes'">${S.alp?.err?'Alpaca: sync error':'Alpaca paper'}</span>`:'')}
 const symq=document.getElementById('symq');
 symq.addEventListener('keydown',e=>{if(e.key==='Enter'){const s=sym(symq.value);if(s){if(!S.watchlist.includes(s))S.watchlist.push(s);selectSym(s);symq.value='';symq.blur();if(route()!=='operar')location.hash='operar';else render()}}});
 function selectSym(s){if(s!==S.sel){tk.limit='';tk.stop='';tk.sl='';tk.tp=''}S.sel=s;save();fetchQuote(s);syncSubs()}
 
 /* ---------- OPERAR ---------- */
 const V={};
+V.liga=v=>viewLiga(v);
 let tk={side:'buy',type:'lmt',qty:'',limit:'',stop:'',bracket:true,sl:'',tp:'',tif:'dia',estilo:null};
 let btab='posicoes';
 V.operar=v=>{
@@ -699,7 +831,7 @@ function renderBottom(){const tb=document.getElementById('btabs');if(!tb)return;
     b.querySelectorAll('[data-da]').forEach(x=>x.onclick=()=>{S.alerts=S.alerts.filter(a=>a.id!==x.dataset.da);save();renderBottom()})}
   b.querySelectorAll('[data-sel]').forEach(x=>x.onclick=e=>{e.preventDefault();selectSym(x.dataset.sel);V.operar(document.getElementById('view'))});
 }
-function manualPrice(s){const q=Q[s]||{};
+function manualPrice(s){const q=Q[s]||{};if(S.settings.broker==='league')return toast('Manual prices are off in the League','Everyone trades on live quotes, so results are fair.','warn');
   modal(`<h2>Manual price · ${s}</h2><div class="subt">For when there’s no live data: type the price you see on a trusted source. Working orders react to this price.</div>
   <div class="fgrid"><label class="f">Last price ($)<input name="p" inputmode="decimal" value="${q.last??''}"></label><label class="f">Previous close (optional)<input name="pc" inputmode="decimal" value="${q.pc??''}"><span class="hint">Used for the day’s change</span></label></div>
   <div class="acts"><button class="btn" onclick="closeModal()">Cancel</button><button class="btn pri" id="ok">Apply</button></div>`,m=>m.querySelector('#ok').onclick=()=>{const p=num(val(m,'p')),pc=num(val(m,'pc'));if(!p)return toast('Enter a price');Q[s]=Q[s]||{};if(pc)Q[s].pc=pc;closeModal();onTick(s,p,Date.now(),'manual')})}
@@ -859,9 +991,10 @@ V.ajustes=v=>{const st=S.settings;
        <div class="hint" style="margin-top:6px">Free plan: one live stream at a time (a second device falls back to quotes every 5 s), up to 30 symbols. Prices come from the IEX exchange.</div></div>
      <div style="display:flex;gap:8px;margin-top:10px"><button class="btn pri" id="ksave">Save &amp; connect</button><button class="btn" id="ktest">Test with AAPL</button></div><div id="kres" class="muted" style="margin-top:8px;font-size:12px">${hasData()?`Now using ${PROV_NAME[prov()]}${dataErr?` · <span class="down">${esc(dataErr)}</span>`:restOk?' · <span class="up">working</span>':''}`:''}</div>
      <div class="muted" style="font-size:12px;margin-top:6px">Keys stay in this browser only. To set up your phone, download a backup here and restore it there.</div></div>
+   <div class="card"><h3>Your account</h3>${!sb?'<p class="ink2" style="margin-top:0">Online features could not load (offline?). Everything still works on this device.</p>':ME?`<p class="ink2" style="margin-top:0">Signed in as <b>${esc(PROFILE?.username||'…')}</b> · ${esc(ME.email||'')}</p><div class="muted" style="font-size:12px">Your simulator and League accounts sync to the cloud. API keys stay on each device.${cloudAt?' Last sync '+tBR(cloudAt)+'.':''}</div><div style="display:flex;gap:8px;margin-top:10px"><button class="btn" id="sync">Sync now</button><button class="btn dangero" id="out">Sign out</button></div>`:`<p class="ink2" style="margin-top:0">Sign in to sync between your Mac and phone and to compete with friends.</p><button class="btn pri" id="in">Sign in or create account</button>`}</div>
    <div class="card"><h3>Broker</h3>
      <p class="ink2" style="margin-top:0">Where your orders go. Your journal, reports and discipline locks work the same in both.</p>
-     <label class="f">Orders go to<select id="brk"><option value="sim" ${!isAlp()?'selected':''}>Built-in simulator (this device only)</option><option value="alpaca" ${isAlp()?'selected':''}>Alpaca paper account (synced on all devices)</option></select></label>
+     <label class="f">Orders go to<select id="brk"><option value="sim" ${!isAlp()?'selected':''}>Built-in simulator (this device only)</option><option value="alpaca" ${isAlp()?'selected':''}>Alpaca paper account (synced on all devices)</option><option value="league" ${st.broker==='league'?'selected':''}>League competition (weekly, $10,000, day trade)</option></select></label>
      <div id="brkst" class="muted" style="font-size:12px;margin-top:8px">${isAlp()?(S.alp?.err?`<span class="down">${esc(S.alp.err)}</span>`:S.alp?.acct?`Connected · account ${esc(S.alp.acct.num||'')} · equity ${$(S.alp.acct.equity)} · synced ${tBR(S.alp.syncedAt)}${S.alp.acct.pdt?' · flagged as pattern day trader':''}`:'Connecting…'):'Each mode keeps its own journal. Switching back and forth loses nothing.'}</div>
      <div class="hint" style="margin-top:6px">Alpaca uses the Key ID and Secret from Market data. With Alpaca, balance, buying power and fills come from Alpaca; starting capital, leverage, commission and slippage below only apply to the simulator. To reset the Alpaca balance, use Reset in the Alpaca dashboard (it may give you new keys).</div></div>
    <div class="card"><h3>Account</h3><div class="fgrid">
@@ -891,12 +1024,17 @@ V.ajustes=v=>{const st=S.settings;
   const g=id=>document.getElementById(id);
   const upd=()=>{const cap=num(g('cap').value);
     Object.assign(st,{conta:g('conta').value,alavancagem:+g('alav').value,estiloPadrao:g('estp').value,riscoPct:num(g('rp').value)||1,perdaMaxDia:num(g('pmd').value)??0,maxTradesDia:parseInt(g('mtd').value)||10,maxPos:parseInt(g('mp').value)||5,autoZerar:g('az').checked,pdtAntigo:g('pdt').checked,comissao:num(g('com').value)||0,slippage:num(g('slp').value)??0,foraHorario:g('fh').checked,som:g('som').checked});
+    if(st.broker==='league'){leagueRules();saveNow();render();toast('League rules are fixed','Starting cash, leverage, costs and day-trade rules are the same for everyone. Your risk limits still apply.');return}
     tk.estilo=st.estiloPadrao;
     if(cap&&cap!==st.capital){modal(`<h2>Change capital to ${$(cap)}?</h2><div class="subt">This resets the account (positions, orders and trades).</div><div class="acts"><button class="btn" id="no">Cancel</button><button class="btn pri" id="ok">Change &amp; reset</button></div>`,m=>{m.querySelector('#no').onclick=()=>{closeModal();render()};m.querySelector('#ok').onclick=()=>{st.capital=cap;resetAcct();closeModal();render()}});return}
     saveNow();renderKPIs();toast('Settings saved')};
   ['conta','alav','estp','rp','pmd','mtd','mp','az','pdt','com','slp','fh','som','cap'].forEach(id=>g(id).addEventListener('change',upd));
+  if(g('out'))g('out').onclick=async()=>{await cloudPush(true);await sb.auth.signOut();ME=null;PROFILE=null;if(S.settings.broker==='league')await switchBroker('sim');localStorage.removeItem('zenithdesk.skipLogin');showLogin()};
+  if(g('in'))g('in').onclick=()=>showLogin();
+  if(g('sync'))g('sync').onclick=async()=>{await cloudPush(true);await cloudPull();toast('Synced')};
   g('brk').onchange=async()=>{const to=g('brk').value;const st2=g('brkst');
     if(to==='sim'){await switchBroker('sim');toast('Using the built-in simulator');return}
+    if(to==='league'){if(!ME){g('brk').value=st.broker;showLogin('Sign in to join the League.');return}await switchBroker('league');location.hash='liga';return}
     const k=g('ak').value.trim()||st.alpKey,sec=g('as').value.trim()||st.alpSecret;
     if(!k||!sec){g('brk').value='sim';st2.innerHTML='<span class="down">First choose Alpaca under Market data and paste your paper Key ID and Secret.</span>';return}
     st2.textContent='Checking your Alpaca paper account…';
