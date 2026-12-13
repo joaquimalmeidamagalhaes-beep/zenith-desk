@@ -188,7 +188,7 @@ tbody tr:hover{background:rgba(255,255,255,.018)}
 <script>
 'use strict';
 /* ===== Change the app name here (also <title>, <meta apple-mobile-web-app-title> and manifest.webmanifest) ===== */
-const APP_NAME='Zenith Desk';
+const APP_NAME='Zenith Desk',APP_VER='2026.12.13-7';
 document.title=APP_NAME;document.getElementById('brandName').innerHTML=APP_NAME.replace(/^(\S+)\s(.+)$/,'$1<span style="font-weight:400;color:var(--ink2)"> $2</span>');
 const IC={
  trade:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3v4M6 17v4M4 7h4v10H4zM18 3v6M18 15v6M16 9h4v6h-4zM12 6v3M12 15v3M10 9h4v6h-4z"/></svg>',
@@ -761,8 +761,8 @@ const TFM={'1':['1Min',60],'5':['5Min',300],'15':['15Min',900]};
 function loadLWC(){return LWC||(LWC=new Promise((res,rej)=>{const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js';sc.onload=()=>window.LightweightCharts?res(window.LightweightCharts):rej();sc.onerror=()=>{LWC=null;rej()};document.head.appendChild(sc)}))}
 const tzOff={};function nyT(ms){const k=Math.floor(ms/36e5);if(tzOff[k]==null){const d=new Date(k*36e5);tzOff[k]=(Date.parse(d.toLocaleString('en-US',{timeZone:'America/New_York'}))-Date.parse(d.toLocaleString('en-US',{timeZone:'UTC'})))/1000}return Math.floor(ms/1000)+tzOff[k]}
 function buildChart(s){if(CH){try{CH.chart.remove()}catch(e){}CH=null}
-  if(prov()==='alpaca'&&hasData())return buildOwnChart(s).catch(()=>{CH=null;buildTVChart(s)});
-  buildTVChart(s)}
+  if(prov()==='alpaca'&&hasData())return buildOwnChart(s).catch(e=>{CH=null;buildTVChart(s,'Real-time chart unavailable ('+(e&&e.message||'load error')+'), showing the delayed TradingView chart.')});
+  buildTVChart(s,hasData()?'':'')}
 async function buildOwnChart(s){const el=document.getElementById('chart');if(!el)return;
   el.innerHTML=`<div class="own"><div class="tb"><b>${s}</b>${Object.keys(TFM).map(k=>`<button data-tf="${k}" class="${k===chartTf?'on':''}">${k}m</button>`).join('')}<span class="muted" style="margin-left:auto">Real-time · IEX via Alpaca · VWAP</span></div><div class="cv"><div class="nochart">Loading ${s} chart…</div></div></div>`;
   el.querySelectorAll('[data-tf]').forEach(b=>b.onclick=()=>{chartTf=b.dataset.tf;localStorage.setItem('zenithdesk.tf',chartTf);buildChart(S.sel)});
@@ -793,11 +793,13 @@ function chartLines(){if(!CH)return;CH.lines.forEach(l=>{try{CH.cs.removePriceLi
   S.orders.filter(o=>o.sym===s&&(o.status==='aberta'||o.status==='pendente')).forEach(o=>{if(o.reduceOnly&&o.type==='stp')add(o.stop,'#f2685b','Stop');else if(o.reduceOnly&&o.type==='lmt')add(o.limit,'#2fd18f','Target');else add(o.limit||o.stop,'#a3b1c2',(o.side==='buy'?'Buy ':'Sell ')+o.qty)});
   S.alerts.filter(a=>a.on&&a.sym===s).forEach(a=>add(a.px,'#f4bf4f','Alert'))}
 setInterval(()=>{if(CH&&route()==='operar'&&!document.hidden&&Date.now()-(CH.built||0)>0){chartLines()}},3000);
-function buildTVChart(s){const el=document.getElementById('chart');if(!el)return;
+function buildTVChart(s,why){const el=document.getElementById('chart');if(!el)return;
   el.innerHTML=`<div class="nochart">Loading ${s} chart…<br><span class="hint">The chart needs an internet connection.</span></div><div class="tv"><div class="tradingview-widget-container" style="height:100%;width:100%"><div class="tradingview-widget-container__widget" style="height:100%;width:100%"></div></div></div>`;
   const sc=document.createElement('script');sc.src='https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js';sc.async=true;
   sc.textContent=JSON.stringify({autosize:true,symbol:s,interval:'5',timezone:'America/New_York',theme:'dark',style:'1',locale:'en',backgroundColor:'#0a0e13',gridColor:'rgba(31,41,51,0.6)',allow_symbol_change:false,hide_side_toolbar:false,save_image:false,calendar:false,studies:['STD;VWAP'],support_host:'https://www.tradingview.com'});
-  el.querySelector('.tradingview-widget-container').appendChild(sc)}
+  el.querySelector('.tradingview-widget-container').appendChild(sc);
+  const note=document.createElement('div');note.style.cssText='position:absolute;left:8px;bottom:8px;z-index:2;font-size:11px;padding:3px 8px;border-radius:6px;background:rgba(244,191,79,.14);color:var(--warn);pointer-events:none';
+  note.textContent=why||'Chart delayed 15 min (TradingView). Prices above are '+(hasData()?'live':'manual')+'. Connect Alpaca in Settings for a real-time chart.';el.appendChild(note)}
 function buildTicket(){const el=document.getElementById('ticket');if(!el)return;const s=S.sel;
   el.innerHTML=`<h4>Order ticket · ${s} <span><span class="kbd">B</span> <span class="kbd">S</span> <span class="kbd">Z</span></span></h4>
   <div class="side-tg"><button class="buy ${tk.side==='buy'?'on':''}" data-side="buy">Buy</button><button class="sell ${tk.side==='sell'?'on':''}" data-side="sell">Sell</button></div>
@@ -1064,7 +1066,7 @@ V.ajustes=v=>{const st=S.settings;
      <div class="muted" style="font-size:12px;margin-top:8px">${S.trades.length} trades · ${S.orders.length} orders · ${S.fills.length} fills</div></div>
    <div class="card"><h3 class="down">Reset account</h3><p class="ink2" style="margin-top:0">${isAlp()?'Clears the journal in this mode. Your Alpaca positions and orders stay; reset those in the Alpaca dashboard.':'Deletes positions, orders, trades and journal. Keeps settings, API key and watchlist.'}</p><button class="btn dangero" id="rst">Reset account</button></div>
   </div>
-  <div class="muted" style="font-size:12px;margin-top:18px">Shortcuts on the Trade screen: <span class="kbd">B</span> buy · <span class="kbd">S</span> sell · <span class="kbd">Z</span> close symbol · <span class="kbd">/</span> search. Paper trading for practice, no real money. Not investment advice.</div></div>`;
+  <div class="muted" style="font-size:12px;margin-top:18px">Shortcuts on the Trade screen: <span class="kbd">B</span> buy · <span class="kbd">S</span> sell · <span class="kbd">Z</span> close symbol · <span class="kbd">/</span> search. Paper trading for practice, no real money. Not investment advice. · Version ${APP_VER}</div></div>`;
   const g=id=>document.getElementById(id);
   const upd=()=>{const cap=num(g('cap').value);
     Object.assign(st,{conta:g('conta').value,alavancagem:+g('alav').value,estiloPadrao:g('estp').value,riscoPct:num(g('rp').value)||1,perdaMaxDia:num(g('pmd').value)??0,maxTradesDia:parseInt(g('mtd').value)||10,maxPos:parseInt(g('mp').value)||5,autoZerar:g('az').checked,pdtAntigo:g('pdt').checked,comissao:num(g('com').value)||0,slippage:num(g('slp').value)??0,foraHorario:g('fh').checked,som:g('som').checked});
