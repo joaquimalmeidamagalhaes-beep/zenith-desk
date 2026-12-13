@@ -67,7 +67,10 @@ input[type=checkbox]{width:auto;accent-color:var(--acc)}
 @keyframes fu{0%{background:rgba(47,209,143,.25)}}@keyframes fd{0%{background:rgba(242,104,91,.25)}}
 .qhead{grid-column:2;display:flex;align-items:center;gap:20px;padding:10px 16px;border-bottom:1px solid var(--line);background:var(--bg2);flex-wrap:wrap}
 .qhead .sym{font-size:20px;font-weight:750;letter-spacing:.3px;display:flex;align-items:center;gap:8px}
-.lg{display:inline-flex;align-items:center;justify-content:center;width:var(--sz,18px);height:var(--sz,18px);border-radius:50%;overflow:hidden;flex:none;vertical-align:middle;background:#fff;margin-right:6px}.lg img{width:100%;height:100%;object-fit:contain}.lg.ini{color:#fff;font-weight:700;font-size:calc(var(--sz,18px)*.48);background:var(--c)}.sym .lg{margin-right:0}
+.lg{display:inline-flex;align-items:center;justify-content:center;width:var(--sz,20px);height:var(--sz,20px);border-radius:50%;overflow:hidden;flex:none;vertical-align:middle;background:#1b2330;margin-right:8px;box-shadow:0 0 0 1px rgba(255,255,255,.06)}
+.lg img{width:100%;height:100%;object-fit:cover;display:block}.lg.alt{background:#fff}.lg.alt img{object-fit:contain;padding:12%}
+.lg.ini{color:#fff;font-weight:650;font-size:calc(var(--sz,20px)*.42);letter-spacing:.2px;background:linear-gradient(135deg,hsl(var(--h),38%,34%),hsl(var(--h),42%,24%))}
+.sym .lg{margin-right:0}.wl-row .lg{margin-top:1px}
 .qhead .last{font-size:22px;font-weight:700}
 .qhead .stat{font-size:11px;color:var(--ink3)}.qhead .stat b{display:block;color:var(--ink2);font-size:12.5px;font-weight:600}
 .chart{grid-column:2;min-height:0;position:relative;background:var(--bg)}
@@ -192,7 +195,7 @@ tbody tr:hover{background:rgba(255,255,255,.018)}
 <script>
 'use strict';
 /* ===== Change the app name here (also <title>, <meta apple-mobile-web-app-title> and manifest.webmanifest) ===== */
-const APP_NAME='Zenith Desk',APP_VER='2026.12.13-10';
+const APP_NAME='Zenith Desk',APP_VER='2026.12.13-11';
 document.title=APP_NAME;document.getElementById('brandName').innerHTML=APP_NAME.replace(/^(\S+)\s(.+)$/,'$1<span style="font-weight:400;color:var(--ink2)"> $2</span>');
 const IC={
  trade:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3v4M6 17v4M4 7h4v10H4zM18 3v6M18 15v6M16 9h4v6h-4zM12 6v3M12 15v3M10 9h4v6h-4z"/></svg>',
@@ -706,10 +709,10 @@ if(S.settings.broker==='league')leagueRules();
 
 /* ---------- company logos (free public images by ticker; initial in a circle as fallback) ---------- */
 const LOGO_BAD=new Set(JSON.parse(localStorage.getItem('zenithdesk.logobad')||'[]'));
-const lgInit=(s,sz)=>{let h=0;for(const ch of s)h=(h*31+ch.charCodeAt(0))%360;return`<span class="lg ini" style="--sz:${sz}px;--c:hsl(${h},45%,38%)">${esc(s[0]||'?')}</span>`};
+const lgInit=(s,sz)=>{let h=0;for(const ch of s)h=(h*31+ch.charCodeAt(0))%360;return`<span class="lg ini" style="--sz:${sz}px;--h:${h}">${esc(s.slice(0,sz>=24?2:1))}</span>`};
 function logo(s,sz=18){if(!s)return'';if(LOGO_BAD.has(s))return lgInit(s,sz);
-  return`<span class="lg" style="--sz:${sz}px"><img src="https://financialmodelingprep.com/image-stock/${encodeURIComponent(s)}.png" alt="" loading="lazy" referrerpolicy="no-referrer" data-s="${s}" data-sz="${sz}" onerror="lgErr(this)"></span>`}
-function lgErr(img){const s=img.dataset.s;if(img.src.includes('financialmodelingprep')){img.src='https://assets.parqet.com/logos/symbol/'+encodeURIComponent(s)+'?format=png';return}
+  return`<span class="lg" style="--sz:${sz}px"><img src="https://assets.parqet.com/logos/symbol/${encodeURIComponent(s)}?format=png&size=128" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" data-s="${s}" data-sz="${sz}" onerror="lgErr(this)"></span>`}
+function lgErr(img){const s=img.dataset.s;if(img.src.includes('parqet')){img.parentElement&&img.parentElement.classList.add('alt');img.src='https://financialmodelingprep.com/image-stock/'+encodeURIComponent(s)+'.png';return}
   LOGO_BAD.add(s);try{localStorage.setItem('zenithdesk.logobad',JSON.stringify([...LOGO_BAD].slice(-3000)))}catch(e){}
   const w=img.parentElement;if(w)w.outerHTML=lgInit(s,+img.dataset.sz||18)}
 
@@ -841,7 +844,7 @@ V.operar=v=>{
 function renderWL(){const el=document.getElementById('wl');if(!el)return;
   el.innerHTML=S.watchlist.map(s=>{const q=Q[s]||{};const pos=S.positions[s];
     return`<div class="wl-row ${s===S.sel?'on':''} ${uiSyms.has(s)&&q.dir?(q.dir>0?'flash-up':'flash-down'):''}" data-s="${s}">
-      <div>${logo(s,16)}<b>${s}</b>${pos?` <span class="pill ${pos.qty>0?'up':'down'}" style="padding:0 6px;font-size:10px">${pos.qty>0?'+':''}${pos.qty}</span>`:''}<div class="sub">${q.invalid?'symbol not found':q.ts?(q.src==='manual'?'manual':tNY(q.ts)+' ET'):'—'}</div></div>
+      <div style="display:flex;gap:0;align-items:flex-start">${logo(s,24)}<div><b>${s}</b>${pos?` <span class="pill ${pos.qty>0?'up':'down'}" style="padding:0 6px;font-size:10px">${pos.qty>0?'+':''}${pos.qty}</span>`:''}<div class="sub">${q.invalid?'symbol not found':q.ts?(q.src==='manual'?'manual':tNY(q.ts)+' ET'):'—'}</div></div></div>
       <div><div class="px">${px(q.last)}</div><div class="sub ${cls(q.dp)}" style="text-align:right">${pct(q.dp)}</div></div>
       <button class="x dots" data-m="${s}" title="Edit: replace, move, alert, remove">⋯</button></div>`}).join('')||'<div class="empty">Add symbols</div>';
   el.querySelectorAll('.wl-row').forEach(r=>{r.draggable=true;
@@ -865,7 +868,7 @@ function wlMenu(s,x,y){document.getElementById('ctxm')?.remove();const i=S.watch
       case'del':S.watchlist=w;save();syncSubs();renderWL();toast(s+' removed','',null);return}
     S.watchlist=w;save();renderWL()})}
 function renderQHead(){const el=document.getElementById('qh');if(!el)return;const s=S.sel,q=Q[s]||{};const pos=S.positions[s];const l=q.last??pos?.avg;
-  el.innerHTML=`<div><div class="sym">${logo(s,26)}${s}</div><div class="muted" style="font-size:11px">${srcLabel(s)}</div></div>
+  el.innerHTML=`<div><div class="sym">${logo(s,30)}${s}</div><div class="muted" style="font-size:11px">${srcLabel(s)}</div></div>
    <div><div class="last ${cls(q.d)}">${q.last!=null?$(q.last):'—'}</div><div class="${cls(q.d)}" style="font-weight:600;font-size:12px">${q.d!=null?s$(q.d)+' ('+pct(q.dp)+')':'change —'}</div></div>
    <div class="stat">Open<b>${px(q.o)}</b></div><div class="stat">High<b>${px(q.h)}</b></div><div class="stat">Low<b>${px(q.l)}</b></div><div class="stat">Prev. close<b>${px(q.pc)}</b></div>
    ${pos?`<div class="stat">Position<b class="${pos.qty>0?'up':'down'}">${pos.qty>0?'Long':'Short'} ${Math.abs(pos.qty)} @ ${px(pos.avg)}</b></div><div class="stat">Open P&L<b class="${cls((l-pos.avg)*pos.qty)}">${s$((l-pos.avg)*pos.qty)}</b></div>`:''}
