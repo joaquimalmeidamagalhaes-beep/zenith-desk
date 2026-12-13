@@ -223,7 +223,7 @@ details.card summary{cursor:pointer;list-style:none}details.card summary::-webki
 <script>
 'use strict';
 /* ===== Change the app name here (also <title>, <meta apple-mobile-web-app-title> and manifest.webmanifest) ===== */
-const APP_NAME='Zenith Desk',APP_VER='2026.12.13-14';
+const APP_NAME='Zenith Desk',APP_VER='2026.12.13-15';
 document.title=APP_NAME;document.getElementById('brandName').innerHTML=APP_NAME.replace(/^(\S+)\s(.+)$/,'$1<span style="font-weight:400;color:var(--ink2)"> $2</span>');
 const IC={
  trade:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3v4M6 17v4M4 7h4v10H4zM18 3v6M18 15v6M16 9h4v6h-4zM12 6v3M12 15v3M10 9h4v6h-4z"/></svg>',
@@ -772,7 +772,7 @@ const AV={bg:['#1e3a5f','#2d4a3e','#4a2d4f','#5a3a1e','#1f2937','#0f4c5c','#5b23
   acc:['none','glasses','sunglasses','cap','headphones','earring','beanie','bandana','monocle','vr','tophat','halo','crown'],outfit:['hoodie','tee','suit','jacket','tank','vest','tux','jersey','zenith'],oc:['#3b82f6','#10b981','#f43f5e','#f59e0b','#8b5cf6','#111827','#e5e7eb','#0ea5e9','#14b8a6','#ec4899','#84cc16','#d4af37'],
   frame:['none','silver','gold','neon','diamond','fire','creator'],fx:['none','glow','chart','sparkle','money','aura']};
 const AV_FREE={bg:8,skin:6,hair:8,hc:8,eyes:5,mouth:5,fh:4,acc:6,outfit:4,oc:8,frame:1,fx:1};
-const AVL={hair:['Short','Buzz','Long','Curly','Bun','Mohawk','Afro','Bald','Spiky','Ponytail','Waves','Flame'],eyes:['Dots','Happy','Wide','Wink','Sleepy','Star eyes','Laser eyes','Money eyes'],mouth:['Smile','Grin','Neutral','Wow','Smirk','Tongue out','Gold grill'],fh:['None','Beard','Mustache','Stubble','Goatee','Full beard'],acc:['None','Glasses','Shades','Cap','Headphones','Earring','Beanie','Bandana','Monocle','VR visor','Top hat','Halo','Crown'],outfit:['Hoodie','T-shirt','Suit','Jacket','Tank top','Trader vest','Tuxedo','Jersey','Zenith founder jacket'],frame:['None','Silver','Gold','Neon','Diamond','Fire','Creator'],fx:['None','Glow','Green chart','Sparkles','Money rain','Zenith aura'],
+const AVL={hair:['Short','Buzz','Long','Curly','Bun','Mohawk','Afro','Bald','Spiky','Ponytail','Waves','Flame'],eyes:['Dots','Happy','Wide','Wink','Sleepy','Star eyes','Laser eyes','Money eyes'],mouth:['Smile','Grin','Neutral','Wow','Smirk','Tongue out','Gold grill'],fh:['None','Beard','Mustache','Stubble','Goatee','Full beard'],acc:['None','Glasses','Shades','Cap','Headphones','Earring','Beanie','Bandana','Monocle','VR visor','Top hat','Halo','Crown'],outfit:['Hoodie','T-shirt','Suit','Jacket','Tank top','Trader vest','Tuxedo','Jersey','Zenith founder jacket'],frame:['None','Silver','Gold','Neon','Diamond','Fire','Owner'],fx:['None','Glow','Green chart','Sparkles','Money rain','Zenith aura'],
   bg:['Navy','Forest','Plum','Bronze','Slate','Teal','Wine','Steel','Sunset','Ocean','Aurora','Bull market','Bear market','Galaxy','Gold vault','Zenith'],skin:['Light','Fair','Tan','Brown','Deep','Dark','Alien','Robot','Galactic'],hc:['Black','Brown','Chestnut','Blonde','Red','Gray','Blue','Pink','Cyan','Lime','Gold','Platinum'],oc:['Blue','Green','Red','Amber','Purple','Black','White','Sky','Teal','Hot pink','Lime','Gold']};
 /* shop catalog: every option past AV_FREE is a paid item, id "slot:index" (same ids as the shop_items table) */
 const RAR={common:['Common',99,'#9aa4b2'],rare:['Rare',199,'#3b82f6'],epic:['Epic',299,'#a855f7'],legendary:['Legendary',499,'#f59e0b']};
@@ -783,14 +783,14 @@ const SHOP_RAR={'bg:8':'rare','bg:9':'rare','bg:10':'epic','bg:11':'epic','bg:12
   'outfit:4':'common','outfit:5':'rare','outfit:6':'epic','outfit:7':'rare','oc:8':'common','oc:9':'common','oc:10':'common','oc:11':'rare',
   'frame:1':'common','frame:2':'rare','frame:3':'rare','frame:4':'legendary','frame:5':'epic','fx:1':'rare','fx:2':'rare','fx:3':'epic','fx:4':'legendary'};
 const SHOP_CAT={hair:'Hair',hc:'Hair',eyes:'Face',mouth:'Face',fh:'Face',skin:'Face',acc:'Accessories',outfit:'Outfits',oc:'Outfits',bg:'Backgrounds',frame:'Frames',fx:'Effects'};
-RAR.creator=['Creator exclusive',0,'#2fd18f'];
+RAR.creator=['Owner exclusive',0,'#2fd18f'];
 const EXCL=['outfit:8','frame:6','fx:5','bg:15'];/* creator-only: never sold, granted by the server */
 const XITEMS=EXCL.map(id=>{const[slot,i]=id.split(':');return{id,slot,idx:+i,name:(AVL[slot][+i]||id)+({frame:' frame',bg:' background'}[slot]||''),rarity:'creator',price:0,cat:SHOP_CAT[slot],excl:true}});
 const SHOP=Object.entries(SHOP_RAR).map(([id,r])=>{const[slot,i]=id.split(':');const idx=+i;return{id,slot,idx,name:(AVL[slot][idx]||id)+({hc:' hair',oc:' outfit',bg:' background',frame:' frame',skin:' skin'}[slot]||''),rarity:r,price:RAR[r][1],cat:SHOP_CAT[slot]}});
 const isPaid=(k,v)=>v>=(AV_FREE[k]??99);
 let OWNED=new Set(),IS_ADMIN=false,SHOP_OK=null,CREATORS=new Set();
 const isExcl=(k,v)=>EXCL.includes(k+':'+v);
-const creatorTag=(id,big)=>CREATORS.has(id)?`<span class="crt${big?' big':''}" title="Created Zenith Desk">✦ CREATOR</span>`:'';
+const creatorTag=(id,big)=>CREATORS.has(id)?`<span class="crt${big?' big':''}" title="Owner of Zenith Desk">✦ OWNER</span>`:'';
 const owns=(k,v)=>!isPaid(k,v)||IS_ADMIN||OWNED.has(k+':'+v);
 async function loadCreators(){if(!sb||!ME)return;const {data,error}=await sb.rpc('creators');if(!error&&Array.isArray(data))CREATORS=new Set(data.map(x=>typeof x==='string'?x:x.user_id||x.creators))}
 async function loadOwned(){loadCreators().then(()=>{try{render()}catch(e){}});if(!sb||!ME){OWNED=new Set();IS_ADMIN=false;SHOP_OK=null;return}const {data,error}=await sb.rpc('my_items');if(error){SHOP_OK=false;OWNED=new Set();IS_ADMIN=false;return}SHOP_OK=true;IS_ADMIN=!!(data&&data.admin);OWNED=new Set((data&&data.items)||[])}
@@ -927,7 +927,7 @@ function viewShop(v){if(!sb)return v.innerHTML='<div class="page"><h1>Shop</h1><
   const card=x=>{const own=IS_ADMIN||OWNED.has(x.id),wear=cur[x.slot]===x.idx,tr=TRY[x.slot]===x.idx,R=RAR[x.rarity];const pv={...cur,[x.slot]:x.idx};
     return`<div class="item ${tr?'try':''}${x.excl?' excl':''}" data-try="${x.id}">${own?`<span class="own">${wear?'WEARING':'OWNED'}</span>`:''}${avatar(pv,ME.id,72)}<div class="nm">${esc(x.name)}</div><div class="rar" style="color:${R[2]}">${R[0]}</div>
       ${own?`<button class="btn sm ${wear?'':'pri'}" data-wear="${x.id}">${wear?'Take off':'Wear'}</button>`:`<div class="pr">${money(x.price)}</div><button class="btn sm" data-buy="${x.id}">Buy</button>`}</div>`};
-  v.innerHTML=`<div class="page"><div class="row" style="align-items:flex-end;justify-content:space-between;gap:10px;flex-wrap:wrap"><div><h1>${shopTab==='inv'?'Inventory':'Shop'}</h1><div class="muted">${shopTab==='inv'?`${mine.length} items${IS_ADMIN?' · creator: everything unlocked, plus the Zenith exclusives':''}`:'Click any item to try it on. Basic items are free in the character editor.'}</div></div>
+  v.innerHTML=`<div class="page"><div class="row" style="align-items:flex-end;justify-content:space-between;gap:10px;flex-wrap:wrap"><div><h1>${shopTab==='inv'?'Inventory':'Shop'}</h1><div class="muted">${shopTab==='inv'?`${mine.length} items${IS_ADMIN?' · owner: everything unlocked, plus the Zenith exclusives':''}`:'Click any item to try it on. Basic items are free in the character editor.'}</div></div>
     <div class="seg"><a href="#loja" class="${shopTab==='shop'?'on':''}">Shop</a><a href="#loja/inv" class="${shopTab==='inv'?'on':''}">Inventory · ${mine.length}</a></div></div>
     ${SHOP_OK===false?'<div class="card" style="margin-top:12px;border-color:#f59e0b55"><b>One step left:</b> run <code>migration-3-shop.sql</code> in the Supabase SQL Editor to turn on the inventory.</div>':''}
     <div class="shop" style="margin-top:14px"><div class="card stage"><div style="display:flex;justify-content:center">${avatar(TRY,ME.id,190)}</div><div style="font-weight:700;margin-top:10px">${esc(PROFILE.username)}${creatorTag(ME.id)}</div>
@@ -956,7 +956,7 @@ const viewPerfil=v=>{if(!sb||!ME){v.innerHTML=`<div class="page"><h1>Profile</h1
   const c=prof,wr=c.trades?Math.round(c.wins/c.trades*100):null,avgW=c.seasons?(+c.pl/(10000*c.seasons))*100:null;const weeks=c.weeks||[];const mx=Math.max(1,...weeks.map(w=>Math.abs(+w.pl)));
   const bot=isBotId(c.user_id);if(bot){c.season_wins=c.season_wins||0;c.leagues=c.leagues||0}const got=BADGES.filter(b=>b[4](c)).length;
   const wkL=d=>{const[y,m,dd]=d.split('-').map(Number);return new Date(Date.UTC(y,m-1,dd)).toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'UTC'})};
-  v.innerHTML=`<div class="page"><div class="card" style="margin-bottom:14px"><div class="prof-h">${avatar(c.avatar,c.user_id,96)}<div style="flex:1;min-width:200px"><h1>${esc(c.username)}${bot?'<span class="bot" style="font-size:12px;padding:3px 8px;vertical-align:4px">BOT</span>':creatorTag(c.user_id,1)}</h1>${!bot&&CREATORS.has(c.user_id)?'<div class="crt-line">Founder and creator of Zenith Desk</div>':''}
+  v.innerHTML=`<div class="page"><div class="card" style="margin-bottom:14px"><div class="prof-h">${avatar(c.avatar,c.user_id,96)}<div style="flex:1;min-width:200px"><h1>${esc(c.username)}${bot?'<span class="bot" style="font-size:12px;padding:3px 8px;vertical-align:4px">BOT</span>':creatorTag(c.user_id,1)}</h1>${!bot&&CREATORS.has(c.user_id)?'<div class="crt-line">Founder and owner of Zenith Desk</div>':''}
      <div class="ink2" style="margin-top:4px">${bot?`<b>Automated trader.</b> ${esc(c.about)}`:esc(c.bio||'')||(own?'<span class="muted">Add a bio so friends know your style.</span>':'')}</div>
      <div class="muted" style="font-size:12px;margin-top:6px">${bot?'Not a real person · same rules and prices as everyone · trades posted after the close':`Joined ${new Date(c.joined).toLocaleDateString('en-US',{month:'short',year:'numeric'})}`}${!bot&&c.fav_symbol?` · Favorite ${logo(c.fav_symbol,16)}<b>${esc(c.fav_symbol)}</b>`:''}${bot?'':` · ${c.leagues} league${c.leagues==1?'':'s'} · ${got}/${BADGES.length} badges`}</div></div>
      ${own?'<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn pri" id="pav">Edit character</button><button class="btn" id="ped">Edit profile</button></div>':'<a class="btn" href="#liga">Back to League</a>'}</div></div>
