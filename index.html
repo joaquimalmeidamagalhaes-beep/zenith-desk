@@ -756,7 +756,7 @@ function renderQHead(){const el=document.getElementById('qh');if(!el)return;cons
 function buildChart(s){const el=document.getElementById('chart');
   el.innerHTML=`<div class="nochart">Loading ${s} chart…<br><span class="hint">The chart needs an internet connection.</span></div><div class="tv"><div class="tradingview-widget-container" style="height:100%;width:100%"><div class="tradingview-widget-container__widget" style="height:100%;width:100%"></div></div></div>`;
   const sc=document.createElement('script');sc.src='https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js';sc.async=true;
-  sc.textContent=JSON.stringify({autosize:true,symbol:s,interval:'5',timezone:'America/New_York',theme:'dark',style:'1',locale:'en',backgroundColor:'#0a0e13',gridColor:'rgba(31,41,51,0.6)',allow_symbol_change:false,hide_side_toolbar:false,save_image:false,calendar:false,studies:['STD;VWAP'],support_host:'https://www.tradingview.com'});
+  sc.textContent=JSON.stringify({autosize:true,symbol:/[:.]/.test(s)?s:'BATS:'+s,interval:'5',timezone:'America/New_York',theme:'dark',style:'1',locale:'en',backgroundColor:'#0a0e13',gridColor:'rgba(31,41,51,0.6)',allow_symbol_change:false,hide_side_toolbar:false,save_image:false,calendar:false,studies:['STD;VWAP'],support_host:'https://www.tradingview.com'});
   el.querySelector('.tradingview-widget-container').appendChild(sc)}
 function buildTicket(){const el=document.getElementById('ticket');if(!el)return;const s=S.sel;
   el.innerHTML=`<h4>Order ticket · ${s} <span><span class="kbd">B</span> <span class="kbd">S</span> <span class="kbd">Z</span></span></h4>
