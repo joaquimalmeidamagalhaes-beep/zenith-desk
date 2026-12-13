@@ -248,7 +248,7 @@ const val=(r,n)=>r.querySelector(`[name="${n}"]`)?.value;
 /* ---------- market data (Finnhub or Alpaca) ---------- */
 const Q={};
 Object.entries(S.lastQuotes||{}).forEach(([k,v])=>Q[k]={...v,src:'cache'});
-let WS=null,wsState='off',wsSubs=new Set(),wsRetry=0,restOk=null,wsErr='';
+let WS=null,wsState='off',wsSubs=new Set(),wsRetry=0,restOk=null,wsErr='',dataErr='';
 const prov=()=>S.settings.provider==='alpaca'?'alpaca':'finnhub';
 const PROV_NAME={finnhub:'Finnhub',alpaca:'Alpaca (IEX)'};
 const hasData=()=>prov()==='alpaca'?!!(S.settings.alpKey&&S.settings.alpSecret):!!S.settings.apiKey;
@@ -266,7 +266,7 @@ function connectWS(){
   me.onmessage=ev=>{let m;try{m=JSON.parse(ev.data)}catch(e){return}
     if(alp){const last={};(Array.isArray(m)?m:[m]).forEach(x=>{
         if(x.T==='success'&&x.msg==='authenticated'){wsState='on';wsRetry=0;restOk=true;syncSubs();renderFeed()}
-        else if(x.T==='error'){wsErr=x.code===406?'Live stream already open on another device or tab (free plan allows 1). Using quotes every few seconds here.':x.code===402||x.code===401?'Alpaca rejected the keys. Check the Key ID and Secret.':(x.msg||'stream error');if(x.code===402||x.code===401)restOk=false;renderFeed()}
+        else if(x.T==='error'){wsErr=x.code===406?'Live stream already open on another device or tab (free plan allows 1). Using quotes every few seconds here.':x.code===402||x.code===401?'Alpaca rejected the keys. Check the Key ID and Secret.':(x.msg||'stream error');if(x.code===402||x.code===401){restOk=false;dataErr='Alpaca stream rejected the keys (code '+x.code+'). Check that they are Paper keys and the Secret is complete.'}renderFeed()}
         else if(x.T==='t'){const t=isoTs(x.t);if(!last[x.S]||t>=last[x.S].t)last[x.S]={p:x.p,t}}});
       Object.entries(last).forEach(([s,t])=>onTick(s,t.p,t.t,'ao vivo'));return}
     if(m.type==='trade'&&m.data){const last={};m.data.forEach(t=>{if(!last[t.s]||t.t>=last[t.s].t)last[t.s]=t});Object.values(last).forEach(t=>onTick(t.s,t.p,t.t,'ao vivo'))}};
@@ -284,25 +284,25 @@ function applyQuote(s,x){const q=Q[s]=Q[s]||{};
   else onTick(s,x.c,x.t,'cotação')}
 async function fetchSnaps(list){
   try{const r=await fetch('https://data.alpaca.markets/v2/stocks/snapshots?feed=iex&symbols='+list.map(encodeURIComponent).join(','),{headers:alpHeaders()});
-    if(r.status===401||r.status===403){restOk=false;renderFeed();return}
-    if(!r.ok)return;const j=await r.json();const was=restOk;restOk=true;const m=j.snapshots||j;
+    if(r.status===401||r.status===403){restOk=false;dataErr=`Alpaca rejected the keys (HTTP ${r.status}). Check that Provider is Alpaca, the keys are Paper keys, and the Secret is complete.`;renderFeed();return}
+    if(!r.ok){dataErr=`Alpaca data error (HTTP ${r.status})`;return}const j=await r.json();const was=restOk;restOk=true;dataErr='';const m=j.snapshots||j;
     const n=ny(),today=isTradingDay(n)?n.date:null;
     list.forEach(s=>{const x=m[s];if(!x){applyQuote(s,{});return}
       const lt=x.latestTrade||{},db=x.dailyBar||{},pb=x.prevDailyBar||{};
       const dbToday=!today||!db.t||ny(isoTs(db.t)).date===today;
       applyQuote(s,dbToday?{pc:pb.c,o:db.o,h:db.h,l:db.l,v:db.v,c:lt.p||db.c,t:lt.t?isoTs(lt.t):Date.now()}:{pc:db.c,c:lt.p||db.c,t:lt.t?isoTs(lt.t):Date.now()})});
     if(was!==true)renderFeed();
-  }catch(e){restOk=false;renderFeed()}
+  }catch(e){restOk=false;dataErr='Can’t reach Alpaca from this browser (offline, or blocked by a content blocker/VPN).';renderFeed()}
 }
 async function fetchQuote(s){
   if(!hasData())return;
   if(prov()==='alpaca')return fetchSnaps([s]);
   try{const r=await fetch(`https://finnhub.io/api/v1/quote?symbol=${encodeURIComponent(s)}&token=${encodeURIComponent(S.settings.apiKey)}`);
-    if(r.status===401||r.status===403){restOk=false;renderFeed();return}
-    if(!r.ok)return;const j=await r.json();restOk=true;
+    if(r.status===401||r.status===403){restOk=false;dataErr=`Finnhub rejected the key (HTTP ${r.status}). If you pasted Alpaca keys, set Provider to Alpaca.`;renderFeed();return}
+    if(!r.ok)return;const j=await r.json();restOk=true;dataErr='';
     if(!j||!j.c){applyQuote(s,{});return}
     applyQuote(s,{pc:j.pc,o:j.o,h:j.h,l:j.l,c:j.c,t:j.t*1000});
-  }catch(e){restOk=false;renderFeed()}
+  }catch(e){restOk=false;dataErr='Can’t reach Finnhub from this browser (offline, or blocked by a content blocker/VPN).';renderFeed()}
 }
 let pollI=0;
 setInterval(()=>{if(!hasData())return;const list=neededSyms();if(!list.length)return;
@@ -574,11 +574,11 @@ function scheduleUI(s){if(s)uiSyms.add(s);if(uiPending)return;uiPending=true;req
 function renderMkt(){const s=session();const e=document.getElementById('mkt');e.className='pill '+(s.k==='open'?'up':s.k==='closed'?'':'warn');e.lastElementChild.textContent=`${s.t} · ET ${ny().hh.slice(0,5)}`}
 function renderFeed(){const e=document.getElementById('feed');let t,c='';
   if(!hasData()){t='No live data';c='warn'}
-  else if(restOk===false&&wsState!=='on'){t='Invalid key or offline';c='down'}
+  else if(restOk===false&&wsState!=='on'){t=PROV_NAME[prov()].split(' ')[0]+(dataErr.startsWith('Can’t reach')?': offline':': key rejected');c='down'}
   else if(wsErr&&wsState!=='on'){t='Quotes every 5s';c=''}
   else if(wsState==='on'){t=session().k==='open'?'Real-time':'Connected';c=session().k==='open'?'acc':''}
   else if(wsState==='connecting')t='Connecting…';else t='Polling quotes';
-  e.className='pill '+c;e.lastElementChild.textContent=t;e.firstElementChild.className='dot'+(wsState==='on'&&session().k==='open'?' pulse':'');e.style.cursor='pointer';e.title='Market data: '+PROV_NAME[prov()]+(wsErr?' · '+wsErr:'')+' (Settings)';e.onclick=()=>location.hash='ajustes'}
+  e.className='pill '+c;e.lastElementChild.textContent=t;e.firstElementChild.className='dot'+(wsState==='on'&&session().k==='open'?' pulse':'');e.style.cursor='pointer';e.title='Market data: '+PROV_NAME[prov()]+(dataErr?' · '+dataErr:wsErr?' · '+wsErr:'')+' (Settings)';e.onclick=()=>location.hash='ajustes'}
 function renderKPIs(){const a=acct();
   document.getElementById('kpis').innerHTML=[['Equity',$(a.eq),''],['Day P&L',s$(a.dayPL),cls(a.dayPL)],['Open P&L',s$(a.open),cls(a.open)],['Buying power',$(a.bp),'','k-opt'],['Trades today',`${a.tradesToday}/${S.settings.maxTradesDia}`,a.tradesToday>=S.settings.maxTradesDia?'down':'','k-opt']]
   .map(([l,v,c,k])=>`<div class="kpi ${k||''}"><div class="l">${l}</div><div class="v ${c}">${v}</div></div>`).join('')+(dayInfo().lock?'<span class="pill down" style="align-self:center">Daily lock</span>':'')+(isAlp()?`<span class="pill ${S.alp?.err?'down':'acc'}" style="align-self:center;cursor:pointer" title="${esc(S.alp?.err||'Orders go to your Alpaca paper account'+(S.alp?.syncedAt?' · synced '+tBR(S.alp.syncedAt):''))}" onclick="location.hash='ajustes'">${S.alp?.err?'Alpaca: sync error':'Alpaca paper'}</span>`:'')}
@@ -857,7 +857,7 @@ V.ajustes=v=>{const st=S.settings;
        <label class="f">Alpaca API Key ID<input id="ak" value="${esc(st.alpKey)}" placeholder="PK…" autocomplete="off" spellcheck="false"></label>
        <label class="f" style="margin-top:8px">Alpaca Secret Key<input id="as" type="password" value="${esc(st.alpSecret)}" placeholder="paste the secret" autocomplete="off" spellcheck="false"></label>
        <div class="hint" style="margin-top:6px">Free plan: one live stream at a time (a second device falls back to quotes every 5 s), up to 30 symbols. Prices come from the IEX exchange.</div></div>
-     <div style="display:flex;gap:8px;margin-top:10px"><button class="btn pri" id="ksave">Save &amp; connect</button><button class="btn" id="ktest">Test with AAPL</button></div><div id="kres" class="muted" style="margin-top:8px;font-size:12px"></div>
+     <div style="display:flex;gap:8px;margin-top:10px"><button class="btn pri" id="ksave">Save &amp; connect</button><button class="btn" id="ktest">Test with AAPL</button></div><div id="kres" class="muted" style="margin-top:8px;font-size:12px">${hasData()?`Now using ${PROV_NAME[prov()]}${dataErr?` · <span class="down">${esc(dataErr)}</span>`:restOk?' · <span class="up">working</span>':''}`:''}</div>
      <div class="muted" style="font-size:12px;margin-top:6px">Keys stay in this browser only. To set up your phone, download a backup here and restore it there.</div></div>
    <div class="card"><h3>Broker</h3>
      <p class="ink2" style="margin-top:0">Where your orders go. Your journal, reports and discipline locks work the same in both.</p>
@@ -909,7 +909,7 @@ V.ajustes=v=>{const st=S.settings;
     toast(hasData()?'Connecting to '+PROV_NAME[prov()]:'Market data off','',hasData()?'':'warn')};
   g('ktest').onclick=async()=>{const r=g('kres');r.textContent='Testing…';
     if(g('prov').value==='alpaca'){const k=g('ak').value.trim(),sec=g('as').value.trim();if(!k||!sec){r.textContent='Paste the Key ID and the Secret first.';return}
-      try{const x=await fetch('https://data.alpaca.markets/v2/stocks/snapshots?feed=iex&symbols=AAPL',{headers:alpHeaders(k,sec)});if(!x.ok){r.innerHTML=`<span class="down">Failed (HTTP ${x.status}). Check that these are paper keys and both are complete.</span>`;return}
+      try{const x=await fetch('https://data.alpaca.markets/v2/stocks/snapshots?feed=iex&symbols=AAPL',{headers:alpHeaders(k,sec)});if(!x.ok){r.innerHTML=`<span class="down">Failed (HTTP ${x.status}). ${x.status===401||x.status===403?'Alpaca doesn’t accept these keys: generate new keys on the Paper dashboard and paste both again (the Secret is long, about 40 characters).':'Alpaca returned an error; try again in a minute.'}</span>`;return}
         const j=await x.json();const a=(j.snapshots||j).AAPL||{};const p=a.latestTrade?.p,pc=a.prevDailyBar?.c;r.innerHTML=`<span class="up">It works.</span> AAPL ${$(p)}${pc?` (${pct((a.dailyBar?.c/pc-1)*100)})`:''} · last IEX trade ${a.latestTrade?dtBR(isoTs(a.latestTrade.t)):'—'}`}catch(e){r.innerHTML='<span class="down">Can’t reach Alpaca.</span>'}
       return}
     const k=g('k').value.trim();if(!k){r.textContent='Paste the key first.';return}
