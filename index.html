@@ -172,6 +172,23 @@ tbody tr:hover{background:rgba(255,255,255,.018)}
 .login h1{font-size:22px;margin:14px 0 4px}.login .tabs{display:flex;gap:6px;margin:18px 0 14px}.login .tabs button{flex:1;padding:8px;border-radius:8px;border:1px solid var(--line2);background:transparent;cursor:pointer}.login .tabs button.on{background:var(--acc-bg);border-color:var(--acc);color:var(--acc)}
 .login label{display:block;margin-top:10px;font-size:12px;color:var(--ink2)}.login label input{margin-top:4px}.login .go{width:100%;margin-top:16px;padding:10px}.login .msg{min-height:18px;margin-top:10px;font-size:12px}.login .skip{display:block;text-align:center;margin-top:14px;font-size:12px;color:var(--ink3);cursor:pointer}
 .wlsug{display:none;position:absolute;left:12px;right:12px;top:calc(100% - 6px);z-index:30;background:var(--panel2);border:1px solid var(--line2);border-radius:8px;box-shadow:0 12px 30px rgba(0,0,0,.4);overflow:hidden}.wlsug .it{display:flex;gap:8px;align-items:baseline;padding:7px 10px;cursor:pointer}.wlsug .it:hover{background:var(--acc-bg)}.wlsug .it span{color:var(--ink3);font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1}.wlsug .it i{color:var(--up);font-style:normal}.wlsug .more{color:var(--acc);border-top:1px solid var(--line)}
+.av{display:inline-block;border-radius:50%;overflow:hidden;flex:none;vertical-align:middle;line-height:0}.av svg{width:100%;height:100%;display:block}
+.avb{display:grid;grid-template-columns:180px 1fr;gap:18px}@media(max-width:700px){.avb{grid-template-columns:1fr}}
+.avopt{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}.avopt button{border:1px solid var(--line2);background:var(--bg2);border-radius:8px;padding:4px 8px;cursor:pointer;font-size:12px;color:var(--ink2)}.avopt button.on{border-color:var(--acc);color:var(--acc);background:var(--acc-bg)}
+.avopt .sw{width:24px;height:24px;padding:0;border-radius:50%}.avopt .sw.on{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--acc)}
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}.bdg{border:1px solid var(--line);border-radius:12px;padding:12px;text-align:center;background:var(--bg2)}.bdg .ic{font-size:26px;line-height:1;margin-bottom:6px}.bdg b{display:block;font-size:12.5px}.bdg span{font-size:11px;color:var(--ink3)}.bdg.off{opacity:.35;filter:grayscale(1)}
+.prof-h{display:flex;gap:18px;align-items:center;flex-wrap:wrap}.prof-h h1{margin:0}.wkbar{display:grid;grid-template-columns:110px 1fr 90px;gap:10px;align-items:center;font-size:12px;margin:5px 0}.wkbar .t{height:10px;border-radius:5px;background:var(--line)}.wkbar .t i{display:block;height:100%;border-radius:5px}
+.lg-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}.lg-tabs button{border:1px solid var(--line2);background:transparent;border-radius:999px;padding:6px 14px;cursor:pointer;color:var(--ink2);font-weight:600}.lg-tabs button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.seg{display:inline-flex;border:1px solid var(--line2);border-radius:9px;overflow:hidden}.seg button{border:0;background:transparent;padding:6px 12px;cursor:pointer;color:var(--ink2);font-size:12px}.seg button+button{border-left:1px solid var(--line2)}.seg button.on{background:var(--acc-bg);color:var(--acc);font-weight:600}
+.lb-card{padding:16px 18px}.lb-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.lb{width:100%}.lb th{font-size:10.5px;letter-spacing:.6px;text-transform:uppercase;color:var(--ink3);font-weight:600}.lb td{padding-top:10px;padding-bottom:10px;border-bottom:1px solid var(--line)}.lb tr:last-child td{border-bottom:0}
+.lb .who,.botrow .who{display:inline-flex;align-items:center;gap:10px;color:inherit}.lb .who:hover b{text-decoration:underline}
+.rbar{display:flex;align-items:center;gap:10px}.rbar span{min-width:62px}.rbar i{flex:1;height:6px;border-radius:3px;background:var(--line);overflow:hidden;max-width:140px}.rbar em{display:block;height:100%;border-radius:3px}
+.bot{font-size:9.5px;font-weight:800;letter-spacing:.6px;padding:1px 5px;border-radius:4px;background:var(--warn-bg);color:var(--warn);margin-left:6px;vertical-align:1px}
+.code{font:700 18px/1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:3px;padding:8px 12px;border-radius:8px;background:var(--bg2);border:1px dashed var(--line2)}
+.botrow{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid var(--line)}.botrow:last-child{border-bottom:0}
+.tgl{position:relative;display:inline-block;width:34px;height:20px}.tgl input{opacity:0;width:0;height:0}.tgl i{position:absolute;inset:0;background:var(--line2);border-radius:20px;transition:.15s;cursor:pointer}.tgl i:before{content:'';position:absolute;width:14px;height:14px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.15s}.tgl input:checked+i{background:var(--up)}.tgl input:checked+i:before{transform:translateX(14px)}
+details.card summary{cursor:pointer;list-style:none}details.card summary::-webkit-details-marker{display:none}
 .lb td.rk{width:34px;font-weight:700;color:var(--ink3)}.lb tr.me td{background:var(--acc-bg)}.lb .medal1{color:#f4bf4f}.lb .medal2{color:#c9d3df}.lb .medal3{color:#d08b5b}
 </style>
 </head>
@@ -195,7 +212,7 @@ tbody tr:hover{background:rgba(255,255,255,.018)}
 <script>
 'use strict';
 /* ===== Change the app name here (also <title>, <meta apple-mobile-web-app-title> and manifest.webmanifest) ===== */
-const APP_NAME='Zenith Desk',APP_VER='2026.12.13-11';
+const APP_NAME='Zenith Desk',APP_VER='2026.12.13-12';
 document.title=APP_NAME;document.getElementById('brandName').innerHTML=APP_NAME.replace(/^(\S+)\s(.+)$/,'$1<span style="font-weight:400;color:var(--ink2)"> $2</span>');
 const IC={
  trade:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3v4M6 17v4M4 7h4v10H4zM18 3v6M18 15v6M16 9h4v6h-4zM12 6v3M12 15v3M10 9h4v6h-4z"/></svg>',
@@ -204,10 +221,11 @@ const IC={
  orders:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>',
  trophy:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 21h8M9 17h6"/></svg>',
  lib:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h4v16H4zM10 4h4v16h-4zM16.5 4.5l3.8 1-3.9 15-3.8-1z"/></svg>',
+ user:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>',
  gear:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg>',
  logo:'<svg width="34" height="34" viewBox="0 0 64 64"><defs><linearGradient id="rbg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#141c27"/><stop offset="1" stop-color="#0a0e13"/></linearGradient><linearGradient id="rln" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#2fd18f"/><stop offset="1" stop-color="#5aa6ff"/></linearGradient><radialGradient id="rgl"><stop offset="0" stop-color="#5aa6ff" stop-opacity=".55"/><stop offset="1" stop-color="#5aa6ff" stop-opacity="0"/></radialGradient></defs><rect width="64" height="64" rx="14" fill="url(#rbg)"/><path d="M12 48h40" stroke="#2a3644" stroke-width="2" stroke-linecap="round"/><circle cx="47" cy="17" r="10" fill="url(#rgl)"/><path d="M14 41 L25 30 L32 36 L47 17" fill="none" stroke="url(#rln)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="47" cy="17" r="4.2" fill="#e6edf5"/><metadata><c2pa:manifest>AAAWgmp1bWIAAAAeanVtZGMycGEAEQAQgAAAqgA4m3EDYzJwYQAAABZcanVtYgAAAEdqdW1kYzJtYQARABCAAACqADibcQN1cm46YzJwYTpiNWY3YTZlOS1mMDg5LTRiYWQtOTFiZS1iZDNiYjk0ZjQ3ZjEAAAADl2p1bWIAAAApanVtZGMyYXMAEQAQgAAAqgA4m3EDYzJwYS5hc3NlcnRpb25zAAAAALxqdW1iAAAARGp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuaW5ncmVkaWVudC52MwAAAAAYYzJzaLvcNMgxI+s3uh8iVxJLmzgAAABwY2JvcqNpZGM6Zm9ybWF0bWltYWdlL3N2Zyt4bWxqaW5zdGFuY2VJRHgseG1wOmlpZDphZjhjNTU1Ny05MDc4LTQwOWUtYWQ4MC1lN2RmMjU3MzI3MDRscmVsYXRpb25zaGlwaHBhcmVudE9mAAAB4mp1bWIAAABBanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5hY3Rpb25zLnYyAAAAABhjMnNogDxIslb2N3ZnUJklNjQ2QwAAAZljYm9yomdhY3Rpb25zgqJmYWN0aW9ua2MycGEub3BlbmVkanBhcmFtZXRlcnOha2luZ3JlZGllbnRzgaJjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFggMSzJT1haXcYVDtmYxLkSqsGySI+kqGLaIUp5TfrKfY+kZmFjdGlvbngdY29tLmFudGhyb3BpYy5jbGF1ZGUucHJvdmlkZWRqcGFyYW1ldGVyc6F4H2NvbS5hbnRocm9waWMub3JpZ2luLWNvbmZpZGVuY2VndW5rbm93bmtkZXNjcmlwdGlvbnhmQ2xhdWRlIHByb3ZpZGVkIHRoaXMgZmlsZSBhdCB0aGUgcmVxdWVzdCBvZiBhIHVzZXIgYW5kIG1heSBoYXZlIGNyZWF0ZWQgb3IgbW9kaWZpZWQgdGhlIGZpbGUgY29udGVudHMubXNvZnR3YXJlQWdlbnShZG5hbWVmQ2xhdWRlcmFsbEFjdGlvbnNJbmNsdWRlZPUAAADIanVtYgAAAEBqdW1kY2JvcgARABCAAACqADibcRNjMnBhLmhhc2guZGF0YQAAAAAYYzJzaKTtn78U3jWht42HEvnxGWoAAACAY2JvcqVjYWxnZnNoYTI1NmNwYWRMAAAAAAAAAAAAAAAAZGhhc2hYICoVRGGXF9yP2lwkqmxXM8NtKYdJ5b5vcn2pU3Fz2ooBZG5hbWVuanVtYmYgbWFuaWZlc3RqZXhjbHVzaW9uc4GiZXN0YXJ0GQPdZmxlbmd0aBkeBAAAAj5qdW1iAAAAJ2p1bWRjMmNsABEAEIAAAKoAOJtxA2MycGEuY2xhaW0udjIAAAACD2Nib3KlY2FsZ2ZzaGEyNTZpc2lnbmF0dXJleE1zZWxmI2p1bWJmPS9jMnBhL3VybjpjMnBhOmI1ZjdhNmU5LWYwODktNGJhZC05MWJlLWJkM2JiOTRmNDdmMS9jMnBhLnNpZ25hdHVyZWppbnN0YW5jZUlEeCx4bXA6aWlkOmIyZGUwOWVkLWY4ODAtNDNkMC04ZjliLWRmNGYyOWYwMDQ4MHJjcmVhdGVkX2Fzc2VydGlvbnODomN1cmx4LXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaW5ncmVkaWVudC52M2RoYXNoWCAxLMlPWFpdxhUO2ZjEuRKqwbJIj6SoYtohSnlN+sp9j6JjdXJseCpzZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmFjdGlvbnMudjJkaGFzaFggQsdNODQvopNnFzK/tRWFZEEHSb4RYB5TyVyH7YP0KdSiY3VybHgpc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5oYXNoLmRhdGFkaGFzaFggdEoB+P1XQbVZBalkiy8xaFxJrPG4OJ25v8uu6tyzOTN0Y2xhaW1fZ2VuZXJhdG9yX2luZm+jZG5hbWVvQW50aHJvcGljIEZpbGVzZ3ZlcnNpb25lMS4wLjBrc3BlY1ZlcnNpb25lMi40LjAAABA4anVtYgAAAChqdW1kYzJjcwARABCAAACqADibcQNjMnBhLnNpZ25hdHVyZQAAABAIY2JvctKEWQISogEmGCFZAgowggIGMIIBjaADAgECAhRA5aAK7sI50L64g/oGQgU9Z1UTADAKBggqhkjOPQQDAzBJMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEuMCwGA1UEAxMlQW50aHJvcGljIENvbnRlbnQgQ3JlZGVudGlhbHMgUm9vdCBDQTAeFw0yNjA4MDcxODQzNTZaFw0yODA4MDYxOTQzNTZaMEQxFzAVBgNVBAoTDkFudGhyb3BpYywgUEJDMSkwJwYDVQQDEyBBbnRocm9waWMgQ2xhdWRlIENvbnRlbnQgU2lnbmluZzBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABJh6CmvLUBgFFNU0vUKlOVtE6djd17L5SuwX0LemFisBM3dkd/3cyjxFA3Qo5S46fX0/ihY0VZ7mfb9KF703t5OjWDBWMA4GA1UdDwEB/wQEAwIHgDAVBgNVHSUEDjAMBgorBgEEAYPoXgIBMAwGA1UdEwEB/wQCMAAwHwYDVR0jBBgwFoAUzlHiBIFOZFsj+OPEz5o+nMHXXMIwCgYIKoZIzj0EAwMDZwAwZAIwMXMdFJ4BetLLVY7ORuE9noqbbAZOZn/aArXyTwFAZfKrPzxF2vPoJNf1+UCdg1XGAjBwX1zd9WGqYkqmL5SFqw1QySjr1zJfpJM9+1rdDwSPLMOPOjKuiXjoU/pUUeG9RwmhY3BhZFkNngAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPZYQE3XN8l5Us+tjQke83nKdTGG2RK39HinCrRA0Y7k3hw6TWRMQ2p2xtBHPyQA8GV9X+vRMHB0sVPvI6r1yGciRho=</c2pa:manifest></metadata></svg>'
 };
-const ROUTES=[['operar','Trade',IC.trade],['diario','Trade journal',IC.journal],['relatorios','Reports',IC.report],['biblioteca','Stock library',IC.lib],['ordens','Orders & fills',IC.orders],['liga','League',IC.trophy],['ajustes','Settings',IC.gear]];
+const ROUTES=[['operar','Trade',IC.trade],['diario','Trade journal',IC.journal],['relatorios','Reports',IC.report],['biblioteca','Stock library',IC.lib],['ordens','Orders & fills',IC.orders],['liga','League',IC.trophy],['perfil','Profile',IC.user],['ajustes','Settings',IC.gear]];
 
 /* ---------- estado ---------- */
 const KEY='zenithdesk.v1';
@@ -669,40 +687,58 @@ async function leaguePost(){if(!ME||!sb||lgBusy||S.settings.broker!=='league')re
   const rows=todo.map(t=>({client_id:t.id,season:seasonOf(t.openTs),sym:t.sym,dir:t.dir,qty:Math.round(t.outQty),entry:+(t.inVal/t.inQty).toFixed(4),exit:+(t.outVal/t.outQty).toFixed(4),pl:+(t.pl-t.fees).toFixed(2),open_ts:new Date(t.openTs).toISOString(),close_ts:new Date(t.closeTs).toISOString()}));
   const {error}=await sb.from('comp_trades').upsert(rows,{onConflict:'user_id,client_id',ignoreDuplicates:true});
   if(!error){todo.forEach(t=>t.posted=true);save();lgAt=0}lgBusy=false}
-let lgSel=localStorage.getItem('zenithdesk.leagueSel')||'',lgSeason=null,lgRows=null,lgList=null,lgAt=0;
+let lgSel=localStorage.getItem('zenithdesk.leagueSel')||'',lgSeason=null,lgRows=null,lgList=null,lgAt=0,lgScope=localStorage.getItem('zenithdesk.lgScope')||'league',lgNoRank=false;
+let lgBots=null;
 async function leagueLoad(){if(!ME)return;const {data}=await sb.from('leagues').select('id,name,code,owner').order('created_at');lgList=data||[];
+  if(lgSel||lgList[0]){const lid=lgList.find(l=>l.id===lgSel)?lgSel:lgList[0]?.id;const [bs,lb]=await Promise.all([sb.from('bots').select('id,username,avatar,strategy,about'),sb.from('league_bots').select('bot_id').eq('league_id',lid)]);
+    lgBots=bs.error?null:(bs.data||[]).map(b=>({...b,on:!!(lb.data||[]).find(x=>x.bot_id===b.id)}))}
   if(!lgList.find(l=>l.id===lgSel))lgSel=lgList[0]?.id||'';
-  if(lgSel){const r=await sb.rpc('leaderboard',{p_league:lgSel,p_season:lgSeason||seasonOf()});lgRows=r.data||[]}else lgRows=[];lgAt=Date.now()}
+  const season=lgSeason==='all'?null:(lgSeason||seasonOf());
+  if(lgSel||lgScope==='friends'){let r=lgNoRank?{error:1}:await sb.rpc('rankings',{p_league:lgScope==='friends'?null:lgSel,p_season:season});
+    if(r.error){lgNoRank=true;r=lgSel&&season?await sb.rpc('leaderboard',{p_league:lgSel,p_season:season}):{data:[]}}lgRows=r.data||[]}else lgRows=[];lgAt=Date.now()}
 const viewLiga=v=>{const inL=S.settings.broker==='league';const cur=seasonOf();lgSeason=lgSeason||cur;
   const wk=d=>{const[y,m,dd]=d.split('-').map(Number);const a=new Date(Date.UTC(y,m-1,dd)),b=new Date(Date.UTC(y,m-1,dd+4));const f=x=>x.toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'UTC'});return f(a)+' – '+f(b)};
   const prev=(()=>{const[y,m,d]=cur.split('-').map(Number);return new Date(Date.UTC(y,m-1,d-7)).toISOString().slice(0,10)})();
   if(!sb||!ME){v.innerHTML=`<div class="page"><h1>League</h1><div class="subt">Weekly day-trading competition with friends.</div><div class="card" style="max-width:520px"><p class="ink2" style="margin-top:0">${sb?'Sign in to create or join a league.':'Online features could not load. Check your connection and reload.'}</p>${sb?'<button class="btn pri" id="lin">Sign in or create account</button>':''}</div></div>`;const b=v.querySelector('#lin');if(b)b.onclick=()=>showLogin();return}
-  const L=(lgList||[]).find(l=>l.id===lgSel);
-  const rows=lgRows||[];
-  v.innerHTML=`<div class="page"><div class="ph"><div><h1>League</h1><div class="subt" style="margin-bottom:0">Week of ${wk(lgSeason)} · everyone starts with $10,000 · ranked by % return</div></div>
-   <div style="display:flex;gap:6px;flex-wrap:wrap">${inL?'<span class="pill acc">You are trading in League mode</span>':'<button class="btn pri" id="goL">Trade in League mode</button>'}</div></div>
-   <div class="grid g2">
-   <div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h3 style="margin:0">${L?esc(L.name):'Leaderboard'}</h3>
-     <div style="display:flex;gap:6px">${(lgList||[]).length>1?`<select id="lsel" style="width:auto">${lgList.map(l=>`<option value="${l.id}" ${l.id===lgSel?'selected':''}>${esc(l.name)}</option>`).join('')}</select>`:''}<select id="lwk" style="width:auto"><option value="${cur}" ${lgSeason===cur?'selected':''}>This week</option><option value="${prev}" ${lgSeason===prev?'selected':''}>Last week</option></select></div></div>
-     ${L?`<div class="muted" style="font-size:12px;margin:6px 0 10px">Invite code <b class="kbd" style="font-size:13px;color:var(--ink)">${esc(L.code)}</b> · send it to your friends</div>`:''}
-     ${!L?'<div class="empty"><b>No league yet</b>Create one or join with a friend’s code.</div>':rows.length?`<table class="lb"><thead><tr><th></th><th>Trader</th><th class="n">Return</th><th class="n">P&L</th><th class="n">Trades</th><th class="n">Win rate</th></tr></thead><tbody>${rows.map((r,i)=>`<tr class="${r.user_id===ME.id?'me':''}"><td class="rk ${i<3&&+r.trades?'medal'+(i+1):''}">${i+1}</td><td><b>${esc(r.username)}</b></td><td class="n ${cls(+r.ret_pct)}"><b>${pct(+r.ret_pct)}</b></td><td class="n ${cls(+r.pl)}">${s$(+r.pl)}</td><td class="n">${r.trades}</td><td class="n">${+r.trades?Math.round(r.wins/r.trades*100)+'%':'—'}</td></tr>`).join('')}</tbody></table>`:'<div class="muted">Loading…</div>'}
-     <div class="muted" style="font-size:11.5px;margin-top:10px">Counts closed trades from League mode. Updates every 30 s.</div></div>
-   <div class="card"><h3>Rules (same for everyone)</h3><ul class="ink2" style="margin:0;padding-left:18px;line-height:1.7">
-     <li>Each week (Mon–Fri) starts fresh with <b>$10,000</b>.</li><li>Day trades only: open positions are closed automatically at 3:55 PM ET.</li>
-     <li>Orders fill only on live quotes during market hours (9:30–4:00 ET). Manual prices are off.</li><li>2x margin, no commission, $0.01 slippage on market and stop orders.</li>
-     <li>Your own risk limits (max daily loss, max trades) still apply. Use them!</li><li>Ranking: % return from closed trades.</li></ul></div>
-   <div class="card"><h3>Create a league</h3><div style="display:flex;gap:8px"><input id="lname" maxlength="40" placeholder="e.g. Bentley Traders"><button class="btn pri" id="lmk">Create</button></div></div>
-   <div class="card"><h3>Join with a code</h3><div style="display:flex;gap:8px"><input id="lcode" maxlength="6" placeholder="6-character code" style="text-transform:uppercase"><button class="btn pri" id="ljn">Join</button></div>
-     ${L?`<button class="btn sm dangero" id="llv" style="margin-top:12px">Leave “${esc(L.name)}”</button>`:''}</div>
-   </div></div>`;
-  const q=id=>v.querySelector('#'+id);
+  const L=(lgList||[]).find(l=>l.id===lgSel);const rows=lgRows||[];const owner=L&&L.owner===ME.id;
+  const mx=Math.max(.01,...rows.map(r=>Math.abs(+r.ret_pct)));
+  const seg=(id,opts,val)=>`<div class="seg" id="${id}">${opts.map(([k,l])=>`<button data-v="${k}" class="${val===k?'on':''}">${l}</button>`).join('')}</div>`;
+  const periodLbl=lgSeason==='all'?'All time · average weekly return':lgSeason===cur?'This week · '+wk(cur):'Last week · '+wk(prev);
+  v.innerHTML=`<div class="page lg-page"><div class="ph"><div><h1>League</h1><div class="subt" style="margin-bottom:0">Same $10,000 every week · day trades only · ranked by % return</div></div>
+   ${inL?'<span class="pill acc">● Trading in League mode</span>':'<button class="btn pri" id="goL">Trade in League mode</button>'}</div>
+   ${(lgList||[]).length?`<div class="lg-tabs">${lgList.map(l=>`<button data-l="${l.id}" class="${lgScope==='league'&&l.id===lgSel?'on':''}">${esc(l.name)}</button>`).join('')}${lgNoRank?'':`<button data-l="friends" class="${lgScope==='friends'?'on':''}">All friends</button>`}</div>`:''}
+   <div class="card lb-card">
+    <div class="lb-head"><div><b style="font-size:15px">${lgScope==='friends'?'All friends':L?esc(L.name):'Leaderboard'}</b><div class="muted" style="font-size:12px">${periodLbl}</div></div>
+     ${seg('lwk',[[cur,'This week'],[prev,'Last week']].concat(lgNoRank?[]:[['all','All time']]),lgSeason)}</div>
+    ${!L&&lgScope==='league'?'<div class="empty"><b>No league yet</b>Create one below or join with a friend’s code.</div>':rows.length?`<table class="lb"><thead><tr><th></th><th>Trader</th><th>${lgSeason==='all'?'Avg week':'Return'}</th><th class="n">P&L</th><th class="n">Trades</th><th class="n">Win rate</th></tr></thead><tbody>${rows.map((r,i)=>{const rp=+r.ret_pct;return`<tr class="${r.user_id===ME.id?'me':''}">
+      <td class="rk">${i<3&&+r.trades?['🥇','🥈','🥉'][i]:i+1}</td>
+      <td><a href="#perfil/${r.user_id}" class="who">${avatar(r.avatar,r.user_id,30)}<span><b>${esc(r.username)}</b>${r.is_bot?'<span class="bot">BOT</span>':''}${r.user_id===ME.id?' <span class="muted" style="font-size:11px">you</span>':''}</span></a></td>
+      <td style="min-width:150px"><div class="rbar"><span class="${cls(rp)}"><b>${pct(rp)}</b></span><i><em style="width:${Math.abs(rp)/mx*100}%;background:${rp>=0?'var(--up)':'var(--down)'}"></em></i></div></td>
+      <td class="n ${cls(+r.pl)}">${s$(+r.pl)}</td><td class="n">${r.trades}</td><td class="n">${+r.trades?Math.round(r.wins/r.trades*100)+'%':'—'}</td></tr>`}).join('')}</tbody></table>`:'<div class="muted" style="padding:20px 0">Loading…</div>'}
+   </div>
+   <div class="grid g3" style="margin-top:14px">
+    ${L&&lgScope==='league'?`<div class="card"><h3>Invite friends</h3><div class="muted" style="font-size:12px;margin-bottom:8px">Send this code. They join under League → Join.</div><div style="display:flex;gap:8px;align-items:center"><span class="code">${esc(L.code)}</span><button class="btn sm" id="lcp">Copy</button></div>
+      <button class="btn sm dangero" id="llv" style="margin-top:14px">Leave league</button></div>`:''}
+    ${L&&lgScope==='league'?`<div class="card"><h3>Bots</h3><div class="muted" style="font-size:12px;margin-bottom:8px">${lgBots?owner?'Add bots to compete against. They trade the same live prices with simple, public rules.':'Only the league creator can add bots.':'Run the profiles SQL update in Supabase to turn on bots.'}</div>
+      ${(lgBots||[]).map(b=>`<div class="botrow"><a href="#perfil/${b.id}" class="who">${avatar(b.avatar,b.id,26)}<span><b>${esc(b.username)}</b><span class="bot">BOT</span><div class="muted" style="font-size:11px">${esc(b.strategy)}</div></span></a>${owner?`<label class="tgl"><input type="checkbox" data-bot="${b.id}" ${b.on?'checked':''}><i></i></label>`:b.on?'<span class="pill acc" style="font-size:10px">In league</span>':''}</div>`).join('')}</div>`:''}
+    <div class="card"><h3>Join or create</h3><div style="display:flex;gap:8px"><input id="lcode" maxlength="6" placeholder="Invite code" style="text-transform:uppercase"><button class="btn pri" id="ljn">Join</button></div>
+      <div style="display:flex;gap:8px;margin-top:8px"><input id="lname" maxlength="40" placeholder="New league name"><button class="btn" id="lmk">Create</button></div></div>
+   </div>
+   <details class="card" style="margin-top:14px"><summary><b>Rules</b> <span class="muted">· same for everyone, bots included</span></summary><ul class="ink2" style="margin:10px 0 0;padding-left:18px;line-height:1.8">
+     <li>Each week (Mon–Fri) starts fresh with <b>$10,000</b>.</li><li>Day trades only: positions close automatically at 3:55 PM ET.</li>
+     <li>Orders fill only on live quotes during market hours. Manual prices are off.</li><li>2x margin, no commission, $0.01 slippage on market and stop orders.</li>
+     <li>Your own risk limits still apply. Ranking: % return from closed trades.</li><li>Bots post their trades after the close (4:05 PM ET), computed from the same IEX prices.</li></ul></details></div>`;
+  const q=id=>v.querySelector('#'+id);const reload=async()=>{lgRows=null;await leagueLoad();if(route()==='liga')V.liga(v)};
   if(q('goL'))q('goL').onclick=async()=>{await switchBroker('league');location.hash='operar'};
-  if(q('lsel'))q('lsel').onchange=async()=>{lgSel=q('lsel').value;localStorage.setItem('zenithdesk.leagueSel',lgSel);lgRows=null;await leagueLoad();if(route()==='liga')V.liga(v)};
-  q('lwk').onchange=async()=>{lgSeason=q('lwk').value;lgRows=null;await leagueLoad();if(route()==='liga')V.liga(v)};
-  q('lmk').onclick=async()=>{const n=q('lname').value.trim();if(n.length<2)return toast('Give the league a name');const {data,error}=await sb.rpc('create_league',{p_name:n});if(error)return toast('Could not create',error.message,'down');lgSel=data.id;localStorage.setItem('zenithdesk.leagueSel',lgSel);await leagueLoad();V.liga(v);toast('League created','Invite code '+data.code)};
-  q('ljn').onclick=async()=>{const c=q('lcode').value.trim().toUpperCase();if(c.length!==6)return toast('Codes have 6 characters');const {data,error}=await sb.rpc('join_league',{p_code:c});if(error)return toast('Could not join',error.message,'down');lgSel=data.id;localStorage.setItem('zenithdesk.leagueSel',lgSel);await leagueLoad();V.liga(v);toast('Joined '+data.name)};
+  v.querySelectorAll('.lg-tabs [data-l]').forEach(b=>b.onclick=()=>{const l=b.dataset.l;if(l==='friends'){lgScope='friends'}else{lgScope='league';lgSel=l;localStorage.setItem('zenithdesk.leagueSel',lgSel)}localStorage.setItem('zenithdesk.lgScope',lgScope);reload()});
+  q('lwk').querySelectorAll('button').forEach(b=>b.onclick=()=>{lgSeason=b.dataset.v;reload()});
+  if(q('lcp'))q('lcp').onclick=()=>{navigator.clipboard?.writeText(L.code);toast('Code copied',L.code)};
+  v.querySelectorAll('[data-bot]').forEach(x=>x.onchange=async()=>{const {error}=await sb.rpc('set_league_bot',{p_league:L.id,p_bot:x.dataset.bot,p_on:x.checked});if(error){toast('Could not change bots',error.message,'down');x.checked=!x.checked;return}toast(x.checked?'Bot added':'Bot removed');if(x.checked)botsRun();reload()});
+  q('lmk').onclick=async()=>{const n=q('lname').value.trim();if(n.length<2)return toast('Give the league a name');const {data,error}=await sb.rpc('create_league',{p_name:n});if(error)return toast('Could not create',error.message,'down');lgSel=data.id;lgScope='league';localStorage.setItem('zenithdesk.leagueSel',lgSel);await leagueLoad();V.liga(v);toast('League created','Invite code '+data.code)};
+  q('ljn').onclick=async()=>{const c=q('lcode').value.trim().toUpperCase();if(c.length!==6)return toast('Codes have 6 characters');const {data,error}=await sb.rpc('join_league',{p_code:c});if(error)return toast('Could not join',error.message,'down');lgSel=data.id;lgScope='league';localStorage.setItem('zenithdesk.leagueSel',lgSel);await leagueLoad();V.liga(v);toast('Joined '+data.name)};
   if(q('llv'))q('llv').onclick=()=>modal(`<h2>Leave ${esc(L.name)}?</h2><div class="subt">You can join again later with the code.</div><div class="acts"><button class="btn" onclick="closeModal()">Cancel</button><button class="btn sell" id="ok">Leave</button></div>`,m=>m.querySelector('#ok').onclick=async()=>{await sb.from('league_members').delete().eq('league_id',L.id).eq('user_id',ME.id);closeModal();lgSel='';await leagueLoad();V.liga(v)});
   if(lgRows===null||Date.now()-lgAt>5000){lgAt=Date.now();leagueLoad().then(()=>{if(route()==='liga')V.liga(v)})}
+  botsRun();
 };
 setInterval(()=>{if(route()==='liga'&&ME&&!document.hidden)leagueLoad().then(()=>{if(route()==='liga'&&!document.querySelector('#view input:focus'))V.liga(document.getElementById('view'))});if(S.settings.broker==='league'){const s0=S.season;leagueRules();if(S.season!==s0)render();leaguePost()}},30000);
 if(S.settings.broker==='league')leagueRules();
@@ -715,6 +751,139 @@ function logo(s,sz=18){if(!s)return'';if(LOGO_BAD.has(s))return lgInit(s,sz);
 function lgErr(img){const s=img.dataset.s;if(img.src.includes('parqet')){img.parentElement&&img.parentElement.classList.add('alt');img.src='https://financialmodelingprep.com/image-stock/'+encodeURIComponent(s)+'.png';return}
   LOGO_BAD.add(s);try{localStorage.setItem('zenithdesk.logobad',JSON.stringify([...LOGO_BAD].slice(-3000)))}catch(e){}
   const w=img.parentElement;if(w)w.outerHTML=lgInit(s,+img.dataset.sz||18)}
+
+/* ---------- avatars (original SVG character builder) ---------- */
+const AV={bg:['#1e3a5f','#2d4a3e','#4a2d4f','#5a3a1e','#1f2937','#0f4c5c','#5b2333','#334155'],
+  skin:['#f6d7c3','#eec1a0','#d9a07a','#b97a52','#8d5a3b','#5e3b26'],
+  hair:['short','buzz','long','curly','bun','mohawk','afro','none'],hc:['#1b1b1b','#4a2e1f','#8a5a2b','#d9b26f','#b23a2a','#8f8f99','#3b6fd8','#d46aa8'],
+  eyes:['dots','happy','wide','wink','sleepy'],mouth:['smile','grin','flat','open','smirk'],fh:['none','beard','mustache','stubble'],
+  acc:['none','glasses','sunglasses','cap','headphones','earring'],outfit:['hoodie','tee','suit','jacket'],oc:['#3b82f6','#10b981','#f43f5e','#f59e0b','#8b5cf6','#111827','#e5e7eb','#0ea5e9']};
+const AVL={hair:['Short','Buzz','Long','Curly','Bun','Mohawk','Afro','Bald'],eyes:['Dots','Happy','Wide','Wink','Sleepy'],mouth:['Smile','Grin','Neutral','Wow','Smirk'],fh:['None','Beard','Mustache','Stubble'],acc:['None','Glasses','Shades','Cap','Headphones','Earring'],outfit:['Hoodie','T-shirt','Suit','Jacket']};
+function avDefault(seed){let h=7;for(const c of String(seed||'x'))h=(h*31+c.charCodeAt(0))>>>0;const pick=k=>{h=(h*1103515245+12345)>>>0;return(h>>>8)%AV[k].length};
+  return{bg:pick('bg'),skin:pick('skin'),hair:pick('hair'),hc:pick('hc'),eyes:pick('eyes'),mouth:pick('mouth'),fh:0,acc:0,outfit:pick('outfit'),oc:pick('oc')}}
+function avNorm(a,seed){const d=avDefault(seed);a=a&&typeof a==='object'?a:{};const o={};for(const k of Object.keys(d)){const v=+a[k];o[k]=Number.isInteger(v)&&v>=0&&v<AV[k].length?v:d[k]}return o}
+function shade(hex,f){const n=parseInt(hex.slice(1),16);let r=n>>16,g=n>>8&255,b=n&255;const t=f<0?0:255,p=Math.abs(f);r=Math.round((t-r)*p+r);g=Math.round((t-g)*p+g);b=Math.round((t-b)*p+b);return'#'+((1<<24)+(r<<16)+(g<<8)+b).toString(16).slice(1)}
+function avSVG(a0,seed){const a=avNorm(a0,seed);const sk=AV.skin[a.skin],sk2=shade(sk,-.12),hc=AV.hc[a.hc],oc=AV.oc[a.oc],oc2=shade(oc,-.25),hair=AV.hair[a.hair],ink='#1d1d22';let g='';
+  g+=`<rect width="120" height="120" fill="${AV.bg[a.bg]}"/><circle cx="60" cy="40" r="46" fill="${shade(AV.bg[a.bg],.08)}"/>`;
+  // behind-head hair
+  if(hair==='long')g+=`<path d="M31 54C29 24 46 16 60 16C76 16 92 24 89 54L91 98H74L77 58H43L46 98H29Z" fill="${shade(hc,-.08)}"/>`;
+  if(hair==='afro')g+=`<circle cx="60" cy="44" r="35" fill="${hc}"/>`;
+  // body
+  g+=`<rect x="52" y="70" width="16" height="16" rx="4" fill="${sk2}"/><path d="M16 122C18 97 36 86 60 86C84 86 102 97 104 122Z" fill="${oc}"/>`;
+  const o=AV.outfit[a.outfit];
+  if(o==='tee')g+=`<path d="M50 86Q60 95 70 86Z" fill="${sk2}"/>`;
+  if(o==='hoodie')g+=`<path d="M38 90Q60 108 82 90Q78 86 60 86Q42 86 38 90Z" fill="${oc2}"/><path d="M54 96V108M66 96V108" stroke="#fff" stroke-opacity=".7" stroke-width="1.6" stroke-linecap="round"/>`;
+  if(o==='suit')g+=`<path d="M49 86L60 110L71 86Z" fill="#f3f4f6"/><path d="M57 90H63L62 96L64 110L60 114L56 110L58 96Z" fill="${AV.oc[(a.oc+2)%AV.oc.length]}"/><path d="M49 86L60 110L44 98ZM71 86L60 110L76 98Z" fill="${oc2}"/>`;
+  if(o==='jacket')g+=`<path d="M60 88V122" stroke="${oc2}" stroke-width="2"/><path d="M46 86L56 96L52 86ZM74 86L64 96L68 86Z" fill="${oc2}"/>`;
+  // ears + head
+  g+=`<circle cx="36" cy="54" r="5.5" fill="${sk2}"/><circle cx="84" cy="54" r="5.5" fill="${sk2}"/><ellipse cx="60" cy="52" rx="24" ry="27" fill="${sk}"/>`;
+  // facial hair
+  const fh=AV.fh[a.fh];
+  if(fh==='beard')g+=`<path d="M36 52C37 74 47 81 60 81C73 81 83 74 84 52C81 66 73 71 60 71C47 71 39 66 36 52Z" fill="${hc}"/>`;
+  if(fh==='stubble')g+=`<path d="M38 58C40 74 49 79 60 79C71 79 80 74 82 58C78 68 71 72 60 72C49 72 42 68 38 58Z" fill="${hc}" opacity=".28"/>`;
+  // eyes
+  const e=AV.eyes[a.eyes];
+  if(e==='dots')g+=`<circle cx="50" cy="54" r="2.8" fill="${ink}"/><circle cx="70" cy="54" r="2.8" fill="${ink}"/>`;
+  if(e==='happy')g+=`<path d="M46 56Q50 51 54 56M66 56Q70 51 74 56" stroke="${ink}" stroke-width="2.4" fill="none" stroke-linecap="round"/>`;
+  if(e==='wide')g+=`<circle cx="50" cy="54" r="4.6" fill="#fff"/><circle cx="70" cy="54" r="4.6" fill="#fff"/><circle cx="51" cy="55" r="2.4" fill="${ink}"/><circle cx="71" cy="55" r="2.4" fill="${ink}"/>`;
+  if(e==='wink')g+=`<circle cx="50" cy="54" r="2.8" fill="${ink}"/><path d="M66 55Q70 52 74 55" stroke="${ink}" stroke-width="2.4" fill="none" stroke-linecap="round"/>`;
+  if(e==='sleepy')g+=`<path d="M46 54Q50 57 54 54M66 54Q70 57 74 54" stroke="${ink}" stroke-width="2.4" fill="none" stroke-linecap="round"/>`;
+  g+=`<path d="M45 46Q50 43 55 45M65 45Q70 43 75 46" stroke="${shade(hc,-.1)}" stroke-width="2" fill="none" stroke-linecap="round" opacity=".8"/>`;
+  g+=`<circle cx="44" cy="63" r="3.5" fill="#ff7a7a" opacity=".18"/><circle cx="76" cy="63" r="3.5" fill="#ff7a7a" opacity=".18"/>`;
+  if(fh==='mustache')g+=`<path d="M51 63Q56 59 60 62Q64 59 69 63Q64 64.5 60 63.5Q56 64.5 51 63Z" fill="${hc}"/>`;
+  // mouth
+  const m=AV.mouth[a.mouth];
+  if(m==='smile')g+=`<path d="M53 66Q60 72 67 66" stroke="${ink}" stroke-width="2.3" fill="none" stroke-linecap="round"/>`;
+  if(m==='grin')g+=`<path d="M51 65Q60 76 69 65Z" fill="${ink}"/><path d="M53.5 66H66.5" stroke="#fff" stroke-width="2"/>`;
+  if(m==='flat')g+=`<path d="M54 67H66" stroke="${ink}" stroke-width="2.3" stroke-linecap="round"/>`;
+  if(m==='open')g+=`<ellipse cx="60" cy="67.5" rx="4" ry="4.6" fill="${ink}"/>`;
+  if(m==='smirk')g+=`<path d="M54 67Q62 69 67 64" stroke="${ink}" stroke-width="2.3" fill="none" stroke-linecap="round"/>`;
+  // front hair
+  if(hair==='short'||hair==='long'||hair==='bun')g+=`<path d="M35 50C33 26 49 19 60 19C75 19 88 27 85 50C81 38 71 32 60 32C48 32 40 38 35 50Z" fill="${hc}"/>`;
+  if(hair==='buzz')g+=`<path d="M37 45C37 29 49 24 60 24C72 24 83 29 83 45C77 37 69 34 60 34C51 34 43 37 37 45Z" fill="${hc}" opacity=".85"/>`;
+  if(hair==='bun')g+=`<circle cx="60" cy="16" r="9" fill="${hc}"/>`;
+  if(hair==='curly')g+=[[38,42,8],[44,32,9],[53,26,9],[64,25,9],[74,30,9],[81,39,8],[60,32,8],[48,38,6],[72,38,6]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${hc}"/>`).join('');
+  if(hair==='mohawk')g+=`<path d="M53 14Q60 6 67 14L65 38H55Z" fill="${hc}"/>`;
+  if(hair==='afro')g+=`<path d="M37 48C37 30 48 24 60 24C72 24 83 30 83 48C78 40 70 36 60 36C50 36 42 40 37 48Z" fill="${shade(hc,-.1)}"/>`;
+  // accessories
+  const ac=AV.acc[a.acc];
+  if(ac==='glasses')g+=`<g fill="none" stroke="${ink}" stroke-width="2"><circle cx="50" cy="54" r="7"/><circle cx="70" cy="54" r="7"/><path d="M57 54H63M43 53L37 51M77 53L83 51"/></g>`;
+  if(ac==='sunglasses')g+=`<g fill="#0b0b0f"><rect x="41" y="49" width="17" height="11" rx="4"/><rect x="62" y="49" width="17" height="11" rx="4"/></g><path d="M58 53H62M41 52L36 50M79 52L84 50" stroke="#0b0b0f" stroke-width="2"/><path d="M44 52L48 52" stroke="#fff" stroke-opacity=".5" stroke-width="1.5"/>`;
+  if(ac==='cap')g+=`<path d="M34 44C34 20 86 20 86 44Z" fill="${oc}"/><path d="M60 41C76 40 92 41 99 45C92 48 76 47 60 46Z" fill="${oc2}"/><circle cx="60" cy="22" r="2.5" fill="${oc2}"/>`;
+  if(ac==='headphones')g+=`<path d="M33 54C31 26 89 26 87 54" stroke="#2b2f36" stroke-width="5" fill="none"/><rect x="28" y="47" width="10" height="16" rx="5" fill="${oc}"/><rect x="82" y="47" width="10" height="16" rx="5" fill="${oc}"/>`;
+  if(ac==='earring')g+=`<circle cx="36" cy="61" r="2.4" fill="#f5c542"/>`;
+  return`<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">${g}</svg>`}
+const avatar=(a,seed,sz=28)=>`<span class="av" style="width:${sz}px;height:${sz}px">${avSVG(a,seed)}</span>`;
+function avatarBuilder(){if(!ME||!PROFILE)return showLogin();let A=avNorm(PROFILE.avatar,ME.id);
+  const rowO=(k,label)=>`<div class="muted" style="font-size:11.5px">${label}</div><div class="avopt">${AVL[k].map((l,i)=>`<button data-k="${k}" data-v="${i}" class="${A[k]===i?'on':''}">${l}</button>`).join('')}</div>`;
+  const rowC=(k,label)=>`<div class="muted" style="font-size:11.5px">${label}</div><div class="avopt">${AV[k].map((c,i)=>`<button class="sw ${A[k]===i?'on':''}" data-k="${k}" data-v="${i}" style="background:${c}" title="${label} ${i+1}"></button>`).join('')}</div>`;
+  const draw=m=>{m.querySelector('#avp').innerHTML=avatar(A,ME.id,170);m.querySelector('#avc').innerHTML=rowC('skin','Skin')+rowO('hair','Hair')+rowC('hc','Hair color')+rowO('eyes','Eyes')+rowO('mouth','Mouth')+rowO('fh','Facial hair')+rowO('outfit','Outfit')+rowC('oc','Outfit color')+rowO('acc','Accessory')+rowC('bg','Background');
+    m.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{A[b.dataset.k]=+b.dataset.v;draw(m)})};
+  modal(`<h2>Create your character</h2><div class="subt">Your friends see it on the leaderboard and on your profile.</div><div class="avb"><div style="text-align:center"><div id="avp"></div><button class="btn sm" id="avr" style="margin-top:10px">🎲 Random</button></div><div id="avc" style="max-height:56vh;overflow:auto;padding-right:4px"></div></div>
+   <div class="acts"><button class="btn" onclick="closeModal()">Cancel</button><button class="btn pri" id="ok">Save character</button></div>`,m=>{draw(m);
+    m.querySelector('#avr').onclick=()=>{A=avDefault(Math.random());A.fh=Math.random()<.25?1+Math.floor(Math.random()*3):0;A.acc=Math.random()<.45?1+Math.floor(Math.random()*5):0;draw(m)};
+    m.querySelector('#ok').onclick=async()=>{const {data,error}=await sb.from('profiles').update({avatar:A}).eq('id',ME.id).select().maybeSingle();if(error)return toast('Could not save',/column/.test(error.message)?'Run the profiles SQL update in Supabase first.':error.message,'down');PROFILE=data||{...PROFILE,avatar:A};closeModal();render();toast('Character saved')}})}
+function editProfile(){if(!PROFILE)return;modal(`<h2>Edit profile</h2><div class="fgrid"><label class="f">Username<input name="u" maxlength="20" value="${esc(PROFILE.username)}"></label><label class="f">Favorite stock<input name="f" maxlength="10" value="${esc(PROFILE.fav_symbol||'')}" style="text-transform:uppercase"></label></div>
+  <label class="f" style="margin-top:10px">Bio<textarea name="b" maxlength="160" placeholder="Day trader in training…">${esc(PROFILE.bio||'')}</textarea></label><div class="acts"><button class="btn" onclick="closeModal()">Cancel</button><button class="btn pri" id="ok">Save</button></div>`,m=>m.querySelector('#ok').onclick=async()=>{
+   const u=val(m,'u').trim(),f=sym(val(m,'f')),b=m.querySelector('[name=b]').value.trim().slice(0,160);if(!/^[A-Za-z0-9_.]{3,20}$/.test(u))return toast('Username: 3 to 20 letters, numbers, _ or .','','down');
+   const {data,error}=await sb.from('profiles').update({username:u,fav_symbol:f,bio:b}).eq('id',ME.id).select().maybeSingle();if(error)return toast('Could not save',error.code==='23505'?'That username is taken.':/column/.test(error.message)?'Run the profiles SQL update in Supabase first.':error.message,'down');PROFILE=data;closeModal();prof=null;render();toast('Profile saved')})}
+/* profile page */
+const BADGES=[['first','🎯','First trade','Close your first League trade',c=>c.trades>=1],['t10','🔟','Getting started','10 League trades',c=>c.trades>=10],['t50','⚙️','Grinder','50 League trades',c=>c.trades>=50],['t100','💯','Centurion','100 League trades',c=>c.trades>=100],
+  ['green','🟢','Green week','Finish a week in profit',c=>c.green_weeks>=1],['green5','🌲','Consistent','5 green weeks',c=>c.green_weeks>=5],['champ','🏆','Weekly champion','Win a week in one of your leagues',c=>c.season_wins>=1],['dynasty','👑','Dynasty','Win 3 weeks',c=>c.season_wins>=3],
+  ['sniper','🎯','Sharpshooter','60%+ win rate over 20+ trades',c=>c.trades>=20&&c.wins/c.trades>=.6],['big','💰','Big win','A single trade of +$250',c=>+c.best_pl>=250],['plus','📈','In the green','Total P&L positive after 10+ trades',c=>c.trades>=10&&+c.pl>0],['team','🤝','Team player','Join a league',c=>c.leagues>=1]];
+let prof=null,profFor=null;
+const viewPerfil=v=>{if(!sb||!ME){v.innerHTML=`<div class="page"><h1>Profile</h1><div class="card" style="max-width:520px"><p class="ink2" style="margin-top:0">Sign in to create your character, see your stats and earn badges.</p>${sb?'<button class="btn pri" id="pin">Sign in or create account</button>':''}</div></div>`;const b=v.querySelector('#pin');if(b)b.onclick=()=>showLogin();return}
+  const id=location.hash.split('/')[1]||ME.id,own=id===ME.id;
+  if(profFor!==id||!prof){profFor=id;prof=null;v.innerHTML='<div class="page"><div class="muted">Loading profile…</div></div>';
+    sb.rpc(isBotId(id)?'bot_card':'profile_card',isBotId(id)?{p_bot:id}:{p_user:id}).then(({data,error})=>{if(profFor!==id)return;if(error){prof={err:/function|schema cache/i.test(error.message)?'Run the profiles SQL update (migration-2-profiles.sql) in Supabase to turn on profiles.':error.message}}else prof=(data&&data[0])||{err:'Profile not found.'};if(route()==='perfil')viewPerfil(v)});return}
+  if(prof.err){v.innerHTML=`<div class="page"><h1>Profile</h1><div class="card"><p class="ink2" style="margin:0">${esc(prof.err)}</p></div></div>`;return}
+  const c=prof,wr=c.trades?Math.round(c.wins/c.trades*100):null,avgW=c.seasons?(+c.pl/(10000*c.seasons))*100:null;const weeks=c.weeks||[];const mx=Math.max(1,...weeks.map(w=>Math.abs(+w.pl)));
+  const bot=isBotId(c.user_id);if(bot){c.season_wins=c.season_wins||0;c.leagues=c.leagues||0}const got=BADGES.filter(b=>b[4](c)).length;
+  const wkL=d=>{const[y,m,dd]=d.split('-').map(Number);return new Date(Date.UTC(y,m-1,dd)).toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'UTC'})};
+  v.innerHTML=`<div class="page"><div class="card" style="margin-bottom:14px"><div class="prof-h">${avatar(c.avatar,c.user_id,96)}<div style="flex:1;min-width:200px"><h1>${esc(c.username)}${bot?'<span class="bot" style="font-size:12px;padding:3px 8px;vertical-align:4px">BOT</span>':''}</h1>
+     <div class="ink2" style="margin-top:4px">${bot?`<b>Automated trader.</b> ${esc(c.about)}`:esc(c.bio||'')||(own?'<span class="muted">Add a bio so friends know your style.</span>':'')}</div>
+     <div class="muted" style="font-size:12px;margin-top:6px">${bot?'Not a real person · same rules and prices as everyone · trades posted after the close':`Joined ${new Date(c.joined).toLocaleDateString('en-US',{month:'short',year:'numeric'})}`}${!bot&&c.fav_symbol?` · Favorite ${logo(c.fav_symbol,16)}<b>${esc(c.fav_symbol)}</b>`:''}${bot?'':` · ${c.leagues} league${c.leagues==1?'':'s'} · ${got}/${BADGES.length} badges`}</div></div>
+     ${own?'<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn pri" id="pav">Edit character</button><button class="btn" id="ped">Edit profile</button></div>':'<a class="btn" href="#liga">Back to League</a>'}</div></div>
+   <div class="grid g6" style="margin-bottom:14px">${[['Total P&L',s$(+c.pl),cls(+c.pl)],['Avg weekly return',avgW==null?'—':pct(avgW),cls(avgW)],['Trades',c.trades,''],['Win rate',wr==null?'—':wr+'%',''],['Best trade',c.best_pl==null?'—':s$(+c.best_pl)+(c.best_sym?' · '+esc(c.best_sym):''),'up'],['Weeks won 🏆',c.season_wins,'']].map(([l,x,k])=>`<div class="card kpi-c"><div class="muted" style="font-size:11.5px">${l}</div><div class="${k}" style="font-size:18px;font-weight:700;margin-top:4px">${x}</div></div>`).join('')}</div>
+   <div class="grid g2"><div class="card"><h3>Badges</h3><div class="badges">${BADGES.map(b=>`<div class="bdg ${b[4](c)?'':'off'}" title="${esc(b[3])}"><div class="ic">${b[1]}</div><b>${b[2]}</b><span>${b[3]}</span></div>`).join('')}</div></div>
+   <div class="card"><h3>Weekly results</h3>${weeks.length?weeks.map(w=>`<div class="wkbar"><span class="muted">Week of ${wkL(w.season)}</span><div class="t"><i style="width:${Math.abs(+w.pl)/mx*100}%;background:${+w.pl>=0?'var(--up)':'var(--down)'}"></i></div><span class="n ${cls(+w.pl)}" style="text-align:right">${s$(+w.pl)} · ${pct(+w.pl/100)}</span></div>`).join(''):`<div class="muted">${bot?'No finished weeks yet. Bot trades appear after each market close.':'No League weeks yet. Switch to League mode and make your first trade.'}</div>`}
+     <div class="muted" style="font-size:11.5px;margin-top:10px">Worst trade: ${c.worst_pl==null?'—':s$(+c.worst_pl)} · Green weeks: ${c.green_weeks}/${c.seasons}</div></div></div></div>`;
+  const pav=v.querySelector('#pav');if(pav)pav.onclick=avatarBuilder;const ped=v.querySelector('#ped');if(ped)ped.onclick=editProfile;
+  if(own)setTimeout(()=>{if(route()==='perfil')prof=null},60000)};
+
+/* ---------- bots: deterministic strategies on IEX 5-min bars, posted after the close ---------- */
+const BOT_IDS={index:'b0000000-0000-4000-8000-000000000001',momentum:'b0000000-0000-4000-8000-000000000002',reversion:'b0000000-0000-4000-8000-000000000003',breakout:'b0000000-0000-4000-8000-000000000004'};
+const BOT_LIST=['SPY','QQQ','AAPL','NVDA','TSLA','AMD','MSFT','META','AMZN','GOOGL'];
+const isBotId=id=>/^b0000000-0000-4000-8000-/.test(id||'');
+function etMs(d,h,m){const[y,mo,dd]=d.split('-').map(Number);const g=Date.UTC(y,mo-1,dd,h,m);return g-(nyT(g)-Math.floor(g/1000))*1000}
+function botDays(){const out=[];const n=ny();const today=n.date;const done=isTradingDay(n)&&n.min>=965;const start=(()=>{const[y,m,d]=seasonOf().split('-').map(Number);return Date.UTC(y,m-1,d-7)})();
+  for(let t=start;;t+=864e5){const d=new Date(t).toISOString().slice(0,10);if(d>today||(d===today&&!done))break;const dow=new Date(t).getUTCDay();if(dow>0&&dow<6&&!HOL.has(d))out.push(d)}return out}
+function botSim(day,B){const r2=x=>Math.round(x*100)/100,at=(arr,h,m)=>arr.findIndex(b=>b.ts>=etMs(day,h,m)),last=(arr)=>{let j=-1;arr.forEach((b,i)=>{if(b.ts<etMs(day,15,55))j=i});return j};
+  const mk=(strategy,sym,arr,ei,entry,stop,target,startJ)=>{entry=r2(entry);const qty=Math.floor(10000/entry);if(qty<1)return null;const lj=last(arr);let exit=null,xj=lj;
+    for(let j=startJ;j<=lj;j++){const b=arr[j];if(stop&&b.l<=stop){exit=Math.min(b.o,stop)-.01;xj=j;break}if(target&&b.h>=target){exit=Math.max(b.o,target);xj=j;break}}
+    if(exit==null){if(lj<0)return null;exit=arr[lj].c-.01}exit=r2(exit);
+    return{bot_id:BOT_IDS[strategy],client_id:strategy+'-'+day,season:seasonOf(etMs(day,12,0)),sym,dir:'long',qty,entry,exit,pl:+((exit-entry)*qty).toFixed(2),open_ts:new Date(arr[ei].ts).toISOString(),close_ts:new Date(Math.min(arr[xj].ts+3e5,etMs(day,15,55))).toISOString()}};
+  const T=[];const spy=B.SPY||[];
+  if(spy.length&&spy[0].ts<etMs(day,9,35))T.push(mk('index','SPY',spy,0,spy[0].o+.01,null,null,1));
+  const perf=BOT_LIST.map(s=>{const a=B[s]||[];const i=at(a,9,55);if(!a.length||i<0||a[0].ts>etMs(day,9,35)||a[i].ts>=etMs(day,10,0))return null;return{s,a,i,p:a[i].c/a[0].o-1}}).filter(Boolean).sort((x,y)=>y.p-x.p);
+  if(perf.length>=3){const w=perf[0];const e=w.a[w.i].c+.01;T.push(mk('momentum',w.s,w.a,w.i,e,r2(e*.99),null,w.i+1));
+    const l=perf[perf.length-1];const e2=l.a[l.i].c+.01;T.push(mk('reversion',l.s,l.a,l.i,e2,r2(e2*.985),r2(e2*1.01),l.i+1))}
+  const qq=B.QQQ||[];const i10=at(qq,10,0);if(qq.length&&i10>0&&qq[0].ts<etMs(day,9,35)){const orh=Math.max(...qq.slice(0,i10).map(b=>b.h)),orl=Math.min(...qq.slice(0,i10).map(b=>b.l));
+    for(let j=i10;j<qq.length&&qq[j].ts<etMs(day,15,0);j++){if(qq[j].h>=orh+.01){const e=Math.max(qq[j].o,orh+.01)+.01;T.push(mk('breakout','QQQ',qq,j,e,r2(orl),null,j+1));break}}}
+  return T.filter(Boolean)}
+let botBusy=false,botAt=0;
+async function botsRun(force){if(botBusy||!ME||!sb||!S.settings.alpKey||!S.settings.alpSecret||(!force&&Date.now()-botAt<10*6e4))return;if(!(lgList||[]).length)return;botBusy=true;botAt=Date.now();
+  try{const done=new Set(JSON.parse(localStorage.getItem('zenithdesk.botdone')||'[]'));const days=botDays().filter(d=>!done.has(d));if(!days.length)return;
+    const seasons=[...new Set(days.map(d=>seasonOf(etMs(d,12,0))))];const ex=await sb.from('bot_trades').select('client_id').in('season',seasons);if(ex.error)return;const have=new Set((ex.data||[]).map(x=>x.client_id));
+    for(const day of days){if(Object.keys(BOT_IDS).every(k=>have.has(k+'-'+day))){done.add(day);continue}
+      const B={};let tok=null;for(let i=0;i<6;i++){const r=await fetch(`https://data.alpaca.markets/v2/stocks/bars?symbols=${BOT_LIST.join(',')}&timeframe=5Min&feed=iex&adjustment=split&limit=10000&start=${new Date(etMs(day,9,30)).toISOString()}&end=${new Date(etMs(day,16,0)).toISOString()}${tok?'&page_token='+tok:''}`,{headers:alpHeaders()});
+        if(!r.ok)throw new Error('bars '+r.status);const j=await r.json();Object.entries(j.bars||{}).forEach(([s,a])=>{B[s]=(B[s]||[]).concat(a.map(b=>({ts:Date.parse(b.t),o:b.o,h:b.h,l:b.l,c:b.c})))});tok=j.next_page_token;if(!tok)break}
+      const rows=botSim(day,B).filter(t=>!have.has(t.client_id));
+      if(rows.length){const {error}=await sb.from('bot_trades').upsert(rows,{onConflict:'client_id',ignoreDuplicates:true});if(error)throw error}
+      done.add(day)}
+    localStorage.setItem('zenithdesk.botdone',JSON.stringify([...done].slice(-60)));lgAt=0;
+  }catch(e){console.warn('bots',e)}finally{botBusy=false}}
+setInterval(()=>{if(ME&&!document.hidden)botsRun()},15*6e4);
 
 /* ---------- stock library (all US stocks & ETFs) ---------- */
 // ASSETS rows: [symbol, name, exchange, flags] flags: s=shortable, e=ETF-like, f=fractionable
@@ -823,6 +992,7 @@ function selectSym(s){if(s!==S.sel){tk.limit='';tk.stop='';tk.sl='';tk.tp=''}S.s
 /* ---------- OPERAR ---------- */
 const V={};
 V.liga=v=>viewLiga(v);
+V.perfil=v=>viewPerfil(v);
 V.biblioteca=v=>viewLib(v);
 let tk={side:'buy',type:'lmt',qty:'',limit:'',stop:'',bracket:true,sl:'',tp:'',tif:'dia',estilo:null};
 let btab='posicoes';
@@ -1156,7 +1326,7 @@ V.ajustes=v=>{const st=S.settings;
        <div class="hint" style="margin-top:6px">Free plan: one live stream at a time (a second device falls back to quotes every 5 s), up to 30 symbols. Prices come from the IEX exchange.</div></div>
      <div style="display:flex;gap:8px;margin-top:10px"><button class="btn pri" id="ksave">Save &amp; connect</button><button class="btn" id="ktest">Test with AAPL</button></div><div id="kres" class="muted" style="margin-top:8px;font-size:12px">${hasData()?`Now using ${PROV_NAME[prov()]}${dataErr?` · <span class="down">${esc(dataErr)}</span>`:restOk?' · <span class="up">working</span>':''}`:''}</div>
      <div class="muted" style="font-size:12px;margin-top:6px">Keys stay in this browser only. To set up your phone, download a backup here and restore it there.</div></div>
-   <div class="card"><h3>Your account</h3>${!sb?'<p class="ink2" style="margin-top:0">Online features could not load (offline?). Everything still works on this device.</p>':ME?`<p class="ink2" style="margin-top:0">Signed in as <b>${esc(PROFILE?.username||'…')}</b> · ${esc(ME.email||'')}</p><div class="muted" style="font-size:12px">Your simulator and League accounts sync to the cloud. API keys stay on each device.${cloudAt?' Last sync '+tBR(cloudAt)+'.':''}</div><div style="display:flex;gap:8px;margin-top:10px"><button class="btn" id="sync">Sync now</button><button class="btn dangero" id="out">Sign out</button></div>`:`<p class="ink2" style="margin-top:0">Sign in to sync between your Mac and phone and to compete with friends.</p><button class="btn pri" id="in">Sign in or create account</button>`}</div>
+   <div class="card"><h3>Your account</h3>${!sb?'<p class="ink2" style="margin-top:0">Online features could not load (offline?). Everything still works on this device.</p>':ME?`<p class="ink2" style="margin-top:0;display:flex;align-items:center;gap:10px">${avatar(PROFILE?.avatar,ME.id,36)}<span>Signed in as <a href="#perfil"><b>${esc(PROFILE?.username||'…')}</b></a> · ${esc(ME.email||'')}</span></p><div class="muted" style="font-size:12px">Your simulator and League accounts sync to the cloud. API keys stay on each device.${cloudAt?' Last sync '+tBR(cloudAt)+'.':''}</div><div style="display:flex;gap:8px;margin-top:10px"><button class="btn" id="sync">Sync now</button><button class="btn dangero" id="out">Sign out</button></div>`:`<p class="ink2" style="margin-top:0">Sign in to sync between your Mac and phone and to compete with friends.</p><button class="btn pri" id="in">Sign in or create account</button>`}</div>
    <div class="card"><h3>Broker</h3>
      <p class="ink2" style="margin-top:0">Where your orders go. Your journal, reports and discipline locks work the same in both.</p>
      <label class="f">Orders go to<select id="brk"><option value="sim" ${!isAlp()?'selected':''}>Built-in simulator (this device only)</option><option value="alpaca" ${isAlp()?'selected':''}>Alpaca paper account (synced on all devices)</option><option value="league" ${st.broker==='league'?'selected':''}>League competition (weekly, $10,000, day trade)</option></select></label>
