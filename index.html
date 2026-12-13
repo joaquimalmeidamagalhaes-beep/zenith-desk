@@ -69,6 +69,7 @@ input[type=checkbox]{width:auto;accent-color:var(--acc)}
 .qhead .stat{font-size:11px;color:var(--ink3)}.qhead .stat b{display:block;color:var(--ink2);font-size:12.5px;font-weight:600}
 .chart{grid-column:2;min-height:0;position:relative;background:var(--bg)}
 .chart .tv{position:absolute;inset:0}
+.chart .own{position:absolute;inset:0;display:flex;flex-direction:column}.chart .own .tb{display:flex;align-items:center;gap:6px;padding:6px 10px;border-bottom:1px solid var(--line);font-size:12px}.chart .own .tb button{background:transparent;border:1px solid var(--line2);border-radius:6px;padding:2px 8px;cursor:pointer;color:var(--ink2)}.chart .own .tb button.on{border-color:var(--acc);color:var(--acc);background:var(--acc-bg)}.chart .own .cv{flex:1;min-height:0;position:relative}
 .chart .nochart{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--ink3);text-align:center;padding:20px}
 .bottom{grid-column:2/4;border-top:1px solid var(--line);background:var(--panel);display:flex;flex-direction:column;min-height:0}
 .tabs{display:flex;gap:2px;padding:6px 8px 0;border-bottom:1px solid var(--line);overflow-x:auto}
@@ -322,6 +323,7 @@ function onTick(s,p,ts,src){
   q.last=p;q.ts=ts;q.src=src;q._rx=Date.now();q.dir=prev==null?0:p>prev?1:p<prev?-1:0;
   if(q.pc){q.d=p-q.pc;q.dp=(p/q.pc-1)*100}
   if(src==='ao vivo'&&q.h!=null){q.h=Math.max(q.h,p);q.l=Math.min(q.l||p,p)}
+  if(src==='ao vivo'||src==='cotação')chartTick(s,p,ts);
   S.lastQuotes[s]={last:p,ts,pc:q.pc,o:q.o,h:q.h,l:q.l,d:q.d,dp:q.dp};
   processOrders(s);checkAlerts(s);save();scheduleUI(s);
 }
@@ -753,10 +755,48 @@ function renderQHead(){const el=document.getElementById('qh');if(!el)return;cons
    ${pos?`<div class="stat">Position<b class="${pos.qty>0?'up':'down'}">${pos.qty>0?'Long':'Short'} ${Math.abs(pos.qty)} @ ${px(pos.avg)}</b></div><div class="stat">Open P&L<b class="${cls((l-pos.avg)*pos.qty)}">${s$((l-pos.avg)*pos.qty)}</b></div>`:''}
    <div style="margin-left:auto;display:flex;gap:6px"><button class="btn sm" id="manualBtn">Manual price</button><button class="btn sm" id="alertBtn">+ Alert</button></div>`;
   document.getElementById('manualBtn').onclick=()=>manualPrice(s);document.getElementById('alertBtn').onclick=()=>addAlert(s)}
-function buildChart(s){const el=document.getElementById('chart');
+/* own real-time chart (Alpaca IEX bars + live trades), TradingView widget as fallback */
+let LWC=null,CH=null,chartTf=localStorage.getItem('zenithdesk.tf')||'5';
+const TFM={'1':['1Min',60],'5':['5Min',300],'15':['15Min',900]};
+function loadLWC(){return LWC||(LWC=new Promise((res,rej)=>{const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js';sc.onload=()=>window.LightweightCharts?res(window.LightweightCharts):rej();sc.onerror=()=>{LWC=null;rej()};document.head.appendChild(sc)}))}
+const tzOff={};function nyT(ms){const k=Math.floor(ms/36e5);if(tzOff[k]==null){const d=new Date(k*36e5);tzOff[k]=(Date.parse(d.toLocaleString('en-US',{timeZone:'America/New_York'}))-Date.parse(d.toLocaleString('en-US',{timeZone:'UTC'})))/1000}return Math.floor(ms/1000)+tzOff[k]}
+function buildChart(s){if(CH){try{CH.chart.remove()}catch(e){}CH=null}
+  if(prov()==='alpaca'&&hasData())return buildOwnChart(s).catch(()=>{CH=null;buildTVChart(s)});
+  buildTVChart(s)}
+async function buildOwnChart(s){const el=document.getElementById('chart');if(!el)return;
+  el.innerHTML=`<div class="own"><div class="tb"><b>${s}</b>${Object.keys(TFM).map(k=>`<button data-tf="${k}" class="${k===chartTf?'on':''}">${k}m</button>`).join('')}<span class="muted" style="margin-left:auto">Real-time · IEX via Alpaca · VWAP</span></div><div class="cv"><div class="nochart">Loading ${s} chart…</div></div></div>`;
+  el.querySelectorAll('[data-tf]').forEach(b=>b.onclick=()=>{chartTf=b.dataset.tf;localStorage.setItem('zenithdesk.tf',chartTf);buildChart(S.sel)});
+  const L=await loadLWC();const[tfName,sec]=TFM[chartTf];
+  const start=new Date(Date.now()-(chartTf==='1'?4:chartTf==='5'?10:25)*864e5).toISOString();
+  let bars=[],tok=null;
+  for(let i=0;i<5;i++){const r=await fetch(`https://data.alpaca.markets/v2/stocks/${encodeURIComponent(s)}/bars?timeframe=${tfName}&feed=iex&adjustment=split&limit=10000&sort=asc&start=${start}${tok?'&page_token='+tok:''}`,{headers:alpHeaders()});
+    if(!r.ok)throw new Error('bars '+r.status);const j=await r.json();bars=bars.concat(j.bars||[]);tok=j.next_page_token;if(!tok)break}
+  if(S.sel!==s||!document.getElementById('chart'))return;
+  const cv=el.querySelector('.cv');cv.innerHTML='';
+  const chart=L.createChart(cv,{autoSize:true,layout:{background:{type:'solid',color:'#0a0e13'},textColor:'#a3b1c2',fontSize:11},grid:{vertLines:{color:'rgba(31,41,51,.6)'},horzLines:{color:'rgba(31,41,51,.6)'}},
+    rightPriceScale:{borderColor:'#1f2933'},timeScale:{borderColor:'#1f2933',timeVisible:true,secondsVisible:false},crosshair:{mode:0}});
+  const cs=chart.addCandlestickSeries({upColor:'#2fd18f',downColor:'#f2685b',borderVisible:false,wickUpColor:'#2fd18f',wickDownColor:'#f2685b'});
+  const vs=chart.addHistogramSeries({priceFormat:{type:'volume'},priceScaleId:'v',color:'rgba(90,166,255,.35)'});chart.priceScale('v').applyOptions({scaleMargins:{top:.82,bottom:0}});
+  const vw=chart.addLineSeries({color:'#f4bf4f',lineWidth:1,priceLineVisible:false,lastValueVisible:false});
+  const C=bars.map(b=>({time:nyT(Date.parse(b.t)),open:b.o,high:b.h,low:b.l,close:b.c,v:b.v,vw:b.vw,day:ny(Date.parse(b.t)).date}));
+  cs.setData(C.map(({time,open,high,low,close})=>({time,open,high,low,close})));
+  vs.setData(C.map(c=>({time:c.time,value:c.v,color:c.close>=c.open?'rgba(47,209,143,.35)':'rgba(242,104,91,.35)'})));
+  let pv=0,vv=0,dd=null;const V=[];C.forEach(c=>{if(c.day!==dd){dd=c.day;pv=0;vv=0}pv+=(c.vw||(c.high+c.low+c.close)/3)*c.v;vv+=c.v;if(vv)V.push({time:c.time,value:pv/vv})});vw.setData(V);
+  chart.timeScale().scrollToRealTime();
+  CH={sym:s,chart,cs,vs,vw,sec,last:C.length?{...C[C.length-1]}:null,lines:[]};chartLines()}
+function chartTick(s,p,ts){if(!CH||CH.sym!==s||!isFinite(p))return;const bt=Math.floor(nyT(ts)/CH.sec)*CH.sec;const l=CH.last;
+  try{if(l&&bt===l.time){l.high=Math.max(l.high,p);l.low=Math.min(l.low,p);l.close=p}else if(!l||bt>l.time){CH.last={time:bt,open:p,high:p,low:p,close:p}}else return;
+    const c=CH.last;CH.cs.update({time:c.time,open:c.open,high:c.high,low:c.low,close:c.close})}catch(e){}}
+function chartLines(){if(!CH)return;CH.lines.forEach(l=>{try{CH.cs.removePriceLine(l)}catch(e){}});CH.lines=[];const s=CH.sym,p=S.positions[s];
+  const add=(price,color,title)=>{if(price>0)CH.lines.push(CH.cs.createPriceLine({price,color,lineWidth:1,lineStyle:2,axisLabelVisible:true,title}))};
+  if(p)add(p.avg,'#5aa6ff',(p.qty>0?'Long ':'Short ')+Math.abs(p.qty));
+  S.orders.filter(o=>o.sym===s&&(o.status==='aberta'||o.status==='pendente')).forEach(o=>{if(o.reduceOnly&&o.type==='stp')add(o.stop,'#f2685b','Stop');else if(o.reduceOnly&&o.type==='lmt')add(o.limit,'#2fd18f','Target');else add(o.limit||o.stop,'#a3b1c2',(o.side==='buy'?'Buy ':'Sell ')+o.qty)});
+  S.alerts.filter(a=>a.on&&a.sym===s).forEach(a=>add(a.px,'#f4bf4f','Alert'))}
+setInterval(()=>{if(CH&&route()==='operar'&&!document.hidden&&Date.now()-(CH.built||0)>0){chartLines()}},3000);
+function buildTVChart(s){const el=document.getElementById('chart');if(!el)return;
   el.innerHTML=`<div class="nochart">Loading ${s} chart…<br><span class="hint">The chart needs an internet connection.</span></div><div class="tv"><div class="tradingview-widget-container" style="height:100%;width:100%"><div class="tradingview-widget-container__widget" style="height:100%;width:100%"></div></div></div>`;
   const sc=document.createElement('script');sc.src='https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js';sc.async=true;
-  sc.textContent=JSON.stringify({autosize:true,symbol:/[:.]/.test(s)?s:'BATS:'+s,interval:'5',timezone:'America/New_York',theme:'dark',style:'1',locale:'en',backgroundColor:'#0a0e13',gridColor:'rgba(31,41,51,0.6)',allow_symbol_change:false,hide_side_toolbar:false,save_image:false,calendar:false,studies:['STD;VWAP'],support_host:'https://www.tradingview.com'});
+  sc.textContent=JSON.stringify({autosize:true,symbol:s,interval:'5',timezone:'America/New_York',theme:'dark',style:'1',locale:'en',backgroundColor:'#0a0e13',gridColor:'rgba(31,41,51,0.6)',allow_symbol_change:false,hide_side_toolbar:false,save_image:false,calendar:false,studies:['STD;VWAP'],support_host:'https://www.tradingview.com'});
   el.querySelector('.tradingview-widget-container').appendChild(sc)}
 function buildTicket(){const el=document.getElementById('ticket');if(!el)return;const s=S.sel;
   el.innerHTML=`<h4>Order ticket · ${s} <span><span class="kbd">B</span> <span class="kbd">S</span> <span class="kbd">Z</span></span></h4>
