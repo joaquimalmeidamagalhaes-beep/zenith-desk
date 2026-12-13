@@ -39,7 +39,7 @@ input[type=checkbox]{width:auto;accent-color:var(--acc)}
 .rail a svg{width:20px;height:20px}
 .rail a[data-tip]:hover::after{content:attr(data-tip);position:absolute;left:52px;background:var(--panel2);border:1px solid var(--line2);color:var(--ink);padding:5px 9px;border-radius:7px;white-space:nowrap;font-size:12px;z-index:30}
 .top{display:flex;align-items:center;gap:14px;padding:0 16px;border-bottom:1px solid var(--line);background:var(--bg2);min-width:0}
-.top .brand{font-weight:700;font-size:15px;letter-spacing:.2px}
+.top .brand{white-space:nowrap;flex:none}.brand{font-weight:700;font-size:15px;letter-spacing:.2px}
 .sym-search{position:relative;width:190px;flex:none}
 .sym-search input{padding-left:30px;text-transform:uppercase}
 .sym-search svg{position:absolute;left:9px;top:8px;width:15px;height:15px;color:var(--ink3)}
@@ -176,6 +176,8 @@ tbody tr:hover{background:rgba(255,255,255,.018)}
 .avb{display:grid;grid-template-columns:180px 1fr;gap:18px}@media(max-width:700px){.avb{grid-template-columns:1fr}}
 .avopt{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}.avopt button{border:1px solid var(--line2);background:var(--bg2);border-radius:8px;padding:4px 8px;cursor:pointer;font-size:12px;color:var(--ink2)}.avopt button.on{border-color:var(--acc);color:var(--acc);background:var(--acc-bg)}
 .mechip{display:flex;align-items:center;gap:8px;padding:3px 10px 3px 3px;border:1px solid var(--line);border-radius:22px;color:var(--ink);text-decoration:none;flex:none;background:var(--bg)}.mechip:hover{border-color:var(--acc)}.mechip .nm{font-size:12.5px;font-weight:600;white-space:nowrap}.mechip .av.ph{display:inline-flex;align-items:center;justify-content:center;background:var(--bg3,#1b2230);color:var(--ink2)}.mechip .av.ph svg{width:18px;height:18px}
+.crt{font-size:9.5px;font-weight:800;letter-spacing:.07em;padding:2px 6px;border-radius:5px;margin-left:6px;vertical-align:1px;color:#061a12;background:linear-gradient(90deg,#2fd18f,#5aa6ff);white-space:nowrap}.crt.big{font-size:12px;padding:4px 9px;vertical-align:5px;box-shadow:0 0 14px #2fd18f55}.crt-line{font-size:12px;font-weight:600;color:#2fd18f;margin:-2px 0 4px}
+.item.excl{border-color:#2fd18f66;background:linear-gradient(180deg,#2fd18f14,transparent)}
 .adm{font-size:9px;font-weight:800;letter-spacing:.06em;color:#f5c542;border:1px solid #f5c54255;border-radius:4px;padding:1px 4px;margin-left:6px;vertical-align:1px}
 .avopt button.locked{opacity:.55;border-style:dashed}.avopt .sw.locked{opacity:.5}
 .shop{display:grid;grid-template-columns:290px 1fr;gap:16px;align-items:start}.shop .stage{position:sticky;top:12px;text-align:center}.shop .stage .acts{justify-content:center}
@@ -221,7 +223,7 @@ details.card summary{cursor:pointer;list-style:none}details.card summary::-webki
 <script>
 'use strict';
 /* ===== Change the app name here (also <title>, <meta apple-mobile-web-app-title> and manifest.webmanifest) ===== */
-const APP_NAME='Zenith Desk',APP_VER='2026.12.13-13';
+const APP_NAME='Zenith Desk',APP_VER='2026.12.13-14';
 document.title=APP_NAME;document.getElementById('brandName').innerHTML=APP_NAME.replace(/^(\S+)\s(.+)$/,'$1<span style="font-weight:400;color:var(--ink2)"> $2</span>');
 const IC={
  trade:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3v4M6 17v4M4 7h4v10H4zM18 3v6M18 15v6M16 9h4v6h-4zM12 6v3M12 15v3M10 9h4v6h-4z"/></svg>',
@@ -722,7 +724,7 @@ const viewLiga=v=>{const inL=S.settings.broker==='league';const cur=seasonOf();l
      ${seg('lwk',[[cur,'This week'],[prev,'Last week']].concat(lgNoRank?[]:[['all','All time']]),lgSeason)}</div>
     ${!L&&lgScope==='league'?'<div class="empty"><b>No league yet</b>Create one below or join with a friend’s code.</div>':rows.length?`<table class="lb"><thead><tr><th></th><th>Trader</th><th>${lgSeason==='all'?'Avg week':'Return'}</th><th class="n">P&L</th><th class="n">Trades</th><th class="n">Win rate</th></tr></thead><tbody>${rows.map((r,i)=>{const rp=+r.ret_pct;return`<tr class="${r.user_id===ME.id?'me':''}">
       <td class="rk">${i<3&&+r.trades?['🥇','🥈','🥉'][i]:i+1}</td>
-      <td><a href="#perfil/${r.user_id}" class="who">${avatar(r.avatar,r.user_id,30)}<span><b>${esc(r.username)}</b>${r.is_bot?'<span class="bot">BOT</span>':''}${r.user_id===ME.id?' <span class="muted" style="font-size:11px">you</span>':''}</span></a></td>
+      <td><a href="#perfil/${r.user_id}" class="who">${avatar(r.avatar,r.user_id,30)}<span><b>${esc(r.username)}</b>${r.is_bot?'<span class="bot">BOT</span>':creatorTag(r.user_id)}${r.user_id===ME.id?' <span class="muted" style="font-size:11px">you</span>':''}</span></a></td>
       <td style="min-width:150px"><div class="rbar"><span class="${cls(rp)}"><b>${pct(rp)}</b></span><i><em style="width:${Math.abs(rp)/mx*100}%;background:${rp>=0?'var(--up)':'var(--down)'}"></em></i></div></td>
       <td class="n ${cls(+r.pl)}">${s$(+r.pl)}</td><td class="n">${r.trades}</td><td class="n">${+r.trades?Math.round(r.wins/r.trades*100)+'%':'—'}</td></tr>`}).join('')}</tbody></table>`:'<div class="muted" style="padding:20px 0">Loading…</div>'}
    </div>
@@ -763,15 +765,15 @@ function lgErr(img){const s=img.dataset.s;if(img.src.includes('parqet')){img.par
   const w=img.parentElement;if(w)w.outerHTML=lgInit(s,+img.dataset.sz||18)}
 
 /* ---------- avatars (original SVG character builder) ---------- */
-const AV={bg:['#1e3a5f','#2d4a3e','#4a2d4f','#5a3a1e','#1f2937','#0f4c5c','#5b2333','#334155','g:sunset','g:ocean','g:aurora','g:bull','g:bear','g:galaxy','g:gold'],
+const AV={bg:['#1e3a5f','#2d4a3e','#4a2d4f','#5a3a1e','#1f2937','#0f4c5c','#5b2333','#334155','g:sunset','g:ocean','g:aurora','g:bull','g:bear','g:galaxy','g:gold','g:zenith'],
   skin:['#f6d7c3','#eec1a0','#d9a07a','#b97a52','#8d5a3b','#5e3b26','#8fd6a8','#b8c0cc','#b9a3f5'],
   hair:['short','buzz','long','curly','bun','mohawk','afro','none','spiky','ponytail','waves','flame'],hc:['#1b1b1b','#4a2e1f','#8a5a2b','#d9b26f','#b23a2a','#8f8f99','#3b6fd8','#d46aa8','#22d3ee','#a3e635','#f5c542','#f1f5f9'],
   eyes:['dots','happy','wide','wink','sleepy','star','laser','money'],mouth:['smile','grin','flat','open','smirk','tongue','gold'],fh:['none','beard','mustache','stubble','goatee','full'],
-  acc:['none','glasses','sunglasses','cap','headphones','earring','beanie','bandana','monocle','vr','tophat','halo','crown'],outfit:['hoodie','tee','suit','jacket','tank','vest','tux','jersey'],oc:['#3b82f6','#10b981','#f43f5e','#f59e0b','#8b5cf6','#111827','#e5e7eb','#0ea5e9','#14b8a6','#ec4899','#84cc16','#d4af37'],
-  frame:['none','silver','gold','neon','diamond','fire'],fx:['none','glow','chart','sparkle','money']};
+  acc:['none','glasses','sunglasses','cap','headphones','earring','beanie','bandana','monocle','vr','tophat','halo','crown'],outfit:['hoodie','tee','suit','jacket','tank','vest','tux','jersey','zenith'],oc:['#3b82f6','#10b981','#f43f5e','#f59e0b','#8b5cf6','#111827','#e5e7eb','#0ea5e9','#14b8a6','#ec4899','#84cc16','#d4af37'],
+  frame:['none','silver','gold','neon','diamond','fire','creator'],fx:['none','glow','chart','sparkle','money','aura']};
 const AV_FREE={bg:8,skin:6,hair:8,hc:8,eyes:5,mouth:5,fh:4,acc:6,outfit:4,oc:8,frame:1,fx:1};
-const AVL={hair:['Short','Buzz','Long','Curly','Bun','Mohawk','Afro','Bald','Spiky','Ponytail','Waves','Flame'],eyes:['Dots','Happy','Wide','Wink','Sleepy','Star eyes','Laser eyes','Money eyes'],mouth:['Smile','Grin','Neutral','Wow','Smirk','Tongue out','Gold grill'],fh:['None','Beard','Mustache','Stubble','Goatee','Full beard'],acc:['None','Glasses','Shades','Cap','Headphones','Earring','Beanie','Bandana','Monocle','VR visor','Top hat','Halo','Crown'],outfit:['Hoodie','T-shirt','Suit','Jacket','Tank top','Trader vest','Tuxedo','Jersey'],frame:['None','Silver','Gold','Neon','Diamond','Fire'],fx:['None','Glow','Green chart','Sparkles','Money rain'],
-  bg:['Navy','Forest','Plum','Bronze','Slate','Teal','Wine','Steel','Sunset','Ocean','Aurora','Bull market','Bear market','Galaxy','Gold vault'],skin:['Light','Fair','Tan','Brown','Deep','Dark','Alien','Robot','Galactic'],hc:['Black','Brown','Chestnut','Blonde','Red','Gray','Blue','Pink','Cyan','Lime','Gold','Platinum'],oc:['Blue','Green','Red','Amber','Purple','Black','White','Sky','Teal','Hot pink','Lime','Gold']};
+const AVL={hair:['Short','Buzz','Long','Curly','Bun','Mohawk','Afro','Bald','Spiky','Ponytail','Waves','Flame'],eyes:['Dots','Happy','Wide','Wink','Sleepy','Star eyes','Laser eyes','Money eyes'],mouth:['Smile','Grin','Neutral','Wow','Smirk','Tongue out','Gold grill'],fh:['None','Beard','Mustache','Stubble','Goatee','Full beard'],acc:['None','Glasses','Shades','Cap','Headphones','Earring','Beanie','Bandana','Monocle','VR visor','Top hat','Halo','Crown'],outfit:['Hoodie','T-shirt','Suit','Jacket','Tank top','Trader vest','Tuxedo','Jersey','Zenith founder jacket'],frame:['None','Silver','Gold','Neon','Diamond','Fire','Creator'],fx:['None','Glow','Green chart','Sparkles','Money rain','Zenith aura'],
+  bg:['Navy','Forest','Plum','Bronze','Slate','Teal','Wine','Steel','Sunset','Ocean','Aurora','Bull market','Bear market','Galaxy','Gold vault','Zenith'],skin:['Light','Fair','Tan','Brown','Deep','Dark','Alien','Robot','Galactic'],hc:['Black','Brown','Chestnut','Blonde','Red','Gray','Blue','Pink','Cyan','Lime','Gold','Platinum'],oc:['Blue','Green','Red','Amber','Purple','Black','White','Sky','Teal','Hot pink','Lime','Gold']};
 /* shop catalog: every option past AV_FREE is a paid item, id "slot:index" (same ids as the shop_items table) */
 const RAR={common:['Common',99,'#9aa4b2'],rare:['Rare',199,'#3b82f6'],epic:['Epic',299,'#a855f7'],legendary:['Legendary',499,'#f59e0b']};
 const SHOP_RAR={'bg:8':'rare','bg:9':'rare','bg:10':'epic','bg:11':'epic','bg:12':'epic','bg:13':'legendary','bg:14':'legendary','skin:6':'epic','skin:7':'epic','skin:8':'epic',
@@ -781,11 +783,17 @@ const SHOP_RAR={'bg:8':'rare','bg:9':'rare','bg:10':'epic','bg:11':'epic','bg:12
   'outfit:4':'common','outfit:5':'rare','outfit:6':'epic','outfit:7':'rare','oc:8':'common','oc:9':'common','oc:10':'common','oc:11':'rare',
   'frame:1':'common','frame:2':'rare','frame:3':'rare','frame:4':'legendary','frame:5':'epic','fx:1':'rare','fx:2':'rare','fx:3':'epic','fx:4':'legendary'};
 const SHOP_CAT={hair:'Hair',hc:'Hair',eyes:'Face',mouth:'Face',fh:'Face',skin:'Face',acc:'Accessories',outfit:'Outfits',oc:'Outfits',bg:'Backgrounds',frame:'Frames',fx:'Effects'};
+RAR.creator=['Creator exclusive',0,'#2fd18f'];
+const EXCL=['outfit:8','frame:6','fx:5','bg:15'];/* creator-only: never sold, granted by the server */
+const XITEMS=EXCL.map(id=>{const[slot,i]=id.split(':');return{id,slot,idx:+i,name:(AVL[slot][+i]||id)+({frame:' frame',bg:' background'}[slot]||''),rarity:'creator',price:0,cat:SHOP_CAT[slot],excl:true}});
 const SHOP=Object.entries(SHOP_RAR).map(([id,r])=>{const[slot,i]=id.split(':');const idx=+i;return{id,slot,idx,name:(AVL[slot][idx]||id)+({hc:' hair',oc:' outfit',bg:' background',frame:' frame',skin:' skin'}[slot]||''),rarity:r,price:RAR[r][1],cat:SHOP_CAT[slot]}});
 const isPaid=(k,v)=>v>=(AV_FREE[k]??99);
-let OWNED=new Set(),IS_ADMIN=false,SHOP_OK=null;
+let OWNED=new Set(),IS_ADMIN=false,SHOP_OK=null,CREATORS=new Set();
+const isExcl=(k,v)=>EXCL.includes(k+':'+v);
+const creatorTag=(id,big)=>CREATORS.has(id)?`<span class="crt${big?' big':''}" title="Created Zenith Desk">✦ CREATOR</span>`:'';
 const owns=(k,v)=>!isPaid(k,v)||IS_ADMIN||OWNED.has(k+':'+v);
-async function loadOwned(){if(!sb||!ME){OWNED=new Set();IS_ADMIN=false;SHOP_OK=null;return}const {data,error}=await sb.rpc('my_items');if(error){SHOP_OK=false;OWNED=new Set();IS_ADMIN=false;return}SHOP_OK=true;IS_ADMIN=!!(data&&data.admin);OWNED=new Set((data&&data.items)||[])}
+async function loadCreators(){if(!sb||!ME)return;const {data,error}=await sb.rpc('creators');if(!error&&Array.isArray(data))CREATORS=new Set(data.map(x=>typeof x==='string'?x:x.user_id||x.creators))}
+async function loadOwned(){loadCreators().then(()=>{try{render()}catch(e){}});if(!sb||!ME){OWNED=new Set();IS_ADMIN=false;SHOP_OK=null;return}const {data,error}=await sb.rpc('my_items');if(error){SHOP_OK=false;OWNED=new Set();IS_ADMIN=false;return}SHOP_OK=true;IS_ADMIN=!!(data&&data.admin);OWNED=new Set((data&&data.items)||[])}
 const money=c=>'$'+(c/100).toFixed(2);
 function avDefault(seed){let h=7;for(const c of String(seed||'x'))h=(h*31+c.charCodeAt(0))>>>0;const pick=k=>{h=(h*1103515245+12345)>>>0;return(h>>>8)%AV_FREE[k]};
   return{bg:pick('bg'),skin:pick('skin'),hair:pick('hair'),hc:pick('hc'),eyes:pick('eyes'),mouth:pick('mouth'),fh:0,acc:0,outfit:pick('outfit'),oc:pick('oc'),frame:0,fx:0}}
@@ -793,16 +801,18 @@ function avNorm(a,seed){const d=avDefault(seed);a=a&&typeof a==='object'?a:{};co
 function shade(hex,f){const n=parseInt(hex.slice(1),16);let r=n>>16,g=n>>8&255,b=n&255;const t=f<0?0:255,p=Math.abs(f);r=Math.round((t-r)*p+r);g=Math.round((t-g)*p+g);b=Math.round((t-b)*p+b);return'#'+((1<<24)+(r<<16)+(g<<8)+b).toString(16).slice(1)}
 function avSVG(a0,seed){const a=avNorm(a0,seed);const sk=AV.skin[a.skin],sk2=shade(sk,-.12),hc=AV.hc[a.hc],oc=AV.oc[a.oc],oc2=shade(oc,-.25),hair=AV.hair[a.hair],ink='#1d1d22';let g='';
   const bgv=AV.bg[a.bg];
-  if(bgv.startsWith('g:')){const n=bgv.slice(2),G={sunset:['#f97316','#db2777','#4c1d95'],ocean:['#0ea5e9','#1e40af','#0b1e4a'],aurora:['#34d399','#0f766e','#312e81'],bull:['#22c55e','#166534','#052e16'],bear:['#ef4444','#7f1d1d','#2a0a0a'],galaxy:['#6d28d9','#1e1b4b','#020617'],gold:['#fde68a','#d4a017','#6b4f0a']}[n];
+  if(bgv.startsWith('g:')){const n=bgv.slice(2),G={sunset:['#f97316','#db2777','#4c1d95'],ocean:['#0ea5e9','#1e40af','#0b1e4a'],zenith:['#123a2c','#0c1622','#0a0e13'],aurora:['#34d399','#0f766e','#312e81'],bull:['#22c55e','#166534','#052e16'],bear:['#ef4444','#7f1d1d','#2a0a0a'],galaxy:['#6d28d9','#1e1b4b','#020617'],gold:['#fde68a','#d4a017','#6b4f0a']}[n];
     g+=`<defs><linearGradient id="zbg-${n}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${G[0]}"/><stop offset=".55" stop-color="${G[1]}"/><stop offset="1" stop-color="${G[2]}"/></linearGradient></defs><rect width="120" height="120" fill="url(#zbg-${n})"/>`;
     if(n==='galaxy')g+=[[14,18,1.2],[96,22,1],[24,72,.9],[104,64,1.3],[70,12,.8],[8,44,.8],[112,40,.7],[40,8,1]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#fff" opacity=".9"/>`).join('')+`<circle cx="98" cy="96" r="9" fill="#f472b6" opacity=".35"/>`;
     if(n==='bull')g+=`<path d="M6 92L30 70L48 80L76 46L94 56L116 26" stroke="#bbf7d0" stroke-width="3" fill="none" opacity=".35"/><path d="M108 24L117 25L115 34" stroke="#bbf7d0" stroke-width="3" fill="none" opacity=".35"/>`;
     if(n==='bear')g+=`<path d="M6 24L30 44L48 36L76 70L94 62L116 92" stroke="#fecaca" stroke-width="3" fill="none" opacity=".3"/>`;
     if(n==='gold')g+=`<circle cx="18" cy="20" r="6" fill="#fff7cc" opacity=".35"/><circle cx="100" cy="30" r="4" fill="#fff7cc" opacity=".35"/>`;
+    if(n==='zenith')g+=`<path d="M8 100L34 78L52 86L80 50L98 58L114 30" stroke="url(#zfr-zl)" stroke-width="3" fill="none" opacity=".5"/><defs><linearGradient id="zfr-zl" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#2fd18f"/><stop offset="1" stop-color="#5aa6ff"/></linearGradient></defs>`+[[18,18],[100,16],[108,80],[14,62]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="1.1" fill="#9ff5d0"/>`).join('');
     if(n==='sunset')g+=`<circle cx="60" cy="64" r="30" fill="#fde047" opacity=".25"/>`;
   }else g+=`<rect width="120" height="120" fill="${bgv}"/><circle cx="60" cy="40" r="46" fill="${shade(bgv,.08)}"/>`;
   const fx=AV.fx[a.fx];
   if(fx==='glow')g+=`<defs><radialGradient id="zfx-glow"><stop offset="0" stop-color="#fff6b0" stop-opacity=".75"/><stop offset="1" stop-color="#fff6b0" stop-opacity="0"/></radialGradient></defs><circle cx="60" cy="52" r="50" fill="url(#zfx-glow)"/>`;
+  if(fx==='aura')g+=`<defs><radialGradient id="zfx-aura"><stop offset=".45" stop-color="#2fd18f" stop-opacity=".55"/><stop offset=".75" stop-color="#5aa6ff" stop-opacity=".25"/><stop offset="1" stop-color="#5aa6ff" stop-opacity="0"/></radialGradient></defs><ellipse cx="60" cy="62" rx="52" ry="56" fill="url(#zfx-aura)"/>`;
   if(fx==='chart')g+=`<path d="M2 98L24 84L40 90L62 58L80 66L118 18" stroke="#4ade80" stroke-width="4" fill="none" stroke-linejoin="round" opacity=".8"/><path d="M106 17L119 17L118 30" stroke="#4ade80" stroke-width="4" fill="none" stroke-linejoin="round" opacity=".8"/>`;
   // behind-head hair
   if(hair==='ponytail')g+=`<path d="M78 30C98 30 100 60 92 84C88 72 86 56 76 44Z" fill="${shade(hc,-.08)}"/>`;
@@ -818,6 +828,7 @@ function avSVG(a0,seed){const a=avNorm(a0,seed);const sk=AV.skin[a.skin],sk2=sha
   if(o==='vest')g+=`<path d="M60 88V122" stroke="${oc2}" stroke-width="2"/><rect x="66" y="98" width="14" height="10" rx="2" fill="#f8fafc"/><text x="73" y="106" font-size="7" font-weight="700" text-anchor="middle" fill="#111" font-family="Arial">ZD</text><path d="M48 86L60 98L72 86" stroke="#f8fafc" stroke-width="2" fill="none"/>`;
   if(o==='tux')g+=`<path d="M16 122C18 97 36 86 60 86C84 86 102 97 104 122Z" fill="#111318"/><path d="M50 86L60 112L70 86Z" fill="#f8fafc"/><path d="M53 90L60 93L67 90L67 96L60 93L53 96Z" fill="${oc}"/><path d="M50 86L60 112L42 100ZM70 86L60 112L78 100Z" fill="#1f2430"/><circle cx="60" cy="102" r="1.2" fill="#111"/><circle cx="60" cy="108" r="1.2" fill="#111"/>`;
   if(o==='jersey')g+=`<path d="M50 86Q60 94 70 86" stroke="#f8fafc" stroke-width="3" fill="none"/><path d="M30 96L36 122M90 96L84 122" stroke="#f8fafc" stroke-width="3" opacity=".8"/><text x="60" y="116" font-size="18" font-weight="800" text-anchor="middle" fill="#f8fafc" font-family="Arial">1</text>`;
+  if(o==='zenith')g+=`<path d="M16 122C18 97 36 86 60 86C84 86 102 97 104 122Z" fill="#0d141c"/><path d="M60 88V122" stroke="#2fd18f" stroke-width="1.6"/><path d="M47 86L58 98L52 86ZM73 86L62 98L68 86Z" fill="#1a2533"/><path d="M28 104L36 96M92 104L84 96" stroke="#5aa6ff" stroke-width="1.5" opacity=".7"/><path d="M68 112L73 106L76 109L82 101" stroke="#2fd18f" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="82" cy="101" r="1.6" fill="#5aa6ff"/>`;
   if(o==='jacket')g+=`<path d="M60 88V122" stroke="${oc2}" stroke-width="2"/><path d="M46 86L56 96L52 86ZM74 86L64 96L68 86Z" fill="${oc2}"/>`;
   // ears + head
   g+=`<circle cx="36" cy="54" r="5.5" fill="${sk2}"/><circle cx="84" cy="54" r="5.5" fill="${sk2}"/><ellipse cx="60" cy="52" rx="24" ry="27" fill="${sk}"/>`;
@@ -878,17 +889,18 @@ function avSVG(a0,seed){const a=avNorm(a0,seed);const sk=AV.skin[a.skin],sk2=sha
   if(fx==='sparkle')g+=[[16,22,6],[102,18,5],[108,62,4],[12,70,4],[94,42,3]].map(([x,y,r])=>`<path d="M${x} ${y-r}Q${x} ${y} ${x+r} ${y}Q${x} ${y} ${x} ${y+r}Q${x} ${y} ${x-r} ${y}Q${x} ${y} ${x} ${y-r}Z" fill="#fff7b0"/>`).join('');
   if(fx==='money')g+=[[14,20,-15],[100,14,20],[106,58,-10],[10,64,12]].map(([x,y,r])=>`<g transform="rotate(${r} ${x} ${y})"><rect x="${x-9}" y="${y-5}" width="18" height="10" rx="1.5" fill="#22c55e" stroke="#14532d" stroke-width=".8"/><text x="${x}" y="${y+3}" font-size="7" font-weight="800" text-anchor="middle" fill="#14532d" font-family="Arial">$</text></g>`).join('');
   const fr=AV.frame[a.frame];
-  if(fr!=='none'){const F={silver:['#f1f5f9','#94a3b8'],gold:['#fde68a','#b7791f'],neon:['#22d3ee','#a855f7'],diamond:['#e0f2fe','#7dd3fc'],fire:['#fde047','#ef4444']}[fr];
+  if(fr!=='none'){const F={silver:['#f1f5f9','#94a3b8'],gold:['#fde68a','#b7791f'],creator:['#2fd18f','#5aa6ff'],neon:['#22d3ee','#a855f7'],diamond:['#e0f2fe','#7dd3fc'],fire:['#fde047','#ef4444']}[fr];
     g+=`<defs><linearGradient id="zfr-${fr}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${F[0]}"/><stop offset="1" stop-color="${F[1]}"/></linearGradient></defs><circle cx="60" cy="60" r="56.5" fill="none" stroke="url(#zfr-${fr})" stroke-width="7"/>`;
     if(fr==='diamond')g+=[[60,3.5],[116.5,60],[60,116.5],[3.5,60]].map(([x,y])=>`<path d="M${x} ${y-4}L${x+4} ${y}L${x} ${y+4}L${x-4} ${y}Z" fill="#fff"/>`).join('');
+    if(fr==='creator')g+=[[60,3.5],[116.5,60],[60,116.5],[3.5,60]].map(([x,y])=>`<path d="M${x} ${y-5}L${x+1.6} ${y-1.6}L${x+5} ${y}L${x+1.6} ${y+1.6}L${x} ${y+5}L${x-1.6} ${y+1.6}L${x-5} ${y}L${x-1.6} ${y-1.6}Z" fill="#eafff6"/>`).join('');
     if(fr==='neon')g+=`<circle cx="60" cy="60" r="56.5" fill="none" stroke="#22d3ee" stroke-width="1" opacity=".9"/>`;}
   return`<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">${g}</svg>`}
 const avatar=(a,seed,sz=28)=>`<span class="av" style="width:${sz}px;height:${sz}px">${avSVG(a,seed)}</span>`;
 function avatarBuilder(){if(!ME||!PROFILE)return showLogin();let A=avNorm(PROFILE.avatar,ME.id);
   const lk=(k,i)=>owns(k,i)?'':' locked',lt=(k,i)=>owns(k,i)?'':' · locked, get it in the Shop';
-  const rowO=(k,label)=>`<div class="muted" style="font-size:11.5px">${label}</div><div class="avopt">${AVL[k].map((l,i)=>`<button data-k="${k}" data-v="${i}" class="${A[k]===i?'on':''}${lk(k,i)}" title="${l}${lt(k,i)}">${owns(k,i)?'':'🔒 '}${l}</button>`).join('')}</div>`;
+  const rowO=(k,label)=>`<div class="muted" style="font-size:11.5px">${label}</div><div class="avopt">${AVL[k].map((l,i)=>isExcl(k,i)&&!owns(k,i)?'':`<button data-k="${k}" data-v="${i}" class="${A[k]===i?'on':''}${lk(k,i)}" title="${l}${lt(k,i)}">${owns(k,i)?'':'🔒 '}${l}</button>`).join('')}</div>`;
   const swBg=c=>c.startsWith('g:')?`url('data:image/svg+xml;utf8,${encodeURIComponent(avSVG({bg:AV.bg.indexOf(c),skin:0,hair:7,eyes:0,mouth:0},'x').replace(/<circle cx="36"[\s\S]*<\/svg>/,'</svg>'))}') center/cover`:c;
-  const rowC=(k,label)=>`<div class="muted" style="font-size:11.5px">${label}</div><div class="avopt">${AV[k].map((c,i)=>`<button class="sw ${A[k]===i?'on':''}${lk(k,i)}" data-k="${k}" data-v="${i}" style="background:${swBg(c)}" title="${(AVL[k]||[])[i]||label+' '+(i+1)}${lt(k,i)}"></button>`).join('')}</div>`;
+  const rowC=(k,label)=>`<div class="muted" style="font-size:11.5px">${label}</div><div class="avopt">${AV[k].map((c,i)=>isExcl(k,i)&&!owns(k,i)?'':`<button class="sw ${A[k]===i?'on':''}${lk(k,i)}" data-k="${k}" data-v="${i}" style="background:${swBg(c)}" title="${(AVL[k]||[])[i]||label+' '+(i+1)}${lt(k,i)}"></button>`).join('')}</div>`;
   const draw=m=>{m.querySelector('#avp').innerHTML=avatar(A,ME.id,170);m.querySelector('#avc').innerHTML=rowC('skin','Skin')+rowO('hair','Hair')+rowC('hc','Hair color')+rowO('eyes','Eyes')+rowO('mouth','Mouth')+rowO('fh','Facial hair')+rowO('outfit','Outfit')+rowC('oc','Outfit color')+rowO('acc','Accessory')+rowC('bg','Background')+rowO('frame','Frame')+rowO('fx','Effect');
     const lock=avLocked(A);m.querySelector('#avlk').innerHTML=lock.length?`🔒 Not in your inventory: <b>${lock.map(x=>esc(x.name)).join(', ')}</b>. <a href="#loja" onclick="closeModal()">Open the Shop</a>`:'';m.querySelector('#ok').disabled=!!lock.length;
     m.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{A[b.dataset.k]=+b.dataset.v;draw(m)})};
@@ -899,7 +911,7 @@ function avatarBuilder(){if(!ME||!PROFILE)return showLogin();let A=avNorm(PROFIL
 async function saveLook(A){if(avLocked(A).length){toast('Some items are not yours yet','Get them in the Shop first.','down');return false}
   const {data,error}=await sb.from('profiles').update({avatar:A}).eq('id',ME.id).select().maybeSingle();if(error){toast('Could not save',/column/.test(error.message)?'Run the profiles SQL update in Supabase first.':error.message,'down');return false}
   PROFILE=data||{...PROFILE,avatar:A};toast('Character saved');return true}
-const avLocked=A=>Object.keys(AV_FREE).filter(k=>!owns(k,A[k])).map(k=>SHOP.find(x=>x.id===k+':'+A[k])||{name:k});
+const avLocked=A=>Object.keys(AV_FREE).filter(k=>!owns(k,A[k])).map(k=>SHOP.concat(XITEMS).find(x=>x.id===k+':'+A[k])||{name:k});
 function editProfile(){if(!PROFILE)return;modal(`<h2>Edit profile</h2><div class="fgrid"><label class="f">Username<input name="u" maxlength="20" value="${esc(PROFILE.username)}"></label><label class="f">Favorite stock<input name="f" maxlength="10" value="${esc(PROFILE.fav_symbol||'')}" style="text-transform:uppercase"></label></div>
   <label class="f" style="margin-top:10px">Bio<textarea name="b" maxlength="160" placeholder="Day trader in training…">${esc(PROFILE.bio||'')}</textarea></label><div class="acts"><button class="btn" onclick="closeModal()">Cancel</button><button class="btn pri" id="ok">Save</button></div>`,m=>m.querySelector('#ok').onclick=async()=>{
    const u=val(m,'u').trim(),f=sym(val(m,'f')),b=m.querySelector('[name=b]').value.trim().slice(0,160);if(!/^[A-Za-z0-9_.]{3,20}$/.test(u))return toast('Username: 3 to 20 letters, numbers, _ or .','','down');
@@ -909,24 +921,24 @@ let shopTab='shop',shopCat='All',TRY=null;
 function viewShop(v){if(!sb)return v.innerHTML='<div class="page"><h1>Shop</h1><div class="card">Sign-in is not configured.</div></div>';if(!ME||!PROFILE){v.innerHTML='<div class="page"><h1>Shop & inventory</h1><div class="card"><p class="ink2">Sign in to dress up your character.</p><button class="btn pri" onclick="showLogin()">Sign in</button></div></div>';return}
   shopTab=location.hash.split('/')[1]==='inv'?'inv':'shop';const cur=avNorm(PROFILE.avatar,ME.id);if(!TRY)TRY={...cur};
   const changed=Object.keys(AV_FREE).some(k=>TRY[k]!==cur[k]),lock=avLocked(TRY);
-  const mine=SHOP.filter(x=>IS_ADMIN||OWNED.has(x.id));
+  const mine=XITEMS.filter(x=>IS_ADMIN||OWNED.has(x.id)).concat(SHOP.filter(x=>IS_ADMIN||OWNED.has(x.id)));
   let list=shopTab==='inv'?mine:SHOP;if(shopCat!=='All')list=list.filter(x=>x.cat===shopCat);
   const cats=['All',...new Set(SHOP.map(x=>x.cat))];
   const card=x=>{const own=IS_ADMIN||OWNED.has(x.id),wear=cur[x.slot]===x.idx,tr=TRY[x.slot]===x.idx,R=RAR[x.rarity];const pv={...cur,[x.slot]:x.idx};
-    return`<div class="item ${tr?'try':''}" data-try="${x.id}">${own?`<span class="own">${wear?'WEARING':'OWNED'}</span>`:''}${avatar(pv,ME.id,72)}<div class="nm">${esc(x.name)}</div><div class="rar" style="color:${R[2]}">${R[0]}</div>
+    return`<div class="item ${tr?'try':''}${x.excl?' excl':''}" data-try="${x.id}">${own?`<span class="own">${wear?'WEARING':'OWNED'}</span>`:''}${avatar(pv,ME.id,72)}<div class="nm">${esc(x.name)}</div><div class="rar" style="color:${R[2]}">${R[0]}</div>
       ${own?`<button class="btn sm ${wear?'':'pri'}" data-wear="${x.id}">${wear?'Take off':'Wear'}</button>`:`<div class="pr">${money(x.price)}</div><button class="btn sm" data-buy="${x.id}">Buy</button>`}</div>`};
-  v.innerHTML=`<div class="page"><div class="row" style="align-items:flex-end;justify-content:space-between;gap:10px;flex-wrap:wrap"><div><h1>${shopTab==='inv'?'Inventory':'Shop'}</h1><div class="muted">${shopTab==='inv'?`${mine.length} of ${SHOP.length} premium items${IS_ADMIN?' · admin: everything unlocked':''}`:'Click any item to try it on. Basic items are free in the character editor.'}</div></div>
+  v.innerHTML=`<div class="page"><div class="row" style="align-items:flex-end;justify-content:space-between;gap:10px;flex-wrap:wrap"><div><h1>${shopTab==='inv'?'Inventory':'Shop'}</h1><div class="muted">${shopTab==='inv'?`${mine.length} items${IS_ADMIN?' · creator: everything unlocked, plus the Zenith exclusives':''}`:'Click any item to try it on. Basic items are free in the character editor.'}</div></div>
     <div class="seg"><a href="#loja" class="${shopTab==='shop'?'on':''}">Shop</a><a href="#loja/inv" class="${shopTab==='inv'?'on':''}">Inventory · ${mine.length}</a></div></div>
     ${SHOP_OK===false?'<div class="card" style="margin-top:12px;border-color:#f59e0b55"><b>One step left:</b> run <code>migration-3-shop.sql</code> in the Supabase SQL Editor to turn on the inventory.</div>':''}
-    <div class="shop" style="margin-top:14px"><div class="card stage"><div style="display:flex;justify-content:center">${avatar(TRY,ME.id,190)}</div><div style="font-weight:700;margin-top:10px">${esc(PROFILE.username)}${IS_ADMIN?'<span class="adm">ADMIN</span>':''}</div>
+    <div class="shop" style="margin-top:14px"><div class="card stage"><div style="display:flex;justify-content:center">${avatar(TRY,ME.id,190)}</div><div style="font-weight:700;margin-top:10px">${esc(PROFILE.username)}${creatorTag(ME.id)}</div>
       <div class="muted" style="font-size:12px;margin-top:4px;min-height:16px">${changed?(lock.length?`Trying on: ${lock.map(x=>esc(x.name)).join(', ')}`:'New look, not saved yet'):'This is your current look'}</div>
       <div class="acts" style="margin-top:10px"><button class="btn sm" id="shRe" ${changed?'':'disabled'}>Reset</button><button class="btn sm pri" id="shSave" ${changed&&!lock.length?'':'disabled'}>Save look</button></div>
       <button class="btn sm" style="margin-top:8px" onclick="avatarBuilder()">Open character editor</button></div>
     <div><div class="chips">${cats.map(c=>`<button data-cat="${c}" class="${shopCat===c?'on':''}">${c}</button>`).join('')}</div>
       ${list.length?`<div class="items">${list.map(card).join('')}</div>`:`<div class="card muted">${shopTab==='inv'?'Nothing here yet. Items you get show up here.':'No items.'}</div>`}</div></div></div>`;
   v.querySelectorAll('[data-cat]').forEach(b=>b.onclick=()=>{shopCat=b.dataset.cat;viewShop(v)});
-  v.querySelectorAll('[data-try]').forEach(el=>el.onclick=e=>{if(e.target.closest('button'))return;const x=SHOP.find(i=>i.id===el.dataset.try);TRY[x.slot]=TRY[x.slot]===x.idx?cur[x.slot]===x.idx?avDefault(ME.id)[x.slot]:cur[x.slot]:x.idx;viewShop(v)});
-  v.querySelectorAll('[data-wear]').forEach(b=>b.onclick=async()=>{const x=SHOP.find(i=>i.id===b.dataset.wear);const A={...cur};A[x.slot]=cur[x.slot]===x.idx?avDefault(ME.id)[x.slot]:x.idx;if(await saveLook(A)){TRY={...A};render()}});
+  const ALL=SHOP.concat(XITEMS);v.querySelectorAll('[data-try]').forEach(el=>el.onclick=e=>{if(e.target.closest('button'))return;const x=ALL.find(i=>i.id===el.dataset.try);TRY[x.slot]=TRY[x.slot]===x.idx?cur[x.slot]===x.idx?avDefault(ME.id)[x.slot]:cur[x.slot]:x.idx;viewShop(v)});
+  v.querySelectorAll('[data-wear]').forEach(b=>b.onclick=async()=>{const x=ALL.find(i=>i.id===b.dataset.wear);const A={...cur};A[x.slot]=cur[x.slot]===x.idx?avDefault(ME.id)[x.slot]:x.idx;if(await saveLook(A)){TRY={...A};render()}});
   v.querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>{const x=SHOP.find(i=>i.id===b.dataset.buy);TRY[x.slot]=x.idx;viewShop(v);toast('Purchases open soon',`${x.name} · ${money(x.price)}. You can try it on for now.`)});
   v.querySelector('#shRe').onclick=()=>{TRY={...cur};viewShop(v)};
   v.querySelector('#shSave').onclick=async()=>{if(await saveLook({...TRY}))render()}}
@@ -944,7 +956,7 @@ const viewPerfil=v=>{if(!sb||!ME){v.innerHTML=`<div class="page"><h1>Profile</h1
   const c=prof,wr=c.trades?Math.round(c.wins/c.trades*100):null,avgW=c.seasons?(+c.pl/(10000*c.seasons))*100:null;const weeks=c.weeks||[];const mx=Math.max(1,...weeks.map(w=>Math.abs(+w.pl)));
   const bot=isBotId(c.user_id);if(bot){c.season_wins=c.season_wins||0;c.leagues=c.leagues||0}const got=BADGES.filter(b=>b[4](c)).length;
   const wkL=d=>{const[y,m,dd]=d.split('-').map(Number);return new Date(Date.UTC(y,m-1,dd)).toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'UTC'})};
-  v.innerHTML=`<div class="page"><div class="card" style="margin-bottom:14px"><div class="prof-h">${avatar(c.avatar,c.user_id,96)}<div style="flex:1;min-width:200px"><h1>${esc(c.username)}${bot?'<span class="bot" style="font-size:12px;padding:3px 8px;vertical-align:4px">BOT</span>':''}</h1>
+  v.innerHTML=`<div class="page"><div class="card" style="margin-bottom:14px"><div class="prof-h">${avatar(c.avatar,c.user_id,96)}<div style="flex:1;min-width:200px"><h1>${esc(c.username)}${bot?'<span class="bot" style="font-size:12px;padding:3px 8px;vertical-align:4px">BOT</span>':creatorTag(c.user_id,1)}</h1>${!bot&&CREATORS.has(c.user_id)?'<div class="crt-line">Founder and creator of Zenith Desk</div>':''}
      <div class="ink2" style="margin-top:4px">${bot?`<b>Automated trader.</b> ${esc(c.about)}`:esc(c.bio||'')||(own?'<span class="muted">Add a bio so friends know your style.</span>':'')}</div>
      <div class="muted" style="font-size:12px;margin-top:6px">${bot?'Not a real person · same rules and prices as everyone · trades posted after the close':`Joined ${new Date(c.joined).toLocaleDateString('en-US',{month:'short',year:'numeric'})}`}${!bot&&c.fav_symbol?` · Favorite ${logo(c.fav_symbol,16)}<b>${esc(c.fav_symbol)}</b>`:''}${bot?'':` · ${c.leagues} league${c.leagues==1?'':'s'} · ${got}/${BADGES.length} badges`}</div></div>
      ${own?'<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn pri" id="pav">Edit character</button><button class="btn" id="ped">Edit profile</button></div>':'<a class="btn" href="#liga">Back to League</a>'}</div></div>
@@ -1074,7 +1086,7 @@ function renderRail(){const r=route();document.getElementById('rail').innerHTML=
   document.getElementById('mnav').innerHTML=ROUTES.map(([k,l,i])=>`<a href="#${k}" class="${r===k?'on':''}">${i}<span>${l.split(' ')[0]}</span></a>`).join('')}
 function renderMe(){const el=document.getElementById('mechip');if(!el)return;if(!sb){el.style.display='none';return}
   if(!ME||!PROFILE){el.href='#perfil';el.innerHTML=`<span class="av ph" style="width:30px;height:30px">${IC.user}</span><span class="nm">Sign in</span>`;el.onclick=e=>{if(!ME){e.preventDefault();showLogin()}};return}
-  el.onclick=null;el.title='Your profile';el.innerHTML=avatar(PROFILE.avatar,ME.id,32)+`<span class="nm">${esc(PROFILE.username)}${IS_ADMIN?'<span class="adm">ADMIN</span>':''}</span>`}
+  el.onclick=null;el.title='Your profile';el.innerHTML=avatar(PROFILE.avatar,ME.id,32)+`<span class="nm">${esc(PROFILE.username)}${creatorTag(ME.id)}</span>`}
 function render(){renderRail();renderMkt();renderFeed();renderKPIs();renderMe();curView=V[route()]?route():'operar';V[curView](document.getElementById('view'))}
 window.addEventListener('hashchange',render);
 let uiPending=false;const uiSyms=new Set();
