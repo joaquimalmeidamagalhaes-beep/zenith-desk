@@ -199,7 +199,7 @@ const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slic
 function fresh(){return{
   version:2,createdAt:Date.now(),
   settings:{capital:10000,conta:'margem',alavancagem:2,comissao:0,slippage:0.01,riscoPct:1,perdaMaxDia:200,maxTradesDia:10,maxPos:5,
-    apiKey:'',foraHorario:false,autoZerar:true,pdtAntigo:false,som:true,estiloPadrao:'day'},
+    apiKey:'',provider:'finnhub',alpKey:'',alpSecret:'',foraHorario:false,autoZerar:true,pdtAntigo:false,som:true,estiloPadrao:'day'},
   cash:10000,positions:{},orders:[],fills:[],trades:[],alerts:[],
   watchlist:['SPY','QQQ','AAPL','NVDA','TSLA','AMD','MSFT','AVGO','MU','COST'],
   sel:'SPY',days:{},lastQuotes:{}
@@ -243,38 +243,69 @@ function closeModal(){document.getElementById('scrim').classList.remove('on')}
 document.getElementById('scrim').addEventListener('mousedown',e=>{if(e.target.id==='scrim')closeModal()});
 const val=(r,n)=>r.querySelector(`[name="${n}"]`)?.value;
 
-/* ---------- cotações (Finnhub) ---------- */
+/* ---------- market data (Finnhub or Alpaca) ---------- */
 const Q={};
 Object.entries(S.lastQuotes||{}).forEach(([k,v])=>Q[k]={...v,src:'cache'});
-let WS=null,wsState='off',wsSubs=new Set(),wsRetry=0,restOk=null;
-function neededSyms(){return[...new Set([S.sel,...Object.keys(S.positions),...S.orders.filter(o=>o.status==='aberta'||o.status==='pendente').map(o=>o.sym),...S.alerts.filter(a=>a.on).map(a=>a.sym),...S.watchlist])].filter(Boolean).slice(0,45)}
+let WS=null,wsState='off',wsSubs=new Set(),wsRetry=0,restOk=null,wsErr='';
+const prov=()=>S.settings.provider==='alpaca'?'alpaca':'finnhub';
+const PROV_NAME={finnhub:'Finnhub',alpaca:'Alpaca (IEX)'};
+const hasData=()=>prov()==='alpaca'?!!(S.settings.alpKey&&S.settings.alpSecret):!!S.settings.apiKey;
+const alpHeaders=(k=S.settings.alpKey,sec=S.settings.alpSecret)=>({'APCA-API-KEY-ID':k,'APCA-API-SECRET-KEY':sec});
+const isoTs=t=>Date.parse(String(t).replace(/(\.\d{3})\d+/,'$1'));
+function neededSyms(){return[...new Set([S.sel,...Object.keys(S.positions),...S.orders.filter(o=>o.status==='aberta'||o.status==='pendente').map(o=>o.sym),...S.alerts.filter(a=>a.on).map(a=>a.sym),...S.watchlist])].filter(Boolean).slice(0,prov()==='alpaca'?30:45)}
 function connectWS(){
   if(WS){const w=WS;WS=null;w.onclose=null;try{w.close()}catch(e){}}
-  if(!S.settings.apiKey){wsState='off';renderFeed();return}
+  wsErr='';wsSubs=new Set();
+  if(!hasData()){wsState='off';renderFeed();return}
   wsState='connecting';renderFeed();
-  try{WS=new WebSocket('wss://ws.finnhub.io?token='+encodeURIComponent(S.settings.apiKey))}catch(e){wsState='error';renderFeed();return}
-  wsSubs=new Set();
-  WS.onopen=()=>{wsState='on';wsRetry=0;syncSubs();renderFeed()};
-  WS.onmessage=ev=>{let m;try{m=JSON.parse(ev.data)}catch(e){return}
+  const alp=prov()==='alpaca';
+  let me;try{me=WS=new WebSocket(alp?'wss://stream.data.alpaca.markets/v2/iex':'wss://ws.finnhub.io?token='+encodeURIComponent(S.settings.apiKey))}catch(e){wsState='error';renderFeed();return}
+  me.onopen=()=>{if(alp)me.send(JSON.stringify({action:'auth',key:S.settings.alpKey,secret:S.settings.alpSecret}));else{wsState='on';wsRetry=0;syncSubs();renderFeed()}};
+  me.onmessage=ev=>{let m;try{m=JSON.parse(ev.data)}catch(e){return}
+    if(alp){const last={};(Array.isArray(m)?m:[m]).forEach(x=>{
+        if(x.T==='success'&&x.msg==='authenticated'){wsState='on';wsRetry=0;restOk=true;syncSubs();renderFeed()}
+        else if(x.T==='error'){wsErr=x.code===406?'Live stream already open on another device or tab (free plan allows 1). Using quotes every few seconds here.':x.code===402||x.code===401?'Alpaca rejected the keys. Check the Key ID and Secret.':(x.msg||'stream error');if(x.code===402||x.code===401)restOk=false;renderFeed()}
+        else if(x.T==='t'){const t=isoTs(x.t);if(!last[x.S]||t>=last[x.S].t)last[x.S]={p:x.p,t}}});
+      Object.entries(last).forEach(([s,t])=>onTick(s,t.p,t.t,'ao vivo'));return}
     if(m.type==='trade'&&m.data){const last={};m.data.forEach(t=>{if(!last[t.s]||t.t>=last[t.s].t)last[t.s]=t});Object.values(last).forEach(t=>onTick(t.s,t.p,t.t,'ao vivo'))}};
-  WS.onclose=()=>{wsState='error';renderFeed();const w=Math.min(30000,2000*2**wsRetry++);setTimeout(()=>{if(S.settings.apiKey&&wsState!=='on')connectWS()},w)};
+  me.onclose=()=>{if(WS!==me)return;wsState='error';renderFeed();if(alp&&restOk===false)return;
+    const w=wsErr.startsWith('Live stream already')?60000:Math.min(30000,2000*2**wsRetry++);setTimeout(()=>{if(WS===me&&hasData()&&wsState!=='on')connectWS()},w)};
 }
-function syncSubs(){if(!WS||WS.readyState!==1)return;const need=new Set(neededSyms());need.forEach(s=>{if(!wsSubs.has(s)){WS.send(JSON.stringify({type:'subscribe',symbol:s}));wsSubs.add(s)}});[...wsSubs].forEach(s=>{if(!need.has(s)){WS.send(JSON.stringify({type:'unsubscribe',symbol:s}));wsSubs.delete(s)}})}
+function syncSubs(){if(!WS||WS.readyState!==1||wsState!=='on')return;const need=new Set(neededSyms());const add=[...need].filter(s=>!wsSubs.has(s)),del=[...wsSubs].filter(s=>!need.has(s));
+  if(prov()==='alpaca'){if(add.length)WS.send(JSON.stringify({action:'subscribe',trades:add}));if(del.length)WS.send(JSON.stringify({action:'unsubscribe',trades:del}))}
+  else{add.forEach(s=>WS.send(JSON.stringify({type:'subscribe',symbol:s})));del.forEach(s=>WS.send(JSON.stringify({type:'unsubscribe',symbol:s})))}
+  add.forEach(s=>wsSubs.add(s));del.forEach(s=>wsSubs.delete(s))}
+function applyQuote(s,x){const q=Q[s]=Q[s]||{};
+  if(!x.c){q.invalid=true;scheduleUI();return}
+  Object.assign(q,{pc:x.pc,o:x.o,h:x.h,l:x.l,v:x.v,invalid:false});
+  if(q.src==='ao vivo'&&Date.now()-q.ts<30000){if(q.pc){q.d=q.last-q.pc;q.dp=(q.last/q.pc-1)*100}scheduleUI(s)}
+  else onTick(s,x.c,x.t,'cotação')}
+async function fetchSnaps(list){
+  try{const r=await fetch('https://data.alpaca.markets/v2/stocks/snapshots?feed=iex&symbols='+list.map(encodeURIComponent).join(','),{headers:alpHeaders()});
+    if(r.status===401||r.status===403){restOk=false;renderFeed();return}
+    if(!r.ok)return;const j=await r.json();const was=restOk;restOk=true;const m=j.snapshots||j;
+    const n=ny(),today=isTradingDay(n)?n.date:null;
+    list.forEach(s=>{const x=m[s];if(!x){applyQuote(s,{});return}
+      const lt=x.latestTrade||{},db=x.dailyBar||{},pb=x.prevDailyBar||{};
+      const dbToday=!today||!db.t||ny(isoTs(db.t)).date===today;
+      applyQuote(s,dbToday?{pc:pb.c,o:db.o,h:db.h,l:db.l,v:db.v,c:lt.p||db.c,t:lt.t?isoTs(lt.t):Date.now()}:{pc:db.c,c:lt.p||db.c,t:lt.t?isoTs(lt.t):Date.now()})});
+    if(was!==true)renderFeed();
+  }catch(e){restOk=false;renderFeed()}
+}
 async function fetchQuote(s){
-  if(!S.settings.apiKey)return;
+  if(!hasData())return;
+  if(prov()==='alpaca')return fetchSnaps([s]);
   try{const r=await fetch(`https://finnhub.io/api/v1/quote?symbol=${encodeURIComponent(s)}&token=${encodeURIComponent(S.settings.apiKey)}`);
     if(r.status===401||r.status===403){restOk=false;renderFeed();return}
     if(!r.ok)return;const j=await r.json();restOk=true;
-    const q=Q[s]=Q[s]||{};
-    if(!j||!j.c){q.invalid=true;scheduleUI();return}
-    Object.assign(q,{pc:j.pc,o:j.o,h:j.h,l:j.l,invalid:false});
-    const t=j.t*1000;
-    if(q.src==='ao vivo'&&Date.now()-q.ts<30000){q.d=q.last-q.pc;q.dp=(q.last/q.pc-1)*100;scheduleUI(s)}
-    else onTick(s,j.c,t,'cotação');
+    if(!j||!j.c){applyQuote(s,{});return}
+    applyQuote(s,{pc:j.pc,o:j.o,h:j.h,l:j.l,c:j.c,t:j.t*1000});
   }catch(e){restOk=false;renderFeed()}
 }
 let pollI=0;
-setInterval(()=>{if(!S.settings.apiKey)return;const list=neededSyms();if(!list.length)return;const pri=[S.sel,...Object.keys(S.positions)];const s=pollI%3===0?pri[(pollI/3|0)%pri.length]:list[pollI%list.length];pollI++;fetchQuote(s)},1500);
+setInterval(()=>{if(!hasData())return;const list=neededSyms();if(!list.length)return;
+  if(prov()==='alpaca'){if(pollI++%3===0)fetchSnaps(list);return}
+  const pri=[S.sel,...Object.keys(S.positions)];const s=pollI%3===0?pri[(pollI/3|0)%pri.length]:list[pollI%list.length];pollI++;fetchQuote(s)},1500);
 function onTick(s,p,ts,src){
   if(!isFinite(p)||p<=0)return;
   const q=Q[s]=Q[s]||{};const prev=q.last;
@@ -285,10 +316,10 @@ function onTick(s,p,ts,src){
   processOrders(s);checkAlerts(s);save();scheduleUI(s);
 }
 const lastPx=s=>Q[s]?.last;
-function srcLabel(s){const q=Q[s];if(!q||q.last==null)return S.settings.apiKey?'waiting for quote':'no quote · use manual price';
+function srcLabel(s){const q=Q[s];if(!q||q.last==null)return hasData()?'waiting for quote':'no quote · use manual price';
   if(q.src==='manual')return'manual price · '+tBR(q.ts);if(q.src==='cache')return'last saved price · '+dtBR(q.ts);
   const age=Date.now()-q.ts;const when=age<86400000?tBR(q.ts):dtBR(q.ts);
-  return(q.src==='ao vivo'?'real-time · ':'quote · ')+when+(age>120000&&session().k==='open'?' (delayed)':'')}
+  return(q.src==='ao vivo'?(prov()==='alpaca'?'real-time IEX · ':'real-time · '):'quote · ')+when+(age>120000&&session().k==='open'?' (delayed)':'')}
 
 /* ---------- conta ---------- */
 function acct(){
@@ -425,11 +456,12 @@ let uiPending=false;const uiSyms=new Set();
 function scheduleUI(s){if(s)uiSyms.add(s);if(uiPending)return;uiPending=true;requestAnimationFrame(()=>{uiPending=false;renderKPIs();if(curView==='operar'){renderWL();renderQHead();renderBottom();updTicket()}uiSyms.clear()})}
 function renderMkt(){const s=session();const e=document.getElementById('mkt');e.className='pill '+(s.k==='open'?'up':s.k==='closed'?'':'warn');e.lastElementChild.textContent=`${s.t} · ET ${ny().hh.slice(0,5)}`}
 function renderFeed(){const e=document.getElementById('feed');let t,c='';
-  if(!S.settings.apiKey){t='No live data';c='warn'}
+  if(!hasData()){t='No live data';c='warn'}
   else if(restOk===false&&wsState!=='on'){t='Invalid key or offline';c='down'}
+  else if(wsErr&&wsState!=='on'){t='Quotes every 5s';c=''}
   else if(wsState==='on'){t=session().k==='open'?'Real-time':'Connected';c=session().k==='open'?'acc':''}
   else if(wsState==='connecting')t='Connecting…';else t='Polling quotes';
-  e.className='pill '+c;e.lastElementChild.textContent=t;e.firstElementChild.className='dot'+(wsState==='on'&&session().k==='open'?' pulse':'');e.style.cursor='pointer';e.title='Market data (Settings)';e.onclick=()=>location.hash='ajustes'}
+  e.className='pill '+c;e.lastElementChild.textContent=t;e.firstElementChild.className='dot'+(wsState==='on'&&session().k==='open'?' pulse':'');e.style.cursor='pointer';e.title='Market data: '+PROV_NAME[prov()]+(wsErr?' · '+wsErr:'')+' (Settings)';e.onclick=()=>location.hash='ajustes'}
 function renderKPIs(){const a=acct();
   document.getElementById('kpis').innerHTML=[['Equity',$(a.eq),''],['Day P&L',s$(a.dayPL),cls(a.dayPL)],['Open P&L',s$(a.open),cls(a.open)],['Buying power',$(a.bp),'','k-opt'],['Trades today',`${a.tradesToday}/${S.settings.maxTradesDia}`,a.tradesToday>=S.settings.maxTradesDia?'down':'','k-opt']]
   .map(([l,v,c,k])=>`<div class="kpi ${k||''}"><div class="l">${l}</div><div class="v ${c}">${v}</div></div>`).join('')+(dayInfo().lock?'<span class="pill down" style="align-self:center">Daily lock</span>':'')}
@@ -695,9 +727,18 @@ V.ajustes=v=>{const st=S.settings;
   v.innerHTML=`<div class="page"><h1>Settings</h1><div class="subt">Everything is saved in this browser, on this device.</div>
   <div class="grid g2">
    <div class="card"><h3>Market data</h3>
-     <p class="ink2" style="margin-top:0">For real-time prices, create a free key at <a href="https://finnhub.io/register" target="_blank" rel="noopener">Finnhub</a> (email only) and paste it below. Without a key the app works with manual prices. Charts are by TradingView.</p>
-     <label class="f">Finnhub API key<input id="k" value="${esc(st.apiKey)}" placeholder="paste your key here" autocomplete="off" spellcheck="false"></label>
-     <div style="display:flex;gap:8px;margin-top:10px"><button class="btn pri" id="ksave">Save &amp; connect</button><button class="btn" id="ktest">Test with AAPL</button></div><div id="kres" class="muted" style="margin-top:8px;font-size:12px"></div></div>
+     <p class="ink2" style="margin-top:0">Pick a free provider for real-time prices. Without one the app works with manual prices. Charts are by TradingView.</p>
+     <label class="f">Provider<select id="prov"><option value="finnhub" ${prov()==='finnhub'?'selected':''}>Finnhub (one key, email sign-up)</option><option value="alpaca" ${prov()==='alpaca'?'selected':''}>Alpaca paper (IEX real-time, key + secret)</option></select></label>
+     <div id="pf" style="display:${prov()==='finnhub'?'block':'none'};margin-top:10px">
+       <div class="hint" style="margin-bottom:6px">Create a free key at <a href="https://finnhub.io/register" target="_blank" rel="noopener">finnhub.io/register</a>, then copy it from the dashboard.</div>
+       <label class="f">Finnhub API key<input id="k" value="${esc(st.apiKey)}" placeholder="paste your key here" autocomplete="off" spellcheck="false"></label></div>
+     <div id="pa" style="display:${prov()==='alpaca'?'block':'none'};margin-top:10px">
+       <div class="hint" style="margin-bottom:6px">Sign up free at <a href="https://app.alpaca.markets/signup" target="_blank" rel="noopener">alpaca.markets</a>, switch to <b>Paper</b>, and generate API keys. Use paper keys only, never live ones. The secret is shown once.</div>
+       <label class="f">Alpaca API Key ID<input id="ak" value="${esc(st.alpKey)}" placeholder="PK…" autocomplete="off" spellcheck="false"></label>
+       <label class="f" style="margin-top:8px">Alpaca Secret Key<input id="as" type="password" value="${esc(st.alpSecret)}" placeholder="paste the secret" autocomplete="off" spellcheck="false"></label>
+       <div class="hint" style="margin-top:6px">Free plan: one live stream at a time (a second device falls back to quotes every 5 s), up to 30 symbols. Prices come from the IEX exchange.</div></div>
+     <div style="display:flex;gap:8px;margin-top:10px"><button class="btn pri" id="ksave">Save &amp; connect</button><button class="btn" id="ktest">Test with AAPL</button></div><div id="kres" class="muted" style="margin-top:8px;font-size:12px"></div>
+     <div class="muted" style="font-size:12px;margin-top:6px">Keys stay in this browser only. To set up your phone, download a backup here and restore it there.</div></div>
    <div class="card"><h3>Account</h3><div class="fgrid">
      <label class="f">Starting capital ($)<input id="cap" inputmode="decimal" value="${st.capital}"><span class="hint">Changing this resets the account</span></label>
      <label class="f">Account type<select id="conta"><option value="margem" ${st.conta==='margem'?'selected':''}>Margin (allows shorting)</option><option value="caixa" ${st.conta==='caixa'?'selected':''}>Cash (no leverage)</option></select></label>
@@ -729,8 +770,16 @@ V.ajustes=v=>{const st=S.settings;
     if(cap&&cap!==st.capital){modal(`<h2>Change capital to ${$(cap)}?</h2><div class="subt">This resets the account (positions, orders and trades).</div><div class="acts"><button class="btn" id="no">Cancel</button><button class="btn pri" id="ok">Change &amp; reset</button></div>`,m=>{m.querySelector('#no').onclick=()=>{closeModal();render()};m.querySelector('#ok').onclick=()=>{st.capital=cap;resetAcct();closeModal();render()}});return}
     saveNow();renderKPIs();toast('Settings saved')};
   ['conta','alav','estp','rp','pmd','mtd','mp','az','pdt','com','slp','fh','som','cap'].forEach(id=>g(id).addEventListener('change',upd));
-  g('ksave').onclick=()=>{st.apiKey=g('k').value.trim();saveNow();restOk=null;connectWS();neededSyms().slice(0,5).forEach((s,i)=>setTimeout(()=>fetchQuote(s),i*300));toast(st.apiKey?'Connecting to market data':'API key removed')};
-  g('ktest').onclick=async()=>{const k=g('k').value.trim();const r=g('kres');if(!k){r.textContent='Paste the key first.';return}r.textContent='Testing…';
+  g('prov').onchange=()=>{const a=g('prov').value==='alpaca';g('pa').style.display=a?'block':'none';g('pf').style.display=a?'none':'block';g('kres').textContent=''};
+  g('ksave').onclick=()=>{st.provider=g('prov').value;st.apiKey=g('k').value.trim();st.alpKey=g('ak').value.trim();st.alpSecret=g('as').value.trim();saveNow();restOk=null;connectWS();
+    if(prov()==='alpaca')fetchSnaps(neededSyms());else neededSyms().slice(0,5).forEach((s,i)=>setTimeout(()=>fetchQuote(s),i*300));
+    toast(hasData()?'Connecting to '+PROV_NAME[prov()]:'Market data off','',hasData()?'':'warn')};
+  g('ktest').onclick=async()=>{const r=g('kres');r.textContent='Testing…';
+    if(g('prov').value==='alpaca'){const k=g('ak').value.trim(),sec=g('as').value.trim();if(!k||!sec){r.textContent='Paste the Key ID and the Secret first.';return}
+      try{const x=await fetch('https://data.alpaca.markets/v2/stocks/snapshots?feed=iex&symbols=AAPL',{headers:alpHeaders(k,sec)});if(!x.ok){r.innerHTML=`<span class="down">Failed (HTTP ${x.status}). Check that these are paper keys and both are complete.</span>`;return}
+        const j=await x.json();const a=(j.snapshots||j).AAPL||{};const p=a.latestTrade?.p,pc=a.prevDailyBar?.c;r.innerHTML=`<span class="up">It works.</span> AAPL ${$(p)}${pc?` (${pct((a.dailyBar?.c/pc-1)*100)})`:''} · last IEX trade ${a.latestTrade?dtBR(isoTs(a.latestTrade.t)):'—'}`}catch(e){r.innerHTML='<span class="down">Can’t reach Alpaca.</span>'}
+      return}
+    const k=g('k').value.trim();if(!k){r.textContent='Paste the key first.';return}
     try{const x=await fetch('https://finnhub.io/api/v1/quote?symbol=AAPL&token='+encodeURIComponent(k));if(!x.ok){r.innerHTML=`<span class="down">Failed (HTTP ${x.status}). Check the key.</span>`;return}const j=await x.json();r.innerHTML=`<span class="up">It works.</span> AAPL ${$(j.c)} (${pct(j.dp)}) · quote time ${dtBR(j.t*1000)}`}catch(e){r.innerHTML='<span class="down">Can’t reach Finnhub.</span>'}};
   g('bexp').onclick=()=>download(fileSlug()+'-backup-'+todayNY()+'.json',JSON.stringify(S),'application/json');
   g('bimp').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(d.version!==2||!d.settings)throw 0;S=d;S.settings={...fresh().settings,...S.settings};saveNow();connectWS();render();toast('Backup restored')}catch(x){toast('Invalid file',`This isn’t a ${APP_NAME} backup.`,'down')}};r.readAsText(f)};
