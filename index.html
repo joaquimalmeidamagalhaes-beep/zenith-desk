@@ -276,7 +276,7 @@ details.card summary{cursor:pointer;list-style:none}details.card summary::-webki
 <script>
 'use strict';
 /* ===== Change the app name here (also <title>, <meta apple-mobile-web-app-title> and manifest.webmanifest) ===== */
-const APP_NAME='Zenith Desk',APP_VER='2026.12.14-5';
+const APP_NAME='Zenith Desk',APP_VER='2026.12.14-6';
 document.title=APP_NAME;document.getElementById('brandName').innerHTML=APP_NAME.replace(/^(\S+)\s(.+)$/,'$1<span style="font-weight:400;color:var(--ink2)"> $2</span>');
 const IC={
  trade:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3v4M6 17v4M4 7h4v10H4zM18 3v6M18 15v6M16 9h4v6h-4zM12 6v3M12 15v3M10 9h4v6h-4z"/></svg>',
@@ -854,9 +854,15 @@ if(S.settings.broker==='league')leagueRules();
 /* ---------- company logos (free public images by ticker; initial in a circle as fallback) ---------- */
 const LOGO_BAD=new Set(JSON.parse(localStorage.getItem('zenithdesk.logobad')||'[]'));
 const lgInit=(s,sz)=>{let h=0;for(const ch of s)h=(h*31+ch.charCodeAt(0))%360;return`<span class="lg ini" style="--sz:${sz}px;--h:${h}">${esc(s.slice(0,sz>=24?2:1))}</span>`};
-function logo(s,sz=18){if(!s)return'';if(LOGO_BAD.has(s))return lgInit(s,sz);
+/* tickers reused by a new company: logo by the company's website instead of the ticker */
+const LOGO_DOMAIN={SPCX:'spacex.com'};
+const LOGO_OFF=new Set(JSON.parse(localStorage.getItem('zenithdesk.logooff')||'[]'));
+function logoToggle(s){LOGO_OFF.has(s)?LOGO_OFF.delete(s):LOGO_OFF.add(s);localStorage.setItem('zenithdesk.logooff',JSON.stringify([...LOGO_OFF]));try{render()}catch(e){}}
+function logo(s,sz=18){if(!s)return'';if(LOGO_OFF.has(s))return lgInit(s,sz);const dom=LOGO_DOMAIN[s];
+  if(dom)return`<span class="lg alt" style="--sz:${sz}px"><img src="https://www.google.com/s2/favicons?domain=${dom}&sz=128" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" data-s="${s}" data-sz="${sz}" onerror="lgErr(this)"></span>`;
+  if(LOGO_BAD.has(s))return lgInit(s,sz);
   return`<span class="lg" style="--sz:${sz}px"><img src="https://assets.parqet.com/logos/symbol/${encodeURIComponent(s)}?format=png&size=128" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" data-s="${s}" data-sz="${sz}" onerror="lgErr(this)"></span>`}
-function lgErr(img){const s=img.dataset.s;if(img.src.includes('parqet')){img.parentElement&&img.parentElement.classList.add('alt');img.src='https://financialmodelingprep.com/image-stock/'+encodeURIComponent(s)+'.png';return}
+function lgErr(img){const s=img.dataset.s;if(img.src.includes('google.com')){const w=img.parentElement;if(w)w.outerHTML=lgInit(s,+img.dataset.sz||18);return}if(img.src.includes('parqet')){img.parentElement&&img.parentElement.classList.add('alt');img.src='https://financialmodelingprep.com/image-stock/'+encodeURIComponent(s)+'.png';return}
   LOGO_BAD.add(s);try{localStorage.setItem('zenithdesk.logobad',JSON.stringify([...LOGO_BAD].slice(-3000)))}catch(e){}
   const w=img.parentElement;if(w)w.outerHTML=lgInit(s,+img.dataset.sz||18)}
 
@@ -1502,7 +1508,7 @@ function renderWL(){const el=document.getElementById('wl');if(!el)return;
     r.ondrop=e=>{e.preventDefault();if(!wlDrag||wlDrag===r.dataset.s)return;const w=S.watchlist.filter(x=>x!==wlDrag);w.splice(w.indexOf(r.dataset.s),0,wlDrag);S.watchlist=w;wlDrag=null;save();renderWL()}})}
 let wlDrag=null;
 function wlMenu(s,x,y){document.getElementById('ctxm')?.remove();const i=S.watchlist.indexOf(s),n=S.watchlist.length;const m=document.createElement('div');m.className='ctxm';m.id='ctxm';
-  const items=[['open','Open chart'],['rep','Replace with another stock…'],['hr'],['top','Move to top',i>0],['up','Move up',i>0],['down','Move down',i<n-1],['bot','Move to bottom',i<n-1],['hr'],['alert','Create price alert…'],['hr'],['del','Remove from watchlist']];
+  const items=[['open','Open chart'],['rep','Replace with another stock…'],['hr'],['top','Move to top',i>0],['up','Move up',i>0],['down','Move down',i<n-1],['bot','Move to bottom',i<n-1],['hr'],['alert','Create price alert…'],['logo',LOGO_OFF.has(s)?'Show the logo again':'Wrong logo? Use initials'],['hr'],['del','Remove from watchlist']];
   m.innerHTML=`<div class="h">${s}</div>`+items.map(([k,l,on])=>k==='hr'?'<hr>':on===false?'':`<button data-k="${k}" class="${k==='del'?'dn':''}">${l}</button>`).join('');
   document.body.appendChild(m);const r=m.getBoundingClientRect();m.style.left=Math.max(6,Math.min(x,innerWidth-r.width-6))+'px';m.style.top=Math.max(6,Math.min(y,innerHeight-r.height-6))+'px';
   const close=()=>{m.remove();document.removeEventListener('mousedown',out,true)};const out=e=>{if(!m.contains(e.target))close()};setTimeout(()=>document.addEventListener('mousedown',out,true),0);
@@ -1511,6 +1517,7 @@ function wlMenu(s,x,y){document.getElementById('ctxm')?.remove();const i=S.watch
       case'rep':return libPicker('',x2=>{if(x2===s)return;const w2=S.watchlist.slice();const j=w2.indexOf(s);if(w2.includes(x2))w2.splice(j,1);else w2[j]=x2;S.watchlist=w2;if(S.sel===s)selectSym(x2);save();syncSubs();fetchQuote(x2);renderWL();if(route()==='operar')V.operar(document.getElementById('view'));toast(`${s} replaced by ${x2}`)},'Replace '+s);
       case'top':w.unshift(s);break;case'bot':w.push(s);break;case'up':w.splice(Math.max(0,i-1),0,s);break;case'down':w.splice(Math.min(n-1,i+1),0,s);break;
       case'alert':return addAlert(s);
+      case'logo':return logoToggle(s);
       case'del':S.watchlist=w;save();syncSubs();renderWL();toast(s+' removed','',null);return}
     S.watchlist=w;save();renderWL()})}
 function renderQHead(){const el=document.getElementById('qh');if(!el)return;const s=S.sel,q=Q[s]||{};const pos=S.positions[s];const l=q.last??pos?.avg;
