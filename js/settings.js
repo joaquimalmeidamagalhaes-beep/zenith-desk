@@ -2,6 +2,7 @@
 /* ---------- AJUSTES ---------- */
 V.ajustes=v=>{const st=S.settings;
   v.innerHTML=`<div class="page"><h1>Settings</h1><div class="subt">Everything is saved in this browser, on this device.</div>
+  <div class="card langcard"><h3>Language / Idioma</h3>${langPick()}</div>
   <div class="grid g2">
    <div class="card"><h3>Market data</h3>
      <p class="ink2" style="margin-top:0">Real-time prices come from your free Alpaca paper account. The easy way: one click, no keys to copy.</p>

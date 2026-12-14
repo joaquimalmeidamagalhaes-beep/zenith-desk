@@ -8,7 +8,8 @@ const modeSw=()=>`<span class="modesw" role="group" aria-label="Ticket mode"><bu
 function bindModeSw(el){el.querySelectorAll('[data-mode]').forEach(b=>b.onclick=e=>{e.preventDefault();if(b.dataset.mode!==uiMode())setUiMode(b.dataset.mode)})}
 
 /* company name from the stock library, without the legal suffixes */
-function coName(s){const a=ASSETS&&ASSETS.find(x=>x[0]===s);if(!a||!a[1])return s;
+const CO_FALLBACK={AAPL:'Apple',NVDA:'Nvidia',TSLA:'Tesla',AMZN:'Amazon',MSFT:'Microsoft',GOOGL:'Google',META:'Meta',KO:'Coca-Cola',NKE:'Nike',DIS:'Disney',AMD:'AMD',AVGO:'Broadcom',MU:'Micron',COST:'Costco',NFLX:'Netflix',SPY:'S&P 500 ETF',QQQ:'Nasdaq-100 ETF'};
+function coName(s){const a=ASSETS&&ASSETS.find(x=>x[0]===s);if(!a||!a[1])return CO_FALLBACK[s]||s;
   const n=String(a[1]).replace(/\s*(Class [A-C] )?(Common Stock|Ordinary Shares|Common Shares|American Depositary Shares.*|ETF Trust|Trust|Series 1)\b.*$/i,'').replace(/,?\s+(Inc\.?|Corporation|Corp\.?|Co\.?|Ltd\.?|Plc|N\.V\.|S\.A\.|Holdings?)$/i,'').trim();
   return n.length>26?s:n||s}
 

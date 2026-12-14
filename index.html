@@ -9,7 +9,13 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Zenith Desk">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preconnect" href="https://wctjdtimtgvazxwrmlzy.supabase.co" crossorigin>
 <link rel="manifest" href="manifest.webmanifest">
+<!-- loading screen: shown before any CSS/JS arrives, removed by js/main.js after the first render -->
+<style>#boot{position:fixed;inset:0;z-index:999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#0a0e13;color:#e6edf5;font:700 20px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;letter-spacing:-.01em;transition:opacity .3s;animation:bootout .3s 10s forwards}
+#boot img{width:76px;height:76px;border-radius:18px;box-shadow:0 10px 40px rgba(47,209,143,.18)}#boot i{width:26px;height:26px;margin-top:6px;border:3px solid #1f2933;border-top-color:#5aa6ff;border-radius:50%;animation:bootspin .8s linear infinite}
+#boot.off{opacity:0;pointer-events:none}@keyframes bootspin{to{transform:rotate(360deg)}}@keyframes bootout{to{opacity:0;visibility:hidden}}</style>
 <link rel="apple-touch-icon" href="icon-maskable-512.png">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <!-- styles: see CLAUDE.md for what lives where -->
@@ -20,6 +26,7 @@
 <link rel="stylesheet" href="css/profile.css">
 </head>
 <body>
+<div id="boot"><img src="icon-192.png" alt=""><span>Zenith Desk</span><i></i></div>
 <div class="shell">
   <nav class="rail" id="rail"></nav>
   <header class="top">
@@ -39,40 +46,43 @@
 <div class="scrim" id="scrim"><div class="modal" id="modal"></div></div>
 <div class="toasts" id="toasts"></div>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <!-- app code: classic scripts sharing globals, loaded in this order (see CLAUDE.md) -->
-<script src="js/core.js"></script>
-<script src="js/market.js"></script>
-<script src="js/orders.js"></script>
-<script src="js/alpaca.js"></script>
-<script src="js/cloud.js"></script>
-<script src="js/league.js"></script>
-<script src="js/league-social.js"></script>
-<script src="js/logos.js"></script>
-<script src="js/avatar.js"></script>
-<script src="js/ranks.js"></script>
-<script src="js/replay.js"></script>
-<script src="js/review.js"></script>
-<script src="js/tour.js"></script>
-<script src="js/shop.js"></script>
-<script src="js/profile.js"></script>
-<script src="js/social.js"></script>
-<script src="js/bots.js"></script>
-<script src="js/library.js"></script>
-<script src="js/nav.js"></script>
-<script src="js/trade.js"></script>
-<script src="js/chart.js"></script>
-<script src="js/ticket.js"></script>
-<script src="js/alpaca-oauth.js"></script>
-<script src="js/trade-tools.js"></script>
-<script src="js/scanner.js"></script>
-<script src="js/trade-panel.js"></script>
-<script src="js/journal.js"></script>
-<script src="js/settings.js"></script>
-<script src="js/simple.js"></script>
-<script src="js/quests.js"></script>
-<script src="js/push.js"></script>
-<script src="js/plus.js"></script>
-<script src="js/main.js"></script>
+<script defer src="js/core.js"></script>
+<script defer src="js/i18n.js"></script>
+<script defer src="js/market.js"></script>
+<script defer src="js/orders.js"></script>
+<script defer src="js/alpaca.js"></script>
+<script defer src="js/cloud.js"></script>
+<script defer src="js/league.js"></script>
+<script defer src="js/league-social.js"></script>
+<script defer src="js/invite.js"></script>
+<script defer src="js/logos.js"></script>
+<script defer src="js/avatar.js"></script>
+<script defer src="js/ranks.js"></script>
+<script defer src="js/replay.js"></script>
+<script defer src="js/review.js"></script>
+<script defer src="js/tour.js"></script>
+<script defer src="js/shop.js"></script>
+<script defer src="js/profile.js"></script>
+<script defer src="js/social.js"></script>
+<script defer src="js/bots.js"></script>
+<script defer src="js/library.js"></script>
+<script defer src="js/nav.js"></script>
+<script defer src="js/trade.js"></script>
+<script defer src="js/chart.js"></script>
+<script defer src="js/ticket.js"></script>
+<script defer src="js/alpaca-oauth.js"></script>
+<script defer src="js/trade-tools.js"></script>
+<script defer src="js/scanner.js"></script>
+<script defer src="js/trade-panel.js"></script>
+<script defer src="js/journal.js"></script>
+<script defer src="js/settings.js"></script>
+<script defer src="js/simple.js"></script>
+<script defer src="js/quests.js"></script>
+<script defer src="js/start.js"></script>
+<script defer src="js/push.js"></script>
+<script defer src="js/plus.js"></script>
+<script defer src="js/main.js"></script>
 </body>
 </html>

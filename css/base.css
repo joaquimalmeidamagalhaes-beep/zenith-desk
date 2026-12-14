@@ -179,3 +179,9 @@ tbody tr:hover{background:rgba(255,255,255,.018)}
 @media (max-width:1180px){.trade{grid-template-columns:200px 1fr 280px}.kpis .k-opt{display:none}.g6{grid-template-columns:repeat(3,1fr)}}
 .hstrip{display:contents}.wlchips,.tbar,.shx,.shbd,.mcards{display:none}
 .msh h2{margin:0 0 12px}.mgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.mgrid a{display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 6px;border:1px solid var(--line);border-radius:12px;background:var(--bg2);color:var(--ink2);font-size:12px;text-align:center;text-decoration:none}.mgrid a.on{border-color:var(--acc);color:var(--acc)}.mgrid svg{width:22px;height:22px}
+/* language switch (js/i18n.js) */
+.langpick{display:inline-flex;gap:4px;padding:3px;border:1px solid var(--line);border-radius:999px;background:var(--bg2,rgba(255,255,255,.03))}
+.langpick button{border:0;background:none;color:var(--ink2);font:inherit;font-size:12.5px;padding:5px 12px;border-radius:999px;cursor:pointer}
+.langpick button.on{background:var(--acc-bg);color:var(--acc);font-weight:600}
+.langcard{margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.langcard h3{margin:0}
+.login .langpick{display:flex;width:max-content;margin:0 auto 12px}

@@ -2,23 +2,23 @@
 /* ---------- navegação ---------- */
 const route=()=>(location.hash.slice(1)||'operar').split('/')[0];
 let curView=null;
-function renderRail(){const r=route();document.getElementById('rail').innerHTML=`<div class="logo">${IC.logo}</div>`+ROUTES.map(([k,l,i])=>`<a href="#${k}" class="${r===k?'on':''}" data-tip="${l}">${i}</a>`).join('');
-  const more=!MNAV.includes(r);document.getElementById('mnav').innerHTML=MNAV.map(k=>{const[,l,i]=ROUTES.find(x=>x[0]===k);return`<a href="#${k}" class="${r===k?'on':''}">${i}<span>${MNAV_L[k]||l}</span></a>`}).join('')+`<a href="#" class="${more?'on':''}" id="mmore">${IC.more}<span>${more?(MNAV_L[r]||ROUTES.find(x=>x[0]===r)?.[1]||'More'):'More'}</span></a>`;
+function renderRail(){const r=route();document.getElementById('rail').innerHTML=`<div class="logo">${IC.logo}</div>`+ROUTES.filter(x=>navOk(x[0])).map(([k,l,i])=>`<a href="#${k}" class="${r===k?'on':''}" data-tip="${l}">${i}</a>`).join('');
+  const MN=mnav(),more=!MN.includes(r);document.getElementById('mnav').innerHTML=MN.map(k=>{const[,l,i]=ROUTES.find(x=>x[0]===k);return`<a href="#${k}" class="${r===k?'on':''}">${i}<span>${MNAV_L[k]||l}</span></a>`}).join('')+`<a href="#" class="${more?'on':''}" id="mmore">${IC.more}<span>${more?(MNAV_L[r]||ROUTES.find(x=>x[0]===r)?.[1]||'More'):'More'}</span></a>`;
   document.getElementById('mmore').onclick=e=>{e.preventDefault();moreSheet()}}
-const MNAV=['operar','diario','scanner','liga'],MNAV_L={operar:'Trade',diario:'Journal',relatorios:'Reports',biblioteca:'Library',ordens:'Orders',replay:'Replay',loja:'Shop',plus:'Zenith+',ajustes:'Settings'};
+const MNAV=['operar','diario','scanner','liga'],mnav=()=>{const st=stage();return st===0?['operar','liga','loja','perfil']:st===1?['operar','diario','liga','loja']:MNAV},MNAV_L={operar:'Trade',diario:'Journal',relatorios:'Reports',biblioteca:'Library',ordens:'Orders',replay:'Replay',loja:'Shop',plus:'Zenith+',ajustes:'Settings'};
 const touchOpts=()=>matchMedia('(pointer:coarse)').matches?{handleScroll:{vertTouchDrag:false,horzTouchDrag:true,mouseWheel:true,pressedMouseMove:true}}:{};
 const isPhone=()=>matchMedia('(max-width:900px)').matches;
-function moreSheet(){const r=route();modal(`<div class="msh"><h2>More</h2><div class="mgrid">${ROUTES.filter(x=>!MNAV.includes(x[0])).map(([k,l,i])=>`<a href="#${k}" class="${r===k?'on':''}">${i}<span>${l}</span></a>`).join('')}</div></div>`,m=>m.querySelectorAll('a').forEach(a=>a.onclick=()=>closeModal()))}
+function moreSheet(){const r=route(),MN=mnav();modal(`<div class="msh"><h2>More</h2><div class="mgrid">${ROUTES.filter(x=>!MN.includes(x[0])&&navOk(x[0])).map(([k,l,i])=>`<a href="#${k}" class="${r===k?'on':''}">${i}<span>${l}</span></a>`).join('')}</div>${stage()<9?'<div class="msh-more"><span class="muted">More screens appear as you trade.</span><button class="btn sm" onclick="showAll(true)">Show every screen</button></div>':localStorage.getItem(FULL_KEY)==='1'&&uiMode()==='simple'?'<div class="msh-more"><button class="btn sm ghost" onclick="showAll(false)">Show fewer screens (beginner)</button></div>':''}</div>`,m=>m.querySelectorAll('a').forEach(a=>a.onclick=()=>closeModal()))}
 /* phone sheets (order ticket, watchlist) */
 function sheet(k){document.body.classList.remove('sh-ticket','sh-wl');if(k)document.body.classList.add('sh-'+k);document.getElementById('shbd').classList.toggle('on',!!k)}
 function openTicket(side){if(side&&tk.side!==side){tk.side=side;buildTicket()}sheet('ticket')}
 function renderMe(){const el=document.getElementById('mechip');if(!el)return;if(!sb){el.style.display='none';return}
   if(!ME||!PROFILE){el.href='#perfil';el.innerHTML=`<span class="av ph" style="width:30px;height:30px">${IC.user}</span><span class="nm">Sign in</span>`;el.onclick=e=>{if(!ME){e.preventDefault();showLogin()}};return}
   el.onclick=null;el.title='Your profile';fetchLevels([ME.id]);renderBell();el.innerHTML=avatarLv(PROFILE.avatar,ME.id,32)+`<span class="nm">${esc(PROFILE.username)}${creatorTag(ME.id)}${rkBadge(ME.id,14)}</span>`}
-function render(){simRules();renderRail();renderMkt();renderFeed();renderKPIs();renderMe();renderQBtn();curView=V[route()]?route():'operar';V[curView](document.getElementById('view'))}
+function render(){simRules();document.body.classList.toggle('stage0',stage()===0);document.body.classList.toggle('simple',uiMode()==='simple');unlockCheck();renderRail();renderMkt();renderFeed();renderKPIs();renderMe();renderQBtn();curView=V[route()]?route():'operar';V[curView](document.getElementById('view'))}
 window.addEventListener('hashchange',()=>{sheet();render()});
 let uiPending=false;const uiSyms=new Set();
-function scheduleUI(s){if(s)uiSyms.add(s);if(uiPending)return;uiPending=true;requestAnimationFrame(()=>{uiPending=false;renderKPIs();if(curView==='operar'){renderWL();renderQHead();renderBottom();updTicket()}uiSyms.clear()})}
+function scheduleUI(s){if(s)uiSyms.add(s);if(uiPending)return;uiPending=true;requestAnimationFrame(()=>{uiPending=false;renderKPIs();if(curView==='operar'){renderWL();renderQHead();renderBottom();updTicket();stTick()}uiSyms.clear()})}
 function renderMkt(){const s=session();const e=document.getElementById('mkt');e.className='pill '+(s.k==='open'?'up':s.k==='closed'?'':'warn');e.lastElementChild.textContent=`${s.t} · ET ${ny().hh.slice(0,5)}`}
 function renderFeed(){const e=document.getElementById('feed');let t,c='';
   if(!hasData()){t='No live data';c='warn'}

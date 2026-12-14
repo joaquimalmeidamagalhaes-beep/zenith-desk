@@ -1,6 +1,6 @@
 # Zenith Desk: map for Claude
 
-Paper-trading web app (English UI). Static site on GitHub Pages from `main`, no build step.
+Paper-trading web app (UI written in English, shown in Portuguese or English via `js/i18n.js`). Static site on GitHub Pages from `main`, no build step.
 **Read this map first, then open only the files you need.** Find a function with
 `grep -n "function NAME\|NAME=" js/*.js`. Do not read all of `js/` to make a small change.
 
@@ -13,6 +13,8 @@ Paper-trading web app (English UI). Static site on GitHub Pages from `main`, no 
   **before** it. Start-up code lives in `js/main.js`, which loads last.
 - No `import`/`export`, no bundler. To add a file: create it, add a `<script src>` in the right
   place in `index.html`, and add it to `FILES` in `sw.js`.
+- Every `<script>` has `defer` (the `#boot` loading screen in `index.html` paints first; `main.js` removes it). Code that must
+  wait for all files, like auth callbacks in `cloud.js`, uses `afterLoad(f)` (runs after DOMContentLoaded).
 - External libraries from jsdelivr: supabase-js@2 (script tag), lightweight-charts@4.2.0 (loaded on
   demand in `chart.js`).
 
@@ -20,10 +22,12 @@ Paper-trading web app (English UI). Static site on GitHub Pages from `main`, no 
 | File | What is in it |
 |---|---|
 | `js/core.js` | `APP_NAME`, `APP_VER`, Beta badge, icons `IC`, `ROUTES`, state `S` + `saveNow`/localStorage keys, formatters (`$`, `pct`, `esc`, `num`), NY time and market session, `toast`, `modal` |
+| `js/i18n.js` | Language (English / Português): `LANG`, `setLang`, `langPick()`; dictionary `PT` (exact text) + `PT_RX` (patterns), applied to every text node by a MutationObserver. New UI text: write it in English and add its Portuguese to `PT`. Wrap user text in `.notr`; canvas text uses `tr()`. Loads right after core.js |
 | `js/market.js` | Market data: Finnhub / Alpaca quotes, WebSocket `connectWS`, `applyQuote`, `onTick`, $500 equity floor |
 | `js/orders.js` | Simulator: `acct`, `validate`, `submit`, `processOrders`, `fill`, `cancelOrder`, `flatten`, risk checks, alerts |
 | `js/alpaca.js` | Alpaca paper broker: `alpReq`, submit/cancel/replace, `alpSync` every 4 s, `switchBroker` |
 | `js/cloud.js` | Supabase client `sb`, login screen, `ME`, state sync (`cloudPush`/`cloudPull`), `loadProfile`, `onSession` |
+| `js/invite.js` | Invite links `?join=CODE&by=<uid>` (`inviteLink`, `inviteShare`, pending invite in `zenithdesk.invite`, `inviteTry` after sign-in calls `join_by_invite`), invite card `inviteCard`, 2-tap league `quickLeague` |
 | `js/league.js` | League tab: private and public leagues, `leagueLoad`, `leaguePost`, `viewLiga`, rank card |
 | `js/league-social.js` | Season podium, league chat & lounge, shareable trade card image |
 | `js/logos.js` | Company logos by ticker (`LOGO_DOMAIN` overrides) |
@@ -49,6 +53,7 @@ Paper-trading web app (English UI). Static site on GitHub Pages from `main`, no 
 | `js/settings.js` | Settings `V.ajustes`, simulator fixed rules `simRules`, reset, backup |
 | `js/simple.js` | Beginner mode: `uiMode`/`setUiMode` (`zenithdesk.ui`), simple ticket `buildSimple`/`updSimple`/`sendSimple`, company names `coName`, one-line term hints `GLOSS` + `term(key,label)` |
 | `js/quests.js` | First-week missions `QUESTS` (ids/XP must match `quest_xp()` in migration 12), `questsCheck` (runs on every save), header button `#qbtn`, daily box `dailyCheck`/`dailyModal`, streak `STREAK` |
+| `js/start.js` | Beginner first screen and unlocking screens: `stage()` (0 = no closed trade → starter screen `V_start` with money, next mission, company chips and the simple ticket; 1 = journal/reports; 9 = all), `navOk(route)`, `showAll` (`zenithdesk.full`), `unlockCheck` toast. Only in Simple mode |
 | `js/push.js` | Web push: `VAPID_PUBLIC`, `pushOn`/`pushOff`/`pushTest`, Settings card `pushCard`, prompt `pushPromptHTML` (server side: `supabase/functions/push`, `supabase/PUSH-SETUP.md`) |
 | `js/plus.js` | Zenith+ (free for all during the beta): `hasPlus`, `plusLoad`/`plusFetch`, badges `plusTag`/`founderTag` (shown via `creatorTag`), page `V.plus`, Reports patterns `plusInsights`, replay `plusScenarios`, trade-card brand `cardBrand`, frame `PLUS_FRAME` (14). Loads just before main.js |
 | `js/main.js` | Start-up: first render, WebSocket, service worker |
@@ -90,5 +95,6 @@ Other files: `sw.js` (offline cache, network-first), `manifest.webmanifest`, ico
 (daily box/streak, first-week missions, push subscriptions and jobs; renames the previous `xp_parts` to `xp_parts_core`,
 so a later XP change edits `xp_parts_core`)., `-13-owner-earns-items`
 (the owner owns only earned/bought items plus the creator-exclusive ones; no automatic badges), `-14-zenith-plus`
-(Zenith+ switch: `select plus_set_beta(true|false)`; off = only `plus_subs` keep Plus and the Beta Founder cutoff is fixed; weekly box, monthly item, Zenith+ frame).
+(Zenith+ switch: `select plus_set_beta(true|false)`; off = only `plus_subs` keep Plus and the Beta Founder cutoff is fixed; weekly box, monthly item, Zenith+ frame), `-17-invites`
+(invite links: `invites` table, `join_by_invite`, `my_invites`; redefines the `xp_parts` wrapper from migration 12 to add 'invite'; numbers 15 and 16 are taken by other branches).
 New schema changes go in a new numbered `migration-N-*.sql`; add it to this list.
