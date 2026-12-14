@@ -92,6 +92,7 @@ input[type=checkbox]{width:auto;accent-color:var(--acc)}
 label.f{display:flex;flex-direction:column;gap:4px;font-size:11.5px;color:var(--ink2);font-weight:550}
 .f2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .inrow{display:flex;gap:6px}
+.aconn{display:flex;gap:10px;align-items:center}.aconn.ok{border:1px solid rgba(47,209,143,.45);background:rgba(47,209,143,.06);border-radius:10px;padding:10px 12px}.aconn .ai{width:28px;height:28px;border-radius:50%;background:var(--up);color:#06110b;display:grid;place-items:center;font-weight:800}
 .pchk{border:1px solid var(--line2);border-radius:10px;padding:8px 10px;display:flex;flex-direction:column;gap:4px;background:rgba(244,191,79,.05)}.pchk.ok{border-color:rgba(47,209,143,.5);background:rgba(47,209,143,.06)}
 .pchk .ph{display:flex;justify-content:space-between;font-size:12px;color:var(--ink2);margin-bottom:2px}.pchk .pi{display:flex;gap:8px;align-items:flex-start;font-size:12.5px;color:var(--ink2);cursor:pointer;padding:3px 0;user-select:none}.pchk .pi.auto{cursor:default}
 .pchk .bx{flex:none;width:16px;height:16px;border:1.5px solid var(--line2);border-radius:4px;display:grid;place-items:center;font-size:11px;font-weight:800;color:#06110b;margin-top:1px}.pchk .pi.on .bx{background:var(--up);border-color:var(--up)}.pchk .pi.on{color:var(--ink)}.pchk i{font-style:normal;font-size:10px;color:var(--ink3);border:1px solid var(--line2);border-radius:4px;padding:0 4px;margin-left:2px}
@@ -276,7 +277,7 @@ details.card summary{cursor:pointer;list-style:none}details.card summary::-webki
 <script>
 'use strict';
 /* ===== Change the app name here (also <title>, <meta apple-mobile-web-app-title> and manifest.webmanifest) ===== */
-const APP_NAME='Zenith Desk',APP_VER='2026.12.14-6';
+const APP_NAME='Zenith Desk',APP_VER='2026.12.14-7';
 document.title=APP_NAME;document.getElementById('brandName').innerHTML=APP_NAME.replace(/^(\S+)\s(.+)$/,'$1<span style="font-weight:400;color:var(--ink2)"> $2</span>');
 const IC={
  trade:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3v4M6 17v4M4 7h4v10H4zM18 3v6M18 15v6M16 9h4v6h-4zM12 6v3M12 15v3M10 9h4v6h-4z"/></svg>',
@@ -300,7 +301,7 @@ const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slic
 function fresh(){return{
   version:2,createdAt:Date.now(),
   settings:{capital:10000,conta:'margem',alavancagem:2,comissao:0,slippage:0.01,riscoPct:1,perdaMaxDia:200,maxTradesDia:10,maxPos:5,
-    apiKey:'',provider:'finnhub',alpKey:'',alpSecret:'',broker:'sim',foraHorario:false,autoZerar:true,pdtAntigo:false,som:true,estiloPadrao:'day',chk:{on:true,items:['The trend is on my side (daily and intraday)','I know my setup and why I am entering now']}},
+    apiKey:'',provider:'finnhub',alpKey:'',alpSecret:'',alpTok:'',broker:'sim',foraHorario:false,autoZerar:true,pdtAntigo:false,som:true,estiloPadrao:'day',chk:{on:true,items:['The trend is on my side (daily and intraday)','I know my setup and why I am entering now']}},
   cash:10000,positions:{},orders:[],fills:[],trades:[],alerts:[],
   watchlist:['SPY','QQQ','AAPL','NVDA','TSLA','AMD','MSFT','AVGO','MU','COST'],
   sel:'SPY',days:{},lastQuotes:{}
@@ -353,8 +354,9 @@ Object.entries(S.lastQuotes||{}).forEach(([k,v])=>Q[k]={...v,src:'cache'});
 let WS=null,wsState='off',wsSubs=new Set(),wsRetry=0,restOk=null,wsErr='',dataErr='';
 const prov=()=>S.settings.provider==='alpaca'?'alpaca':'finnhub';
 const PROV_NAME={finnhub:'Finnhub',alpaca:'Alpaca (IEX)'};
-const hasData=()=>prov()==='alpaca'?!!(S.settings.alpKey&&S.settings.alpSecret):!!S.settings.apiKey;
-const alpHeaders=(k=S.settings.alpKey,sec=S.settings.alpSecret)=>({'APCA-API-KEY-ID':k,'APCA-API-SECRET-KEY':sec});
+const alpOk=()=>!!(S.settings.alpTok||(S.settings.alpKey&&S.settings.alpSecret));
+const hasData=()=>prov()==='alpaca'?alpOk():!!S.settings.apiKey;
+const alpHeaders=(k,sec)=>{if(k==null&&S.settings.alpTok)return{Authorization:'Bearer '+S.settings.alpTok};return{'APCA-API-KEY-ID':k??S.settings.alpKey,'APCA-API-SECRET-KEY':sec??S.settings.alpSecret}};
 const isoTs=t=>Date.parse(String(t).replace(/(\.\d{3})\d+/,'$1'));
 function neededSyms(){return[...new Set([S.sel,...Object.keys(S.positions),...S.orders.filter(o=>o.status==='aberta'||o.status==='pendente').map(o=>o.sym),...S.alerts.filter(a=>a.on).map(a=>a.sym),...S.watchlist])].filter(Boolean).slice(0,prov()==='alpaca'?30:45)}
 function connectWS(){
@@ -364,7 +366,7 @@ function connectWS(){
   wsState='connecting';renderFeed();
   const alp=prov()==='alpaca';
   let me;try{me=WS=new WebSocket(alp?'wss://stream.data.alpaca.markets/v2/iex':'wss://ws.finnhub.io?token='+encodeURIComponent(S.settings.apiKey))}catch(e){wsState='error';renderFeed();return}
-  me.onopen=()=>{if(alp)me.send(JSON.stringify({action:'auth',key:S.settings.alpKey,secret:S.settings.alpSecret}));else{wsState='on';wsRetry=0;syncSubs();renderFeed()}};
+  me.onopen=()=>{if(alp)me.send(JSON.stringify(S.settings.alpTok?{action:'auth',key:'oauth',secret:S.settings.alpTok}:{action:'auth',key:S.settings.alpKey,secret:S.settings.alpSecret}));else{wsState='on';wsRetry=0;syncSubs();renderFeed()}};
   me.onmessage=ev=>{let m;try{m=JSON.parse(ev.data)}catch(e){return}
     if(alp){const last={};(Array.isArray(m)?m:[m]).forEach(x=>{
         if(x.T==='success'&&x.msg==='authenticated'){wsState='on';wsRetry=0;restOk=true;syncSubs();renderFeed()}
@@ -630,7 +632,7 @@ function alpMapOrders(list){const A=alpState(),out=[];
       tif:x.time_in_force==='gtc'?'gtc':'dia',estilo:m.estilo,tag:m.tag,parent:par?par.id:undefined,reduceOnly:!!par||!!m.exit})};
   list.forEach(x=>{one(x,null);(x.legs||[]).forEach(l=>one(l,x))});return out}
 let alpBusy=false;
-async function alpSync(){if(!isAlp()||alpBusy||!S.settings.alpKey||!S.settings.alpSecret)return;alpBusy=true;const A=alpState();
+async function alpSync(){if(!isAlp()||alpBusy||!alpOk())return;alpBusy=true;const A=alpState();
   try{
     if(!A.seeded){const ps=await alpReq('/positions');ps.forEach(x=>{const q=Math.abs(+x.qty)*(x.side==='short'?-1:1);A.jpos[x.symbol]={qty:q,avg:+x.avg_entry_price,openTs:Date.now()};
         if(!S.trades.find(t=>t.sym===x.symbol&&!t.closeTs)){const t=newTrade(x.symbol,q>0?'long':'short',S.settings.estiloPadrao);t.inQty=Math.abs(q);t.inVal=Math.abs(q)*+x.avg_entry_price;t.maxQty=Math.abs(q);t.setup='Imported position'}});A.seeded=true}
@@ -686,7 +688,7 @@ const SB_URL='https://wctjdtimtgvazxwrmlzy.supabase.co',SB_KEY='sb_publishable_u
 const sb=(()=>{try{return window.supabase?window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}}):null}catch(e){return null}})();
 let ME=null,PROFILE=null,cloudAt=0,cloudT=null,cloudDirty=false,cloudReady=false;
 const MODES=['sim','alpaca','league'];
-const stripSecrets=d=>({...d,lastQuotes:{},settings:{...d.settings,apiKey:'',alpKey:'',alpSecret:''}});
+const stripSecrets=d=>({...d,lastQuotes:{},settings:{...d.settings,apiKey:'',alpKey:'',alpSecret:'',alpTok:''}});
 function cloudQueue(){if(!ME||!cloudReady)return;cloudDirty=true;if(cloudT)return;cloudT=setTimeout(()=>{cloudT=null;cloudPush()},8000)}
 async function cloudPush(force){if(!ME||!cloudReady||(!cloudDirty&&!force))return;cloudDirty=false;
   S.updatedAt=Date.now();try{localStorage.setItem(keyFor(S.settings.broker),JSON.stringify(S))}catch(e){}
@@ -698,7 +700,7 @@ async function cloudPull(){if(!ME)return;const {data,error}=await sb.from('user_
     let loc=null;try{loc=JSON.parse(localStorage.getItem(keyFor(row.mode)))}catch(e){}
     if(loc&&(loc.updatedAt||0)>=(row.data.updatedAt||0))continue;
     const keep=loc?.settings||(row.mode===S.settings.broker?S.settings:{});
-    const merged={...row.data,lastQuotes:loc?.lastQuotes||{},settings:{...row.data.settings,apiKey:keep.apiKey||S.settings.apiKey||'',alpKey:keep.alpKey||S.settings.alpKey||'',alpSecret:keep.alpSecret||S.settings.alpSecret||'',provider:keep.provider||S.settings.provider||row.data.settings.provider,broker:row.mode}};
+    const merged={...row.data,lastQuotes:loc?.lastQuotes||{},settings:{...row.data.settings,apiKey:keep.apiKey||S.settings.apiKey||'',alpKey:keep.alpKey||S.settings.alpKey||'',alpSecret:keep.alpSecret||S.settings.alpSecret||'',alpTok:keep.alpTok||S.settings.alpTok||'',provider:keep.provider||S.settings.provider||row.data.settings.provider,broker:row.mode}};
     localStorage.setItem(keyFor(row.mode),JSON.stringify(merged));
     if(row.mode===S.settings.broker){S=merged;S.settings={...fresh().settings,...S.settings};changed=true}}
   cloudReady=true;cloudAt=Date.now();
@@ -748,7 +750,7 @@ async function onSession(session){const was=ME&&ME.id;ME=session?session.user:nu
   if(!ME){PROFILE=null;cloudReady=false;OWNED=new Set();IS_ADMIN=false;NT=null;CHAL=null;try{renderMe();renderBell()}catch(e){}return}
   document.getElementById('login')?.remove();
   if(was===ME.id)return;
-  await loadProfile();await cloudPull();if(S.settings.broker==='league')leaguePost();render();setTimeout(()=>{if(PROFILE&&!document.getElementById('scrim')?.classList.contains('on'))showTour()},600);setTimeout(socialTick,2500)}
+  await loadProfile();await cloudPull();if(S.settings.broker==='league')leaguePost();render();setTimeout(()=>{if(PROFILE&&!document.getElementById('scrim')?.classList.contains('on'))showTour()},600);setTimeout(socialTick,2500);alpFinish()}
 if(sb){
   sb.auth.onAuthStateChange((ev,session)=>{
     if(ev==='PASSWORD_RECOVERY')setTimeout(()=>modal(`<h2>Set a new password</h2><label class="f">New password<input name="p" type="password" autocomplete="new-password"></label><div class="acts"><button class="btn pri" id="ok">Save</button></div>`,m=>m.querySelector('#ok').onclick=async()=>{const p=val(m,'p');if(p.length<8)return toast('At least 8 characters','','down');const {error}=await sb.auth.updateUser({password:p});if(error)return toast('Could not save',error.message,'down');closeModal();toast('Password updated')}),300);
@@ -1040,7 +1042,7 @@ function lastSessionDay(){let t=Date.now()-(nyT(Date.now())%86400<57900?864e5:0)
 const rpBar=()=>RP.bars[RP.i];
 function rpEq(){const a=rpAcct(),b=rpBar();let u=0;if(RP.pos&&b)u=(b.c-RP.pos.entry)*RP.pos.qty*(RP.pos.dir==='long'?1:-1);return{eq:a.cash+u,u}}
 async function rpLoad(){if(RP.busy)return;const sy=sym(document.getElementById('rps')?.value||RP.sym),date=document.getElementById('rpd')?.value||RP.date,tf=document.getElementById('rptf')?.value||RP.tf;
-  if(!sy||!date)return;if(!S.settings.alpKey||!S.settings.alpSecret){RP.status='need';return rpUI()}
+  if(!sy||!date)return;if(!alpOk()){RP.status='need';return rpUI()}
   rpStop();RP.busy=true;RP.sym=sy;RP.date=date;RP.tf=tf;localStorage.setItem('zenithdesk.rpSym',sy);RP.status=`Loading ${sy} · ${date}…`;rpUI();
   try{let bars=[],tok=null;for(let k=0;k<4;k++){const r=await fetch(`https://data.alpaca.markets/v2/stocks/${encodeURIComponent(sy)}/bars?timeframe=${tf}Min&feed=iex&adjustment=split&limit=10000&sort=asc&start=${new Date(etMs(date,9,30)).toISOString()}&end=${new Date(etMs(date,16,0)).toISOString()}${tok?'&page_token='+tok:''}`,{headers:alpHeaders()});
       if(!r.ok)throw new Error(r.status===403||r.status===401?'Alpaca refused the keys':'Alpaca error '+r.status);const j=await r.json();bars=bars.concat(j.bars||[]);tok=j.next_page_token;if(!tok)break}
@@ -1124,7 +1126,7 @@ function planChecks(t){const C=[],st=S.settings;
   if(t.alvoPlan){const hit=t.dir==='long'?t.outAvg>=t.alvoPlan-0.01:t.outAvg<=t.alvoPlan+0.01;C.push([hit?1:null,hit?'Exited at the target':t.net>0?'Took profit before the target':'The target was not reached'])}
   return C}
 const planScore=t=>{const c=planChecks(t).filter(x=>x[0]!==null);return[c.filter(x=>x[0]).length,c.length]};
-async function tradeBars(t){if(!S.settings.alpKey||!S.settings.alpSecret)return null;const end=Math.min(Date.now()-16*6e4,t.closeTs+40*6e4);
+async function tradeBars(t){if(!alpOk())return null;const end=Math.min(Date.now()-16*6e4,t.closeTs+40*6e4);
   const r=await fetch(`https://data.alpaca.markets/v2/stocks/${encodeURIComponent(t.sym)}/bars?timeframe=1Min&feed=iex&adjustment=split&limit=10000&sort=asc&start=${new Date(t.openTs-30*6e4).toISOString()}&end=${new Date(Math.max(end,t.closeTs+6e4)).toISOString()}`,{headers:alpHeaders()});
   if(!r.ok)throw new Error('Alpaca '+r.status);const j=await r.json();return(j.bars||[]).map(b=>{const ms=Date.parse(b.t);return{ms,time:nyT(ms),o:b.o,h:b.h,l:b.l,c:b.c}})}
 function tradeStats(t,B){const L=t.dir==='long',sg=L?1:-1,inB=B.filter(b=>b.ms>=t.openTs-6e4&&b.ms<=t.closeTs);if(!inB.length)return null;
@@ -1138,8 +1140,8 @@ function autoText(t,X){const c=planChecks(t),[ok,n]=planScore(t);let s=`Auto rev
   return s}
 function arvHTML(t){const C=planChecks(t),[ok,n]=planScore(t);return`<div class="arv"><div class="arv-h"><b>Automatic review</b><span class="pill ${ok===n?'up':ok>=n-1?'acc':'down'}">Plan ${ok}/${n}</span></div>
   <ul class="arv-c">${C.map(([g,x])=>`<li class="${g===1?'ok':g===0?'bad':'mid'}">${g===1?'✓':g===0?'✗':'•'} ${esc(x)}</li>`).join('')}</ul>
-  <div id="arvx" class="arv-x">${S.settings.alpKey&&S.settings.alpSecret?'<div class="muted" style="font-size:12px">Loading the chart of the trade…</div>':'<div class="muted" style="font-size:12px">Add Alpaca keys in Settings to see the trade on the chart with MFE, MAE and what the price did after your exit.</div>'}</div></div>`}
-async function arvFill(m,t,t0){const box=m.querySelector('#arvx');if(!box||!S.settings.alpKey)return;let B;try{B=await tradeBars(t)}catch(e){box.innerHTML=`<div class="muted" style="font-size:12px">Chart unavailable (${esc(e.message)}).</div>`;return}
+  <div id="arvx" class="arv-x">${alpOk()?'<div class="muted" style="font-size:12px">Loading the chart of the trade…</div>':'<div class="muted" style="font-size:12px">Add Alpaca keys in Settings to see the trade on the chart with MFE, MAE and what the price did after your exit.</div>'}</div></div>`}
+async function arvFill(m,t,t0){const box=m.querySelector('#arvx');if(!box||!alpOk())return;let B;try{B=await tradeBars(t)}catch(e){box.innerHTML=`<div class="muted" style="font-size:12px">Chart unavailable (${esc(e.message)}).</div>`;return}
   if(!B||!B.length){box.innerHTML='<div class="muted" style="font-size:12px">No IEX candles for this trade’s time.</div>';return}const X=tradeStats(t,B);
   if(X){t0.auto={mfe$:+X.mfe$.toFixed(2),mae$:+X.mae$.toFixed(2),after$:X.after!=null?+(X.after*t.maxQty).toFixed(2):null,captured:X.captured,at:Date.now()};save()}
   box.innerHTML=`${X?`<div class="arv-k"><div><span>Best move for you (MFE)</span><b class="up">${s$(X.mfe$)}${X.mfeR!=null?` · ${n2(X.mfeR,1)}R`:''}</b></div><div><span>Worst move against (MAE)</span><b class="down">${s$(-X.mae$)}${X.maeR!=null?` · ${n2(X.maeR,1)}R`:''}</b></div><div><span>Kept of the best move</span><b>${X.captured!=null&&X.mfe>0?Math.round(Math.max(-1,X.captured)*100)+'%':'—'}</b></div><div><span>30 min after exit</span><b class="${X.after==null?'':X.after>0?'warnc':'up'}">${X.after==null?'not yet':X.after>0?'+'+$(X.after*t.maxQty)+' left':'good exit'}</b></div></div>`:''}<div class="arv-ch" id="arvch"></div>`;
@@ -1158,12 +1160,13 @@ function tourDone(){return localStorage.getItem('zenithdesk.tour.'+(ME?ME.id:'an
 function showTour(force){if(!force&&tourDone())return;if(document.getElementById('tour'))return;let i=0;
   const steps=[
    ()=>`<div class="tr-ic">👋</div><h2>Welcome to Zenith Desk${PROFILE?', '+esc(PROFILE.username):''}!</h2><p>A paper-trading desk for US stocks: practice day trades and swing trades with real prices and <b>no real money</b>, keep a journal, and compete with friends.</p><p class="muted">This takes about 2 minutes. You can skip it and open it again from Settings.</p>`,
-   ()=>`<div class="tr-ic">📡</div><h2>Connect live prices</h2><p>Pick one free provider. You only do this once per device.</p>
+   ()=>`<div class="tr-ic">📡</div><h2>Connect live prices</h2>${S.settings.alpTok?'<p class="up"><b>✓ Alpaca connected.</b> You’re all set, click Next.</p>':`<p>Free, one click: create a free Alpaca account (paper trading) and allow Zenith Desk to use it. No keys to copy.</p><button class="btn pri big" id="tconn" style="width:100%;margin:4px 0 12px">🔗 Connect with Alpaca</button>`}
+     <details><summary class="muted" style="cursor:pointer;font-size:12.5px">Or paste API keys yourself</summary>
      <div class="tr-opts"><label class="tr-opt"><input type="radio" name="tp" value="alpaca" ${prov()==='alpaca'||!S.settings.apiKey?'checked':''}><b>Alpaca paper</b> <span class="pill acc" style="font-size:10px">recommended</span><span>Real-time chart, Market replay, trade reviews and bots. Sign up at alpaca.markets → Paper trading → API keys.</span></label>
        <label class="tr-opt"><input type="radio" name="tp" value="finnhub" ${prov()!=='alpaca'&&S.settings.apiKey?'checked':''}><b>Finnhub</b><span>One key, quotes only. Sign up at finnhub.io/register.</span></label></div>
      <div id="tpA" class="fgrid" style="margin-top:10px"><label class="f">Key ID<input id="tak" value="${esc(S.settings.alpKey||'')}" placeholder="PK…"></label><label class="f">Secret<input id="tas" type="password" value="${esc(S.settings.alpSecret||'')}"></label></div>
      <div id="tpF" style="margin-top:10px"><label class="f">Finnhub API key<input id="tfk" value="${esc(S.settings.apiKey||'')}"></label></div>
-     <div class="hint">Use paper keys only. They stay in this browser and are never uploaded.</div>`,
+     <div class="hint">Use paper keys only. They stay in this browser and are never uploaded.</div></details>`,
    ()=>`<div class="tr-ic">🧑‍🎨</div><h2>Make your character</h2><p>Your username and character show on the leaderboard, in the top bar and on your profile.</p><div style="display:flex;align-items:center;gap:14px;margin:12px 0">${ME&&PROFILE?avatar(PROFILE.avatar,ME.id,72):''}<div><b>${PROFILE?esc(PROFILE.username):'Sign in first'}</b><div class="muted" style="font-size:12px">Change the username any time in Profile → Edit profile.</div></div></div>${ME&&PROFILE?'<button class="btn pri" id="tav">🎨 Open the character editor</button>':''}`,
    ()=>`<div class="tr-ic">🏆</div><h2>Join your friends’ League</h2><p>Paste the 6-character invite code a friend sent you, or create your own league later on the League page.</p>${ME?`<div style="display:flex;gap:8px;margin-top:10px"><input id="tcode" maxlength="6" placeholder="Invite code" style="text-transform:uppercase"><button class="btn pri" id="tjoin">Join</button></div><div id="tjr" class="hint"></div>`:'<p class="muted">Sign in to join a league.</p>'}`,
    ()=>`<div class="tr-ic">📏</div><h2>The rules, in one look</h2><ul class="tr-rules"><li><b>$10,000</b> every week in the League (Mon–Fri), <b>2x</b> leverage, no commission.</li><li><b>Day trades only</b> in the League: positions close at 3:55 PM ET.</li><li><b>$500 floor:</b> if your equity hits $500, every position closes automatically.</li><li><b>Seasons</b> add up several weeks; the winner joins the hall of champions.</li><li>Earn <b>XP and levels</b> by trading, green weeks and podiums.</li><li>Plan every trade: a <b>stop</b> and size by risk. The journal grades each trade for you.</li></ul>`,
@@ -1172,6 +1175,7 @@ function showTour(force){if(!force&&tourDone())return;if(document.getElementById
   const end=()=>{localStorage.setItem('zenithdesk.tour.'+(ME?ME.id:'anon'),'1');o.remove();render()};
   const saveKeys=()=>{const t=o.querySelector('input[name=tp]:checked');if(!t)return;const st=S.settings;const ak=o.querySelector('#tak').value.trim(),as=o.querySelector('#tas').value.trim(),fk=o.querySelector('#tfk').value.trim();
     if(t.value==='alpaca'&&ak&&as){st.provider='alpaca';st.alpKey=ak;st.alpSecret=as}else if(t.value==='finnhub'&&fk){st.provider='finnhub';st.apiKey=fk}else return;saveNow();restOk=null;try{connectWS()}catch(e){}toast('Connecting to '+PROV_NAME[prov()])};
+  o.addEventListener('click',e=>{if(e.target.closest('#tconn')){localStorage.setItem('zenithdesk.tour.'+(ME?ME.id:'anon'),'1');localStorage.setItem('zenithdesk.tourResume','1');alpConnect()}});
   const draw=()=>{o.innerHTML=`<div class="tour-card"><button class="tour-x" title="Skip">×</button><div class="tour-b">${steps[i]()}</div>
      <div class="tour-f"><div class="tour-dots">${steps.map((_,k)=>`<i class="${k===i?'on':k<i?'done':''}"></i>`).join('')}</div><button class="btn sm" id="tsk">Skip tour</button>${i?'<button class="btn sm" id="tbk">Back</button>':''}<button class="btn sm pri" id="tnx">${i===steps.length-1?'Start trading':'Next'}</button></div></div>`;
     o.querySelector('.tour-x').onclick=end;o.querySelector('#tsk').onclick=end;if(o.querySelector('#tbk'))o.querySelector('#tbk').onclick=()=>{i--;draw()};
@@ -1351,7 +1355,7 @@ function botSim(day,B){const r2=x=>Math.round(x*100)/100,at=(arr,h,m)=>arr.findI
     for(let j=i10;j<qq.length&&qq[j].ts<etMs(day,15,0);j++){if(qq[j].h>=orh+.01){const e=Math.max(qq[j].o,orh+.01)+.01;T.push(mk('breakout','QQQ',qq,j,e,r2(orl),null,j+1));break}}}
   return T.filter(Boolean)}
 let botBusy=false,botAt=0;
-async function botsRun(force){if(botBusy||!ME||!sb||!S.settings.alpKey||!S.settings.alpSecret||(!force&&Date.now()-botAt<10*6e4))return;if(!(lgList||[]).length)return;botBusy=true;botAt=Date.now();
+async function botsRun(force){if(botBusy||!ME||!sb||!alpOk()||(!force&&Date.now()-botAt<10*6e4))return;if(!(lgList||[]).length)return;botBusy=true;botAt=Date.now();
   try{const done=new Set(JSON.parse(localStorage.getItem('zenithdesk.botdone')||'[]'));const days=botDays().filter(d=>!done.has(d));if(!days.length)return;
     const seasons=[...new Set(days.map(d=>seasonOf(etMs(d,12,0))))];const ex=await sb.from('bot_trades').select('client_id').in('season',seasons);if(ex.error)return;const have=new Set((ex.data||[]).map(x=>x.client_id));
     for(const day of days){if(Object.keys(BOT_IDS).every(k=>have.has(k+'-'+day))){done.add(day);continue}
@@ -1372,7 +1376,7 @@ try{const c=JSON.parse(localStorage.getItem('zenithdesk.assets')||'null');if(c&&
 const etfLike=n=>/\b(ETF|ETN|Fund|Trust|Shares|iShares|SPDR|ProShares|Direxion|Invesco|Vanguard|Index)\b/i.test(n);
 async function libLoad(force){if(ASSETS&&!force)return ASSETS;if(libBusy)return libBusy;
   libBusy=(async()=>{let rows=null,src='';
-    if(S.settings.alpKey&&S.settings.alpSecret){const r=await fetch('https://paper-api.alpaca.markets/v2/assets?status=active&asset_class=us_equity',{headers:alpHeaders()});
+    if(alpOk()){const r=await fetch('https://paper-api.alpaca.markets/v2/assets?status=active&asset_class=us_equity',{headers:alpHeaders()});
       if(r.ok){const j=await r.json();rows=j.filter(a=>a.tradable&&!/[^A-Z.]/.test(a.symbol)).map(a=>[a.symbol,(a.name||'').replace(/\s+(Common Stock|Class [A-C] Common Stock|Ordinary Shares).*$/i,'').slice(0,70),(a.exchange||'').replace('NYSEARCA','ARCA'),(a.shortable?'s':'')+(etfLike(a.name||'')?'e':'')+(a.fractionable?'f':'')]);src='Alpaca'}}
     if(!rows&&S.settings.apiKey){const r=await fetch('https://finnhub.io/api/v1/stock/symbol?exchange=US&token='+encodeURIComponent(S.settings.apiKey));
       if(r.ok){const j=await r.json();rows=j.filter(a=>/Common Stock|ETP|ADR|REIT/i.test(a.type||'')&&!/[^A-Z.]/.test(a.symbol)).map(a=>[a.symbol,(a.description||'').slice(0,70),({XNAS:'NASDAQ',XNYS:'NYSE',ARCX:'ARCA',XASE:'AMEX',BATS:'BATS'})[a.mic]||a.mic||'',(/ETP/.test(a.type)||etfLike(a.description||'')?'e':'')]);src='Finnhub'}}
@@ -1399,7 +1403,7 @@ const viewLib=v=>{const pop=POPULAR.map(s=>ASSETS&&ASSETS.find(a=>a[0]===s)||[s,
     <select id="lty" style="width:auto"><option value="all">Stocks &amp; ETFs</option><option value="stock" ${libF.type==='stock'?'selected':''}>Stocks only</option><option value="etf" ${libF.type==='etf'?'selected':''}>ETFs &amp; funds</option></select>
     ${ASSETS_SRC==='Alpaca'?`<label class="chkl"><input type="checkbox" id="lsh" ${libF.short?'checked':''}> Shortable</label>`:''}`:''}
     ${ASSETS?`<button class="btn sm" id="lrf" title="Reload the list">↻</button>`:''}</div>
-   <div class="card flat">${!ASSETS&&libF.tab==='all'?`<div class="empty" id="lload"><b>Loading the full list…</b>${hasData()||S.settings.alpKey?'':'Connect Alpaca or Finnhub in Settings to load every stock.'}</div>`:
+   <div class="card flat">${!ASSETS&&libF.tab==='all'?`<div class="empty" id="lload"><b>Loading the full list…</b>${hasData()||alpOk()?'':'Connect Alpaca or Finnhub in Settings to load every stock.'}</div>`:
     list.length?`<table><thead><tr><th>Symbol</th><th>Name</th><th>Exchange</th><th class="n">Last</th><th class="n">Today</th><th></th></tr></thead><tbody>${list.slice(0,libLimit).map(a=>{const q=Q[a[0]]||{};const inW=S.watchlist.includes(a[0]);
       return`<tr><td style="white-space:nowrap">${logo(a[0],20)}<a href="#" data-open="${a[0]}"><b>${a[0]}</b></a>${a[3].includes('e')?' <span class="pill" style="font-size:10px">ETF</span>':''}</td><td class="ink2">${esc(a[1]||'')}</td><td class="muted">${esc(a[2]||'')}</td><td class="n">${q.last!=null?px(q.last):'—'}</td><td class="n ${cls(q.dp)}">${q.dp!=null?pct(q.dp):'—'}</td>
       <td class="n" style="white-space:nowrap"><button class="btn sm" data-open="${a[0]}">Chart</button> <button class="btn sm ${inW?'':'pri'}" data-w="${a[0]}">${inW?'✓ Watching':'+ Watchlist'}</button></td></tr>`}).join('')}</tbody></table>
@@ -1647,6 +1651,30 @@ function updTicket(){const el=document.getElementById('t_prev');if(!el)return;co
   if(sess.k!=='open'&&!S.settings.foraHorario)msgs.push(['','<b>'+sess.t+'.</b> Limit and stop orders stay working until regular hours (9:30 AM–4:00 PM ET). To practice now, turn on “fill outside market hours” in <a href="#ajustes">Settings</a>.']);
   document.getElementById('t_ban').innerHTML=msgs.map(([c,t])=>`<div class="banner ${c}">${t}</div>`).join('')}
 
+
+/* ---------- Connect with Alpaca (OAuth): no keys to copy. The secret lives in a Supabase Edge Function. ---------- */
+const ALP_REDIRECT=location.origin+location.pathname.replace(/[^/]*$/,'')+'alpaca.html';
+let alpConnBusy=false;
+function alpConnUI(){const st=S.settings;
+  if(st.alpTok)return`<div class="aconn ok"><span class="ai">✓</span><div style="flex:1"><b>Alpaca connected</b><div class="muted" style="font-size:12px">Paper account, real-time IEX prices. Connected on this device.</div></div><button class="btn sm dangero" id="adisc">Disconnect</button></div>`;
+  return`<div class="aconn"><button class="btn pri big" id="aconn" style="flex:1">${alpConnBusy?'Connecting…':'🔗 Connect with Alpaca'}</button></div>
+    <div class="hint" style="margin-top:6px">${ME?'No Alpaca account yet? You can create one (free, paper trading) on the next screen.':'Sign in to Zenith Desk first, then connect.'}</div>`}
+function alpConnBind(v){const c=v.querySelector('#aconn');if(c)c.onclick=alpConnect;const d=v.querySelector('#adisc');if(d)d.onclick=()=>{S.settings.alpTok='';if(!S.settings.alpKey&&S.settings.apiKey)S.settings.provider='finnhub';saveNow();try{connectWS()}catch(e){}render();toast('Alpaca disconnected on this device')}}
+async function alpConnect(){if(!sb||!ME)return showLogin();if(alpConnBusy)return;alpConnBusy=true;try{render()}catch(e){}
+  try{const {data,error}=await sb.functions.invoke('alpaca-oauth',{method:'GET'});if(error||!data?.client_id)throw new Error(data?.error||'not set up');
+    const state=Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('');localStorage.setItem('zenithdesk.oauthState',state);
+    location.href='https://app.alpaca.markets/oauth/authorize?'+new URLSearchParams({response_type:'code',client_id:data.client_id,redirect_uri:ALP_REDIRECT,state,scope:'account:write trading data',env:'paper'})}
+  catch(e){alpConnBusy=false;try{render()}catch(x){}toast('Alpaca login isn’t ready yet','The app owner still needs to finish the setup. Meanwhile, open “Advanced” and paste your keys.','warn')}}
+async function alpFinish(){let o;try{o=JSON.parse(localStorage.getItem('zenithdesk.oauth')||'null')}catch(e){}if(!o)return;
+  if(!sb||!ME)return;localStorage.removeItem('zenithdesk.oauth');const want=localStorage.getItem('zenithdesk.oauthState');localStorage.removeItem('zenithdesk.oauthState');
+  if(o.error)return toast('Alpaca not connected',o.error==='access_denied'?'You cancelled on the Alpaca page.':o.error,'warn');
+  if(!o.code||!want||o.state!==want||Date.now()-o.at>10*6e4)return toast('Alpaca not connected','The login link expired. Try again.','warn');
+  alpConnBusy=true;try{render()}catch(e){}
+  const {data,error}=await sb.functions.invoke('alpaca-oauth',{body:{code:o.code,redirect_uri:ALP_REDIRECT}});alpConnBusy=false;
+  if(error||!data?.access_token){try{render()}catch(e){}return toast('Alpaca not connected',data?.error||error?.message||'Try again.','down')}
+  const st=S.settings;st.alpTok=data.access_token;st.provider='alpaca';NEWS={};SCAN=null;saveNow();restOk=null;try{connectWS()}catch(e){}
+  try{const ac=await alpReq('/account');toast('✓ Alpaca connected',ac&&ac.account_number?'Paper account '+ac.account_number+' · live prices on':'Live prices on')}catch(e){toast('✓ Alpaca connected','Live prices on')}
+  if(localStorage.getItem('zenithdesk.tourResume')){localStorage.removeItem('zenithdesk.tourResume')}render()}
 /* ---------- pre-trade checklist ---------- */
 const CHK_DEF={on:true,items:['The trend is on my side (daily and intraday)','I know my setup and why I am entering now']};
 function chkCfg(){const c=S.settings.chk;return c&&Array.isArray(c.items)?c:CHK_DEF}
@@ -1661,7 +1689,7 @@ function chkState(){const c=chkCfg();if(!c.on||!isOpening())return null;if(tkChk
 let NEWS={};const NEWSP={};
 function loadNews(s){if(NEWS[s]&&Date.now()-NEWS[s].at<300000)return Promise.resolve(NEWS[s]);if(NEWSP[s])return NEWSP[s];
   return NEWSP[s]=(async()=>{const out={at:Date.now(),items:[],earn:null,err:'',src:''};const st=S.settings;const fh=st.apiKey;const d0=new Date(Date.now()-14*864e5).toISOString().slice(0,10),td=todayNY();
-    try{if(st.alpKey&&st.alpSecret){const r=await fetch(`https://data.alpaca.markets/v1beta1/news?symbols=${encodeURIComponent(s)}&limit=20&sort=desc`,{headers:alpHeaders()});if(!r.ok)throw new Error('news '+r.status);const j=await r.json();out.src='Benzinga via Alpaca';
+    try{if(alpOk()){const r=await fetch(`https://data.alpaca.markets/v1beta1/news?symbols=${encodeURIComponent(s)}&limit=20&sort=desc`,{headers:alpHeaders()});if(!r.ok)throw new Error('news '+r.status);const j=await r.json();out.src='Benzinga via Alpaca';
         out.items=(j.news||[]).map(n=>({h:n.headline,src:n.source==='benzinga'?(n.author||'Benzinga'):(n.source||''),t:Date.parse(n.created_at),u:n.url,sum:n.summary,syms:n.symbols||[]}))}
       else if(fh){const r=await fetch(`https://finnhub.io/api/v1/company-news?symbol=${encodeURIComponent(s)}&from=${d0}&to=${td}&token=${encodeURIComponent(fh)}`);if(!r.ok)throw new Error('news '+r.status);const j=await r.json();out.src='Finnhub';
         out.items=(Array.isArray(j)?j:[]).slice(0,20).map(n=>({h:n.headline,src:n.source,t:n.datetime*1000,u:n.url,sum:n.summary,syms:[]}))}}catch(e){out.err=e.message||'offline'}
@@ -1707,7 +1735,7 @@ function scanList(){if(!SCAN)return[];const R=SCAN.rows;const okP=r=>!scMin||(r.
   if(scTab==='h52')return rows.filter(r=>r.dist52!=null&&r.dist52>=-3).sort((a,b)=>b.dist52-a.dist52);
   return rows.filter(r=>r.hi&&r.last>=r.hi*0.997&&r.chg>0).sort((a,b)=>b.chg-a.chg)}
 const SC_HELP={gain:'Biggest % gains today across the market (Alpaca movers). Big gappers are volatile: size small.',lose:'Biggest % drops today. Falling knives: wait for a base before buying.',act:'Most shares traded today. Liquid names fill fast and with tight spreads.',rvol:'Volume today vs the 20-day average, adjusted for the time of day. RVOL 2 = twice the normal pace: something is going on.',h52:'Within 3% of the 52-week high. ★ = made a new 52-week high today. Breakouts often start here.',hod:'Trading at the high of the day and up. Strength right now, good for momentum day trades.'};
-function viewScan(v){if(!hasData()||prov()!=='alpaca'&&!(S.settings.alpKey&&S.settings.alpSecret)){v.innerHTML=`<div class="page"><h1>Scanner</h1><div class="card"><div class="empty"><b>The scanner uses Alpaca market data</b>Paste your Alpaca paper keys in <a href="#ajustes">Settings → Market data</a>.</div></div></div>`;return}
+function viewScan(v){if(!alpOk()){v.innerHTML=`<div class="page"><h1>Scanner</h1><div class="card"><div class="empty"><b>The scanner uses Alpaca market data</b>Click “Connect with Alpaca” in <a href="#ajustes">Settings → Market data</a>. It’s free.</div></div></div>`;return}
   const draw=()=>{const L=scanList();const busy=!SCAN&&SCANP;
     v.innerHTML=`<div class="page"><div style="display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap"><div><h1>Scanner</h1><div class="subt" style="margin-bottom:0">Find stocks that are moving. ${SCAN?`Updated ${tNY(SCAN.at)} ET · ${session().t}`:''}</div></div>
       <div style="margin-left:auto;display:flex;gap:10px;align-items:center"><label class="chkl"><input type="checkbox" id="scmin" ${scMin?'checked':''}> Hide stocks under $5</label><button class="btn" id="scref">${IC.replay.replace('<svg','<svg width="14" height="14"')} Refresh</button></div></div>
@@ -1904,7 +1932,9 @@ V.ajustes=v=>{const st=S.settings;
   v.innerHTML=`<div class="page"><h1>Settings</h1><div class="subt">Everything is saved in this browser, on this device.</div>
   <div class="grid g2">
    <div class="card"><h3>Market data</h3>
-     <p class="ink2" style="margin-top:0">Pick a free provider for real-time prices. Without one the app works with manual prices. Charts are by TradingView.</p>
+     <p class="ink2" style="margin-top:0">Real-time prices come from your free Alpaca paper account. The easy way: one click, no keys to copy.</p>
+     ${alpConnUI()}
+     <details style="margin-top:12px" ${st.alpKey||st.provider==='finnhub'?'open':''}><summary class="muted" style="cursor:pointer;font-size:12.5px">Advanced: paste API keys instead</summary><div style="margin-top:10px">
      <label class="f">Provider<select id="prov"><option value="finnhub" ${prov()==='finnhub'?'selected':''}>Finnhub (one key, email sign-up)</option><option value="alpaca" ${prov()==='alpaca'?'selected':''}>Alpaca paper (IEX real-time, key + secret)</option></select></label>
      <div id="pf" style="display:${prov()==='finnhub'?'block':'none'};margin-top:10px">
        <div class="hint" style="margin-bottom:6px">Create a free key at <a href="https://finnhub.io/register" target="_blank" rel="noopener">finnhub.io/register</a>, then copy it from the dashboard.</div>
@@ -1915,14 +1945,14 @@ V.ajustes=v=>{const st=S.settings;
        <label class="f" style="margin-top:8px">Alpaca Secret Key<input id="as" type="password" value="${esc(st.alpSecret)}" placeholder="paste the secret" autocomplete="off" spellcheck="false"></label>
        <label class="f" style="margin-top:8px">Finnhub key (optional)<input id="k2" value="${esc(st.apiKey)}" placeholder="for earnings dates" autocomplete="off" spellcheck="false"><span class="hint">Free at finnhub.io. Only used for earnings dates on the News tab.</span></label>
        <div class="hint" style="margin-top:6px">Free plan: one live stream at a time (a second device falls back to quotes every 5 s), up to 30 symbols. Prices come from the IEX exchange.</div></div>
-     <div style="display:flex;gap:8px;margin-top:10px"><button class="btn pri" id="ksave">Save &amp; connect</button><button class="btn" id="ktest">Test with AAPL</button></div><div id="kres" class="muted" style="margin-top:8px;font-size:12px">${hasData()?`Now using ${PROV_NAME[prov()]}${dataErr?` · <span class="down">${esc(dataErr)}</span>`:restOk?' · <span class="up">working</span>':''}`:''}</div>
+     <div style="display:flex;gap:8px;margin-top:10px"><button class="btn pri" id="ksave">Save &amp; connect</button><button class="btn" id="ktest">Test with AAPL</button></div></div></details><div id="kres" class="muted" style="margin-top:8px;font-size:12px">${hasData()?`Now using ${PROV_NAME[prov()]}${dataErr?` · <span class="down">${esc(dataErr)}</span>`:restOk?' · <span class="up">working</span>':''}`:''}</div>
      <div class="muted" style="font-size:12px;margin-top:6px">Keys stay in this browser only. To set up your phone, download a backup here and restore it there.</div></div>
    <div class="card"><h3>Your account</h3>${!sb?'<p class="ink2" style="margin-top:0">Online features could not load (offline?). Everything still works on this device.</p>':ME?`<p class="ink2" style="margin-top:0;display:flex;align-items:center;gap:10px">${avatar(PROFILE?.avatar,ME.id,36)}<span>Signed in as <a href="#perfil"><b>${esc(PROFILE?.username||'…')}</b></a> · ${esc(ME.email||'')}</span></p><div class="muted" style="font-size:12px">Your simulator and League accounts sync to the cloud. API keys stay on each device.${cloudAt?' Last sync '+tBR(cloudAt)+'.':''}</div><div style="display:flex;gap:8px;margin-top:10px"><button class="btn" id="sync">Sync now</button><button class="btn dangero" id="out">Sign out</button></div>`:`<p class="ink2" style="margin-top:0">Sign in to sync between your Mac and phone and to compete with friends.</p><button class="btn pri" id="in">Sign in or create account</button>`}</div>
    <div class="card"><h3>Broker</h3>
      <p class="ink2" style="margin-top:0">Where your orders go. Your journal, reports and discipline locks work the same in both.</p>
      <label class="f">Orders go to<select id="brk"><option value="sim" ${!isAlp()?'selected':''}>Built-in simulator (this device only)</option><option value="alpaca" ${isAlp()?'selected':''}>Alpaca paper account (synced on all devices)</option><option value="league" ${st.broker==='league'?'selected':''}>League competition (weekly, $10,000, day trade)</option></select></label>
      <div id="brkst" class="muted" style="font-size:12px;margin-top:8px">${isAlp()?(S.alp?.err?`<span class="down">${esc(S.alp.err)}</span>`:S.alp?.acct?`Connected · account ${esc(S.alp.acct.num||'')} · equity ${$(S.alp.acct.equity)} · synced ${tBR(S.alp.syncedAt)}${S.alp.acct.pdt?' · flagged as pattern day trader':''}`:'Connecting…'):'Each mode keeps its own journal. Switching back and forth loses nothing.'}</div>
-     <div class="hint" style="margin-top:6px">Alpaca uses the Key ID and Secret from Market data. With Alpaca, balance, buying power and fills come from Alpaca; starting capital, leverage, commission and slippage below only apply to the simulator. To reset the Alpaca balance, use Reset in the Alpaca dashboard (it may give you new keys).</div></div>
+     <div class="hint" style="margin-top:6px">Alpaca uses your Alpaca connection from Market data. With Alpaca, balance, buying power and fills come from Alpaca; starting capital, leverage, commission and slippage below only apply to the simulator. To reset the Alpaca balance, use Reset in the Alpaca dashboard (it may give you new keys).</div></div>
    <div class="card"><h3>Account</h3><div class="fgrid">
      ${IS_ADMIN?'':`<div class="hint" style="grid-column:1/-1;margin:0 0 4px">🔒 Same rules for everyone: $10,000 starting capital, margin account, 2x leverage, no commission, $0.01 slippage.${st.capital!==10000&&!isAlp()?` This account started with ${$(st.capital)}. Reset it below to start over with $10,000.`:''}</div>`}
      <label class="f">Starting capital ($)<input id="cap" inputmode="decimal" value="${IS_ADMIN?st.capital:10000}" ${IS_ADMIN?'':'disabled'}><span class="hint">${IS_ADMIN?'Changing this resets the account':'Fixed at $10,000'}</span></label>
@@ -1961,7 +1991,7 @@ V.ajustes=v=>{const st=S.settings;
     saveNow();renderKPIs();toast('Settings saved')};
   ['conta','alav','estp','rp','pmd','mtd','mp','az','pdt','com','slp','fh','som','cap','chkon','chkit'].forEach(id=>g(id).addEventListener('change',upd));
   if(g('out'))g('out').onclick=async()=>{await cloudPush(true);await sb.auth.signOut();ME=null;PROFILE=null;if(S.settings.broker==='league')await switchBroker('sim');localStorage.removeItem('zenithdesk.skipLogin');showLogin()};
-  if(g('in'))g('in').onclick=()=>showLogin();if(g('tourAgain'))g('tourAgain').onclick=e=>{e.preventDefault();showTour(true)};
+  alpConnBind(v);if(g('in'))g('in').onclick=()=>showLogin();if(g('tourAgain'))g('tourAgain').onclick=e=>{e.preventDefault();showTour(true)};
   if(g('sync'))g('sync').onclick=async()=>{await cloudPush(true);await cloudPull();toast('Synced')};
   g('brk').onchange=async()=>{const to=g('brk').value;const st2=g('brkst');
     if(to==='sim'){await switchBroker('sim');toast('Using the built-in simulator');return}

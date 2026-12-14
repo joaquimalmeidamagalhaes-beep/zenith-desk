@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><title>Connecting Alpaca… · Zenith Desk</title></head>
+<body style="margin:0;background:#0a0e13;color:#e6edf3;font:15px system-ui,sans-serif;display:grid;place-items:center;height:100vh">
+<p>Connecting your Alpaca account…</p>
+<script>
+// Alpaca sends the user back here with a one-time code. Hand it to the app and go back.
+const p=new URLSearchParams(location.search);
+localStorage.setItem('zenithdesk.oauth',JSON.stringify({code:p.get('code'),state:p.get('state'),error:p.get('error'),at:Date.now()}));
+location.replace('./#ajustes');
+</script>
+</body></html>
