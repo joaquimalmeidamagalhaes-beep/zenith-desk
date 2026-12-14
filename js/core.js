@@ -53,9 +53,10 @@ const num=v=>{if(v===''||v==null)return null;let s=String(v).trim().replace(/[\s
 const sym=s=>String(s||'').toUpperCase().replace(/[^A-Z0-9.\-]/g,'').slice(0,10);
 const NYF=new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false,weekday:'short'});
 function ny(ts=Date.now()){const p={};NYF.formatToParts(new Date(ts)).forEach(x=>p[x.type]=x.value);const h=+p.hour%24;return{date:`${p.year}-${p.month}-${p.day}`,min:h*60+ +p.minute,hh:`${String(h).padStart(2,'0')}:${p.minute}:${p.second}`,dow:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].indexOf(p.weekday)}}
-const dBR=iso=>{if(!iso)return'—';const[y,m,d]=iso.split('-');return`${m}/${d}/${y}`};
+const LOC=()=>typeof LANG!=='undefined'&&LANG==='pt'?'pt-BR':'en-US';
+const dBR=iso=>{if(!iso)return'—';const[y,m,d]=iso.split('-');return LOC()==='pt-BR'?`${d}/${m}/${y}`:`${m}/${d}/${y}`};
 const tBR=ts=>new Date(ts).toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false});
-const dtBR=ts=>new Date(ts).toLocaleString('en-US',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false});
+const dtBR=ts=>new Date(ts).toLocaleString(LOC(),{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false});
 const tNY=ts=>ny(ts).hh.slice(0,5);
 const dur=ms=>{const m=Math.round(ms/60000);if(m<60)return m+' min';const h=Math.floor(m/60);if(h<24)return h+'h '+String(m%60).padStart(2,'0')+'m';return Math.round(h/24)+' d'};
 const HOL=new Set(['2026-01-01','2026-01-19','2026-02-16','2026-04-03','2026-05-25','2026-06-19','2026-07-03','2026-09-07','2026-11-26','2026-12-25','2027-01-01','2027-01-18','2027-02-15','2027-03-26','2027-05-31','2027-06-18','2027-07-05','2027-09-06','2027-11-25','2027-12-24']);
@@ -66,7 +67,19 @@ const todayNY=()=>ny().date;
 function sessionDateFor(ts){let n=ny(ts);if(isTradingDay(n)&&n.min<960)return n.date;let t=ts;for(let i=0;i<10;i++){t+=86400000;n=ny(t);if(isTradingDay(n))return n.date}return n.date}
 
 /* ---------- toasts / som / modal ---------- */
-function toast(title,body,kind){const e=document.createElement('div');e.className='toast '+(kind||'');e.innerHTML=`<b>${esc(title)}</b>${body?`<span class="ink2">${esc(body)}</span>`:''}`;const box=document.getElementById('toasts');box.appendChild(e);while(box.children.length>4)box.firstChild.remove();setTimeout(()=>e.remove(),4500)}
+/* technical error text from the server, browser or broker -> words a beginner understands */
+const ERR_WORDS=[[/failed to fetch|networkerror|load failed|network request failed|fetch failed/i,'No internet connection. Check it and try again.'],
+ [/jwt expired|invalid jwt|refresh token|session.*(expired|missing)|auth session/i,'Your session ended. Sign in again.'],[/not signed in/i,'Sign in first.'],
+ [/no league with that code/i,'No league with that code. Check the 6 letters with your friend.'],
+ [/duplicate key|already exists|23505/i,'That already exists. Try another name.'],
+ [/permission denied|row-level security|not allowed|42501/i,'You can’t do that with this account.'],
+ [/could not find the function|function .* does not exist|schema cache|PGRST202/i,'This feature needs a server update. Try again later.'],
+ [/rate limit|too many requests/i,'Too many tries. Wait a minute and try again.'],
+ [/insufficient (buying power|day trading buying power|qty)/i,'You don’t have enough balance for this order.'],
+ [/\b(forbidden|unauthorized)\b|HTTP 40[13]\b/i,'The broker refused the request. Check your connection in Settings.'],
+ [/timeout|timed out/i,'It took too long. Try again.']];
+function humanErr(s){if(!s)return s;s=String(s);for(const[rx,w]of ERR_WORDS)if(rx.test(s))return w;return s}
+function toast(title,body,kind){if(kind==='down'||kind==='warn')body=humanErr(body);const e=document.createElement('div');e.className='toast '+(kind||'');e.innerHTML=`<b>${esc(title)}</b>${body?`<span class="ink2">${esc(body)}</span>`:''}`;const box=document.getElementById('toasts');box.appendChild(e);while(box.children.length>4)box.firstChild.remove();setTimeout(()=>e.remove(),4500)}
 let AC;function beep(f=880,d=.09){if(!S.settings.som)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f;g.gain.value=.06;o.connect(g);g.connect(AC.destination);o.start();g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+d);o.stop(AC.currentTime+d)}catch(e){}}
 function modal(html,onMount){const old=document.getElementById('modal');const m=old.cloneNode(false);old.replaceWith(m);m.innerHTML=html;document.getElementById('scrim').classList.add('on');onMount&&onMount(m);if(matchMedia('(pointer:coarse)').matches)return;const f=m.querySelector('input:not([type=checkbox]),textarea,select');f&&f.focus()}
 function closeModal(){document.getElementById('scrim').classList.remove('on')}

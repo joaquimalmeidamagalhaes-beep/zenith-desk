@@ -50,7 +50,7 @@ function showLogin(note){if(!sb)return toast('Online features unavailable','Chec
    el.querySelector('#lrsb').onclick=async()=>{const em=pending||el.querySelector('#le').value.trim();if(!em)return;const b=el.querySelector('#lrsb');b.disabled=true;
      const {error}=await sb.auth.resend({type:'signup',email:em,options:{emailRedirectTo:location.origin+location.pathname}});
      const e=el.querySelector('#lmsg');e.className='msg '+(error?'down':'up');e.textContent=error?(/rate|seconds|limit/i.test(error.message)?'Too many emails for now. Wait a few minutes and try again.':error.message):'Sent again to '+em+'. Check spam too.';setTimeout(()=>{b.disabled=false},30000)};
-   const msg=(t,c)=>{const e=el.querySelector('#lmsg');e.className='msg '+(c||'');e.textContent=t};
+   const msg=(t,c)=>{const e=el.querySelector('#lmsg');e.className='msg '+(c||'');e.textContent=c==='down'?humanErr(t):t};
    el.querySelector('#lgg').onclick=async()=>{const b=el.querySelector('#lgg');b.disabled=true;msg('…');await googleSignIn(msg);setTimeout(()=>{b.disabled=false},4000)};
    el.querySelector('#lsk').onclick=()=>{localStorage.setItem('zenithdesk.skipLogin','1');el.remove()};
    const fg=el.querySelector('#lfg');if(fg)fg.onclick=async()=>{const em=el.querySelector('#le').value.trim();if(!em)return msg('Type your email first.','down');

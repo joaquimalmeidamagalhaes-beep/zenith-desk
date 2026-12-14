@@ -190,3 +190,4 @@ body.simple #qh>div:nth-of-type(n+3):nth-of-type(-n+6),body.simple .chart .ind,b
 .inv-btns{display:flex;gap:8px;flex-wrap:wrap}.inv-btns .btn{flex:1;justify-content:center;text-align:center}
 .inv-quick{width:100%;margin-bottom:2px}
 .inv-ok{text-align:center}.inv-ok .inv-ic{font-size:44px;line-height:1;margin:4px 0 8px}.inv-ok p{margin:6px 0}.inv-ok .acts{justify-content:center}
+.empty.cta{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;padding:26px 16px}.empty.cta .btn{margin-top:6px}.cta-m{font-size:12.5px;color:var(--ink2)}

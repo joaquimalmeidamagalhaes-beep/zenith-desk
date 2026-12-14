@@ -22,7 +22,7 @@ async function chatLoad(lid,full){if(!sb||!ME||!lid||CH8.busy)return;if(CH8.lid!
     if(full||Date.now()-CH8.feedAt>20000){CH8.feedAt=Date.now();let f=await sb.rpc('league_feed2',{p_league:lid});if(f.error)f=await sb.rpc('league_feed',{p_league:lid});if(CH8.lid===lid&&!f.error)CH8.feed=f.data||[]}
     if(CH8.last){localStorage.setItem('zenithdesk.chatSeen.'+lid,CH8.last);if(CH8.heads[lid])CH8.heads[lid].last_id=Math.max(CH8.heads[lid].last_id,CH8.last)}}
   finally{CH8.busy=false}}
-const tFmt=ts=>{const d=new Date(ts),n=new Date();const t=d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});return d.toDateString()===n.toDateString()?t:d.toLocaleDateString('en-US',{month:'short',day:'numeric'})+' · '+t};
+const tFmt=ts=>{const d=new Date(ts),n=new Date();const t=d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});return d.toDateString()===n.toDateString()?t:d.toLocaleDateString(LOC(),{month:'short',day:'numeric'})+' · '+t};
 function chatItems(){const old=CH8.msgs.length?Date.parse(CH8.msgs[0].created_at):0,since=Math.min(old||Infinity,Date.now()-7*864e5);
   return CH8.msgs.map(m=>({k:'m',ts:Date.parse(m.created_at),m})).concat(CH8.feed.filter(f=>Date.parse(f.close_ts)>=since).map((f,i)=>({k:'t',ts:Date.parse(f.close_ts),f,i}))).sort((a,b)=>a.ts-b.ts).slice(-160)}
 function chatListHTML(L){if(CH8.err)return`<div class="empty"><b>Chat is off</b>${esc(CH8.err)}</div>`;const it=chatItems();if(!it.length)return`<div class="empty"><b>Say hi 👋</b>Messages and everyone’s closed League trades show up here.</div>`;
@@ -73,7 +73,7 @@ async function tradeCardCanvas(t){const B=hasPlus()?cardBrand():{},own=!!B.hide;
   x.fillStyle=col;x.shadowColor=col;x.shadowBlur=30;x.fillText(plS,64,Y);x.shadowBlur=0;Y+=fs*.5+44;
   const rT=t.entry&&t.qty?t.pl/(t.entry*t.qty)*100:null,rA=t.acct?t.pl/t.acct*100:null;x.font='700 36px system-ui,Arial';x.fillStyle='#e8edf3';x.fillText([rT!=null?pct(rT)+' '+tr('on the trade'):'',rA!=null?pct(rA)+' '+tr('of the account'):''].filter(Boolean).join('   ·   '),64,Y);
   x.fillStyle='rgba(255,255,255,.08)';x.fillRect(64,H-150,W-128,2);x.fillStyle='#8b97a7';x.font='600 26px system-ui,Arial';
-  x.fillText(new Date(t.ts||Date.now()).toLocaleDateString(LANG==='pt'?'pt-BR':'en-US',{month:'short',day:'numeric',year:'numeric'})+' '+tr('· simulated trade · not financial advice'),64,H-108);
+  x.fillText(new Date(t.ts||Date.now()).toLocaleDateString(LOC(),{month:'short',day:'numeric',year:'numeric'})+' '+tr('· simulated trade · not financial advice'),64,H-108);
   x.fillStyle=col;x.font='700 28px system-ui,Arial';x.fillText(own?(B.handle||'').slice(0,40):(location.host+location.pathname).replace(/\/(index\.html)?$/,''),64,H-64);
   return c}
 /* Zenith+: your own name and handle on the card, without the Zenith logo */

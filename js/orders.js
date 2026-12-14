@@ -35,8 +35,8 @@ function validate(o){
     if(nq<0&&st.conta==='caixa')return'A cash account can’t sell short. Switch to a margin account in Settings.';
     const ref=o.limit||o.stop||lastPx(o.sym);if(!ref)return'No quote for this symbol. Connect market data or enter a manual price.';
     const add=(Math.abs(nq)-(Math.sign(nq)===Math.sign(cur)?Math.abs(cur):0))*ref;
-    if(st.conta==='caixa'&&o.side==='buy'&&o.qty*ref>S.cash+1e-6)return`Not enough cash: needs ${$(o.qty*ref)}, you have ${$(S.cash)}.`;
-    if(st.conta==='margem'&&add>a.bp+1e-6)return`Not enough buying power: needs ${$(add)}, available ${$(a.bp)}.`;
+    if(st.conta==='caixa'&&o.side==='buy'&&o.qty*ref>S.cash+1e-6)return`You need more cash: this order costs ${$(o.qty*ref)} and you have ${$(S.cash)}.`;
+    if(st.conta==='margem'&&add>a.bp+1e-6)return`You need more balance: this order costs ${$(add)} and you have ${$(a.bp)} available. Try a smaller amount.`;
     if(st.pdtAntigo&&a.eq<25000&&st.estiloPadrao==='day'&&dayTradeCount5()>=3)return'Old PDT rule: 3 day trades in the last 5 sessions with an account under $25,000.';
   }
   if(o.type==='mkt'&&!lastPx(o.sym))return'No quote to fill a market order.';

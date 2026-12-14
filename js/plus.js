@@ -97,7 +97,7 @@ const PLUS_SCEN=[['SPY','2020-03-16','COVID crash','The S&P 500 falls about 12% 
   ['NVDA','2025-01-27','DeepSeek day','Nvidia drops about 17% on AI news.'],['SPY','2025-04-09','Tariff pause rally','The S&P 500 jumps about 9.5%.']];
 function plusScenarios(){if(!hasPlus())return modal(`<h2>${plusMark()} Historical scenarios</h2>${plusLock('Historical scenarios')}<div class="acts"><button class="btn" onclick="closeModal()">Close</button></div>`);
   modal(`<h2>${plusMark()} Historical scenarios</h2><div class="subt">Famous trading days to practice on. Data: Alpaca IEX candles, so volume is lower than the whole market.</div>
-    <div class="pl-scen">${PLUS_SCEN.map(([s,d,n,x],i)=>`<button data-i="${i}">${logo(s,18)}<span><b>${esc(n)}</b><span class="muted">${s} · ${new Date(d+'T12:00:00Z').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})}</span><span class="ink2">${esc(x)}</span></span></button>`).join('')}</div>
+    <div class="pl-scen">${PLUS_SCEN.map(([s,d,n,x],i)=>`<button data-i="${i}">${logo(s,18)}<span><b>${esc(n)}</b><span class="muted">${s} · ${new Date(d+'T12:00:00Z').toLocaleDateString(LOC(),{month:'short',day:'numeric',year:'numeric'})}</span><span class="ink2">${esc(x)}</span></span></button>`).join('')}</div>
     <div class="acts"><button class="btn" onclick="closeModal()">Close</button></div>`,m=>m.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{const[s,d]=PLUS_SCEN[+b.dataset.i];closeModal();
       const a=document.getElementById('rps'),c=document.getElementById('rpd');if(a)a.value=s;if(c)c.value=d;RP.sym=s;RP.date=d;rpLoad()}))}
 

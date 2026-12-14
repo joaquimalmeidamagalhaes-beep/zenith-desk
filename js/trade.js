@@ -37,7 +37,7 @@ function renderWL(){renderWLC();const el=document.getElementById('wl');if(!el)re
     return`<div class="wl-row ${s===S.sel?'on':''} ${uiSyms.has(s)&&q.dir?(q.dir>0?'flash-up':'flash-down'):''}" data-s="${s}">
       <div style="display:flex;gap:0;align-items:flex-start">${logo(s,24)}<div><b>${s}</b>${pos?` <span class="pill ${pos.qty>0?'up':'down'}" style="padding:0 6px;font-size:10px">${pos.qty>0?'+':''}${pos.qty}</span>`:''}<div class="sub">${q.invalid?'symbol not found':q.ts?(q.src==='manual'?'manual':tNY(q.ts)+' ET'):'—'}</div></div></div>
       <div><div class="px">${px(q.last)}</div><div class="sub ${cls(q.dp)}" style="text-align:right">${pct(q.dp)}</div></div>
-      <button class="x dots" data-m="${s}" title="Edit: replace, move, alert, remove">⋯</button></div>`}).join('')||'<div class="empty">Add symbols</div>';
+      <button class="x dots" data-m="${s}" title="Edit: replace, move, alert, remove">⋯</button></div>`}).join('')||'<div class="empty"><b>Your list is empty</b>Type a company name below to add it.</div>';
   el.querySelectorAll('.wl-row').forEach(r=>{r.draggable=true;
     r.onclick=e=>{const m=e.target.closest('[data-m]');if(m){e.stopPropagation();const b=m.getBoundingClientRect();wlMenu(m.dataset.m,b.right,b.bottom);return}if(r.dataset.s!==S.sel){selectSym(r.dataset.s);V.operar(document.getElementById('view'))}sheet()};
     r.oncontextmenu=e=>{e.preventDefault();wlMenu(r.dataset.s,e.clientX,e.clientY)};
