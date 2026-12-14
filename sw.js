@@ -1,4 +1,4 @@
-const C='zenith-desk-v14';
+const C='zenith-desk-v15';
 // every file the app needs offline; keep in step with the <link>/<script> tags in index.html
 const FILES=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png','./icon-maskable-512.png','./logo.svg','./favicon.svg',
  './css/base.css','./css/mobile.css','./css/features.css','./css/shop.css','./css/profile.css',

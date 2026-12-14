@@ -1,6 +1,6 @@
 'use strict';
 /* ---------- daily shop, Zenith Coins, free boxes, trades (server: migration-9-daily-shop.sql) ---------- */
-const COIN={common:200,rare:450,epic:1200,legendary:4000};/* migration-15 prices; a box duplicate gives back DUP coins */
+const COIN={common:200,rare:450,epic:1200,legendary:4000};/* migration-16 prices; a box duplicate gives back DUP coins */
 const DUP={common:50,rare:110,epic:300,legendary:1000},BOX_ODDS=[['common',60],['rare',28],['epic',10],['legendary',2]],PITY=50;SHOP.forEach(x=>x.coins=COIN[x.rarity]);
 const CAT_IC={All:'✨',Hair:'💇',Face:'🙂',Accessories:'👑',Outfits:'👕',Backgrounds:'🌄',Frames:'🖼️',Effects:'💫'};
 const RAR_ORD={creator:0,rank:.5,plus:.7,legendary:1,epic:2,rare:3,common:4};
@@ -141,7 +141,7 @@ function colView(cur){const all=SHOP.concat(SPECIAL),own=x=>isOwnItem(x),C=COL||
     <div class="muted" style="font-size:12px;margin:4px 0 8px">Take your daily box on different days during the event. You have <b class="ink2">${e.days}</b> day${e.days===1?'':'s'}.</div>
     <div class="cev-items">${(e.items||[]).map(i=>{const x=ITEM(i.item);return x?`<div class="cev-i${i.owned?' done':''}" data-item="${x.id}">${itemArt(x,70)}<b>${esc(x.name)}</b><span class="muted">${i.owned?'✓ Yours':`${i.days} day${i.days>1?'s':''}`}</span></div>`:''}).join('')}</div></div>`;
   const evs=(C.events||[]);
-  return`${COL===false?'<div class="card" style="border-color:#f59e0b55;margin-bottom:12px"><b>One step left:</b> run <code>migration-15-more-cosmetics.sql</code> in the Supabase SQL Editor to turn on achievements, events and the new box rules.</div>':''}
+  return`${COL===false?'<div class="card" style="border-color:#f59e0b55;margin-bottom:12px"><b>One step left:</b> run <code>migration-16-more-cosmetics.sql</code> in the Supabase SQL Editor to turn on achievements, events and the new box rules.</div>':''}
     <div class="csums">${sum}</div>
     <h3 class="sh-st">🏆 Achievements</h3><div class="crows">${(C.achievements||SPECIAL.filter(x=>x.ach).map(x=>({item:x.id,progress:0,target:ACH[x.ach][1],owned:own(x)}))).map(achRow).join('')}</div>
     <h3 class="sh-st">🎉 Events</h3>${evs.length?evs.map(evRow).join(''):'<div class="card muted">No event right now. Event items only come back if the event comes back.</div>'}

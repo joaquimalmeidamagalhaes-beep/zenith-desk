@@ -1,5 +1,5 @@
 'use strict';
-/* ---------- more cosmetics (migration-15): new shop items, achievement items and event items ----------
+/* ---------- more cosmetics (migration-16): new shop items, achievement items and event items ----------
    Loads after plus.js, so new frames come after the rank frames (7..13) and the Zenith+ frame (14).
    Each row: [slot, value in AV, label, rarity, special]. The ORDER IS THE ITEM ID ("slot:index"):
    only append at the end, never insert or reorder (the ids are stored in shop_items and in avatars).
@@ -23,7 +23,7 @@ const NEW_ITEMS=[
   /* events */
   ['acc','santa','Santa hat','rare',{event:'holiday-2026'}],['outfit','xsweater','Holiday sweater','epic',{event:'holiday-2026'}],['fx','snow','Snowfall','legendary',{event:'holiday-2026'}],
   ['acc','party','Party hat','rare',{event:'newyear-2027'}],['bg','g:fireworks','Fireworks','epic',{event:'newyear-2027'}]];
-/* how each achievement is earned (the server checks it: collection_sync in migration-15) */
+/* how each achievement is earned (the server checks it: collection_sync in migration-16) */
 const ACH={level:['Reach level 20',20],chal:['Finish all 3 weekly challenges in 5 different weeks',5],green:['Finish 10 League weeks in profit',10],
   rank:['Reach Diamond rank',4],boxes:['Open 50 boxes',50],streak:['Reach a 30-day streak on the daily box',30]};
 const SPECIAL=[];

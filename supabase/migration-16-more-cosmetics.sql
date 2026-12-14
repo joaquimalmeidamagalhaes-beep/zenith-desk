@@ -1,5 +1,5 @@
--- Zenith Desk · migration 15: more cosmetics, fairer prices, boxes that can repeat, achievement and event items
--- Run once in Supabase > SQL Editor, after migration 14 (safe to run again). Only this file.
+-- Zenith Desk · migration 16: more cosmetics, fairer prices, boxes that can repeat, achievement and event items
+-- Run once in Supabase > SQL Editor, after migration 14 (it does not need migration 15; safe to run again). Only this file.
 --
 -- No real money anywhere: coins come only from XP, boxes are only earned by playing.
 --   * 66 new shop items (115 in the shop and boxes), 6 achievement items and 5 event items.
