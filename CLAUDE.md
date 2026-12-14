@@ -80,5 +80,6 @@ Other files: `sw.js` (offline cache, network-first), `manifest.webmanifest`, ico
 
 ## Database migrations (Supabase SQL Editor, in order)
 `supabase/setup.sql`, then `migration-2-profiles`, `-3-shop`, `-4-creator`, `-5-levels-seasons`,
-`-6-rules`, `-7-social`, `-8-chat-ranks`, `-9-daily-shop`, `-10-public-leagues`.
+`-6-rules`, `-7-social`, `-8-chat-ranks`, `-9-daily-shop`, `-10-public-leagues`, `-11-sim-traders`
+(simulated league accounts; switch with `select sim_set(true|false)`, remove with `sim_purge()`).
 New schema changes go in a new numbered `migration-N-*.sql`; add it to this list.
