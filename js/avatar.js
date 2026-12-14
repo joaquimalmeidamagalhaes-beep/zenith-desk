@@ -26,7 +26,7 @@ const isPaid=(k,v)=>v>=(AV_FREE[k]??99);
 let OWNED=new Set(),IS_ADMIN=false,SHOP_OK=null,CREATORS=new Set();
 const isExcl=(k,v)=>EXCL.includes(k+':'+v);
 const creatorTag=(id,big)=>CREATORS.has(id)?`<span class="crt${big?' big':''}" title="Owner of Zenith Desk">✦ OWNER</span>`:'';
-const owns=(k,v)=>!isPaid(k,v)||IS_ADMIN||OWNED.has(k+':'+v);
+const owns=(k,v)=>!isPaid(k,v)||OWNED.has(k+':'+v)||(IS_ADMIN&&isExcl(k,v));/* the owner gets creator items, earns the rest */
 /* levels: XP comes from the server (levels RPC); level curve and titles live here */
 const LV={},LV_AT={};let LV_OK=null,lvT=null;
 const LV_TITLES=[[40,'Legend','#f59e0b'],[30,'Portfolio Manager','#a855f7'],[20,'Senior Trader','#ec4899'],[15,'Trader','#3b82f6'],[10,'Associate','#14b8a6'],[5,'Analyst','#22c55e'],[1,'Intern','#94a3b8']];

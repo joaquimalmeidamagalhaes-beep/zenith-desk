@@ -14,7 +14,7 @@ function mannequin(x){const a={bg:4,skin:0,hair:7,hc:0,eyes:0,mouth:0,fh:0,acc:0
   if(x.slot==='hc'){a.hair=0;a.mq.hair=1}if(x.slot==='oc'){a.outfit=0}if(x.slot==='fh')a.hc=1;if(HEAD_SLOTS.includes(x.slot))a.mq.nobg=1;return a}
 function itemArt(x,h){if(HEAD_SLOTS.includes(x.slot))return`<span class="ia-bust" style="width:${Math.round(h*.82)}px;height:${Math.round(h*.82)}px">${avSVG(mannequin(x),'mq')}</span>`;
   return avatarFull(mannequin(x),'mq',h,['bg','frame'].includes(x.slot)?1:'clear')}
-const isOwnItem=x=>IS_ADMIN&&!x.rank?true:OWNED.has(x.id);
+const isOwnItem=x=>OWNED.has(x.id)||(IS_ADMIN&&!!x.excl);
 /* when the shop changes: every trading day at 9:30 AM New York time (the weekend keeps Friday's) */
 function nextShopAt(now=Date.now()){const n=ny(now),[y,m,d]=n.date.split('-').map(Number);const off=Math.round((Date.UTC(y,m-1,d,Math.floor(n.min/60),n.min%60)-now)/9e5)*9e5;
   for(let i=0;i<8;i++){const t=Date.UTC(y,m-1,d+i,9,30)-off,dw=new Date(Date.UTC(y,m-1,d+i)).getUTCDay();if(dw>0&&dw<6&&t>now)return t}return now+864e5}

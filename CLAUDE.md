@@ -87,5 +87,6 @@ Other files: `sw.js` (offline cache, network-first), `manifest.webmanifest`, ico
 `-6-rules`, `-7-social`, `-8-chat-ranks`, `-9-daily-shop`, `-10-public-leagues`, `-11-sim-traders`
 (simulated league accounts; switch with `select sim_set(true|false)`, remove with `sim_purge()`), `-12-missions-streak-push`
 (daily box/streak, first-week missions, push subscriptions and jobs; renames the previous `xp_parts` to `xp_parts_core`,
-so a later XP change edits `xp_parts_core`).
+so a later XP change edits `xp_parts_core`)., `-13-owner-earns-items`
+(the owner owns only earned/bought items plus the creator-exclusive ones; no automatic badges).
 New schema changes go in a new numbered `migration-N-*.sql`; add it to this list.
