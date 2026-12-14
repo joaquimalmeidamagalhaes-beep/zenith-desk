@@ -277,7 +277,7 @@ details.card summary{cursor:pointer;list-style:none}details.card summary::-webki
 <script>
 'use strict';
 /* ===== Change the app name here (also <title>, <meta apple-mobile-web-app-title> and manifest.webmanifest) ===== */
-const APP_NAME='Zenith Desk',APP_VER='2026.12.14-7';
+const APP_NAME='Zenith Desk',APP_VER='2026.12.14-8';
 document.title=APP_NAME;document.getElementById('brandName').innerHTML=APP_NAME.replace(/^(\S+)\s(.+)$/,'$1<span style="font-weight:400;color:var(--ink2)"> $2</span>');
 const IC={
  trade:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3v4M6 17v4M4 7h4v10H4zM18 3v6M18 15v6M16 9h4v6h-4zM12 6v3M12 15v3M10 9h4v6h-4z"/></svg>',
@@ -301,7 +301,7 @@ const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slic
 function fresh(){return{
   version:2,createdAt:Date.now(),
   settings:{capital:10000,conta:'margem',alavancagem:2,comissao:0,slippage:0.01,riscoPct:1,perdaMaxDia:200,maxTradesDia:10,maxPos:5,
-    apiKey:'',provider:'finnhub',alpKey:'',alpSecret:'',alpTok:'',broker:'sim',foraHorario:false,autoZerar:true,pdtAntigo:false,som:true,estiloPadrao:'day',chk:{on:true,items:['The trend is on my side (daily and intraday)','I know my setup and why I am entering now']}},
+    apiKey:'',provider:'alpaca',alpKey:'',alpSecret:'',alpTok:'',broker:'sim',foraHorario:false,autoZerar:true,pdtAntigo:false,som:true,estiloPadrao:'day',chk:{on:true,items:['The trend is on my side (daily and intraday)','I know my setup and why I am entering now']}},
   cash:10000,positions:{},orders:[],fills:[],trades:[],alerts:[],
   watchlist:['SPY','QQQ','AAPL','NVDA','TSLA','AMD','MSFT','AVGO','MU','COST'],
   sel:'SPY',days:{},lastQuotes:{}
@@ -723,7 +723,7 @@ function showLogin(note){if(!sb)return toast('Online features unavailable','Chec
    <label>Password<input id="lp" type="password" autocomplete="${tab==='up'?'new-password':'current-password'}" placeholder="${tab==='up'?'at least 8 characters':''}"></label>
    <button class="btn pri go" id="lgo">${tab==='up'?'Create account':'Sign in'}</button>
    <div class="msg ${note?'up':''}" id="lmsg">${note?esc(note):''}</div><div id="lrs" style="display:${pending?'block':'none'};text-align:center;margin-top:6px"><button class="btn sm" id="lrsb">Resend confirmation email</button></div>
-   ${tab==='in'?'<a class="skip" id="lfg">Forgot password?</a>':''}<a class="skip" id="lsk">Continue without an account (this device only)</a></div>`;
+   ${tab==='in'?'<a class="skip" id="lfg">Forgot password?</a>':''}<a class="skip" id="lsk">Continue without an account (this device only)</a><div class="muted" style="font-size:11px;text-align:center;margin-top:10px">By creating an account you agree to the <a href="terms.html" target="_blank" rel="noopener">Terms</a> and <a href="privacy.html" target="_blank" rel="noopener">Privacy Policy</a>.</div></div>`;
    el.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{tab=b.dataset.t;note='';pending='';draw()});
    el.querySelector('#lrsb').onclick=async()=>{const em=pending||el.querySelector('#le').value.trim();if(!em)return;const b=el.querySelector('#lrsb');b.disabled=true;
      const {error}=await sb.auth.resend({type:'signup',email:em,options:{emailRedirectTo:location.origin+location.pathname}});
@@ -1160,8 +1160,8 @@ function tourDone(){return localStorage.getItem('zenithdesk.tour.'+(ME?ME.id:'an
 function showTour(force){if(!force&&tourDone())return;if(document.getElementById('tour'))return;let i=0;
   const steps=[
    ()=>`<div class="tr-ic">👋</div><h2>Welcome to Zenith Desk${PROFILE?', '+esc(PROFILE.username):''}!</h2><p>A paper-trading desk for US stocks: practice day trades and swing trades with real prices and <b>no real money</b>, keep a journal, and compete with friends.</p><p class="muted">This takes about 2 minutes. You can skip it and open it again from Settings.</p>`,
-   ()=>`<div class="tr-ic">📡</div><h2>Connect live prices</h2>${S.settings.alpTok?'<p class="up"><b>✓ Alpaca connected.</b> You’re all set, click Next.</p>':`<p>Free, one click: create a free Alpaca account (paper trading) and allow Zenith Desk to use it. No keys to copy.</p><button class="btn pri big" id="tconn" style="width:100%;margin:4px 0 12px">🔗 Connect with Alpaca</button>`}
-     <details><summary class="muted" style="cursor:pointer;font-size:12.5px">Or paste API keys yourself</summary>
+   ()=>`<div class="tr-ic">📡</div><h2>Connect live prices</h2>${S.settings.alpTok?'<p class="up"><b>✓ Alpaca connected.</b> You’re all set, click Next.</p>':`<p>Free, one click: create a free Alpaca account (paper trading) and allow Zenith Desk to use it. No keys to copy.</p><button class="btn pri big" id="tconn" style="width:100%;margin:4px 0 12px">🔗 Connect with Alpaca</button>${ALP_PENDING?'<div class="hint" style="margin-bottom:10px">⏳ Alpaca is still approving this button (about 30 business days). Until then, open the option below and paste your free paper keys.</div>':''}`}
+     <details ${ALP_PENDING&&!S.settings.alpTok?'open':''}><summary class="muted" style="cursor:pointer;font-size:12.5px">Or paste API keys yourself</summary>
      <div class="tr-opts"><label class="tr-opt"><input type="radio" name="tp" value="alpaca" ${prov()==='alpaca'||!S.settings.apiKey?'checked':''}><b>Alpaca paper</b> <span class="pill acc" style="font-size:10px">recommended</span><span>Real-time chart, Market replay, trade reviews and bots. Sign up at alpaca.markets → Paper trading → API keys.</span></label>
        <label class="tr-opt"><input type="radio" name="tp" value="finnhub" ${prov()!=='alpaca'&&S.settings.apiKey?'checked':''}><b>Finnhub</b><span>One key, quotes only. Sign up at finnhub.io/register.</span></label></div>
      <div id="tpA" class="fgrid" style="margin-top:10px"><label class="f">Key ID<input id="tak" value="${esc(S.settings.alpKey||'')}" placeholder="PK…"></label><label class="f">Secret<input id="tas" type="password" value="${esc(S.settings.alpSecret||'')}"></label></div>
@@ -1653,12 +1653,14 @@ function updTicket(){const el=document.getElementById('t_prev');if(!el)return;co
 
 
 /* ---------- Connect with Alpaca (OAuth): no keys to copy. The secret lives in a Supabase Edge Function. ---------- */
+const ALP_PENDING=true; // set to false once Alpaca approves the Zenith Desk OAuth app
 const ALP_REDIRECT=location.origin+location.pathname.replace(/[^/]*$/,'')+'alpaca.html';
 let alpConnBusy=false;
 function alpConnUI(){const st=S.settings;
   if(st.alpTok)return`<div class="aconn ok"><span class="ai">✓</span><div style="flex:1"><b>Alpaca connected</b><div class="muted" style="font-size:12px">Paper account, real-time IEX prices. Connected on this device.</div></div><button class="btn sm dangero" id="adisc">Disconnect</button></div>`;
   return`<div class="aconn"><button class="btn pri big" id="aconn" style="flex:1">${alpConnBusy?'Connecting…':'🔗 Connect with Alpaca'}</button></div>
-    <div class="hint" style="margin-top:6px">${ME?'No Alpaca account yet? You can create one (free, paper trading) on the next screen.':'Sign in to Zenith Desk first, then connect.'}</div>`}
+    <div class="hint" style="margin-top:6px">${ME?'No Alpaca account yet? You can create one (free, paper trading) on the next screen.':'Sign in to Zenith Desk first, then connect.'}</div>
+    ${ALP_PENDING?`<div class="banner" style="margin-top:8px;font-size:12px">⏳ <b>Alpaca is still approving this button</b> (about 30 business days). Until then it only works for the app owner. Everyone else: open <b>Advanced</b> below and paste your free Alpaca paper keys.</div>`:''}`}
 function alpConnBind(v){const c=v.querySelector('#aconn');if(c)c.onclick=alpConnect;const d=v.querySelector('#adisc');if(d)d.onclick=()=>{S.settings.alpTok='';if(!S.settings.alpKey&&S.settings.apiKey)S.settings.provider='finnhub';saveNow();try{connectWS()}catch(e){}render();toast('Alpaca disconnected on this device')}}
 async function alpConnect(){if(!sb||!ME)return showLogin();if(alpConnBusy)return;alpConnBusy=true;try{render()}catch(e){}
   try{const {data,error}=await sb.functions.invoke('alpaca-oauth',{method:'GET'});if(error||!data?.client_id)throw new Error(data?.error||'not set up');
@@ -1934,7 +1936,7 @@ V.ajustes=v=>{const st=S.settings;
    <div class="card"><h3>Market data</h3>
      <p class="ink2" style="margin-top:0">Real-time prices come from your free Alpaca paper account. The easy way: one click, no keys to copy.</p>
      ${alpConnUI()}
-     <details style="margin-top:12px" ${st.alpKey||st.provider==='finnhub'?'open':''}><summary class="muted" style="cursor:pointer;font-size:12.5px">Advanced: paste API keys instead</summary><div style="margin-top:10px">
+     <details style="margin-top:12px" ${st.alpKey||st.provider==='finnhub'||(ALP_PENDING&&!st.alpTok)?'open':''}><summary class="muted" style="cursor:pointer;font-size:12.5px">Advanced: paste API keys instead</summary><div style="margin-top:10px">
      <label class="f">Provider<select id="prov"><option value="finnhub" ${prov()==='finnhub'?'selected':''}>Finnhub (one key, email sign-up)</option><option value="alpaca" ${prov()==='alpaca'?'selected':''}>Alpaca paper (IEX real-time, key + secret)</option></select></label>
      <div id="pf" style="display:${prov()==='finnhub'?'block':'none'};margin-top:10px">
        <div class="hint" style="margin-bottom:6px">Create a free key at <a href="https://finnhub.io/register" target="_blank" rel="noopener">finnhub.io/register</a>, then copy it from the dashboard.</div>
@@ -1981,7 +1983,7 @@ V.ajustes=v=>{const st=S.settings;
      <div class="muted" style="font-size:12px;margin-top:8px">${S.trades.length} trades · ${S.orders.length} orders · ${S.fills.length} fills</div></div>
    <div class="card"><h3 class="down">Reset account</h3><p class="ink2" style="margin-top:0">${isAlp()?'Clears the journal in this mode. Your Alpaca positions and orders stay; reset those in the Alpaca dashboard.':'Deletes positions, orders, trades and journal. Keeps settings, API key and watchlist.'}</p><button class="btn dangero" id="rst">Reset account</button></div>
   </div>
-  <div class="muted" style="font-size:12px;margin-top:18px">Shortcuts on the Trade screen: <span class="kbd">B</span> buy · <span class="kbd">S</span> sell · <span class="kbd">Z</span> close symbol · <span class="kbd">/</span> search. Paper trading for practice, no real money. Not investment advice. · <a href="#" id="tourAgain">Show the welcome tour</a> · Version ${APP_VER}</div></div>`;
+  <div class="muted" style="font-size:12px;margin-top:18px">Shortcuts on the Trade screen: <span class="kbd">B</span> buy · <span class="kbd">S</span> sell · <span class="kbd">Z</span> close symbol · <span class="kbd">/</span> search. Paper trading for practice, no real money. Not investment advice. · <a href="terms.html" target="_blank" rel="noopener">Terms</a> · <a href="privacy.html" target="_blank" rel="noopener">Privacy</a> · <a href="#" id="tourAgain">Show the welcome tour</a> · Version ${APP_VER}</div></div>`;
   const g=id=>document.getElementById(id);
   const upd=()=>{const cap=num(g('cap').value);
     Object.assign(st,{conta:g('conta').value,alavancagem:+g('alav').value,estiloPadrao:g('estp').value,riscoPct:num(g('rp').value)||1,perdaMaxDia:num(g('pmd').value)??0,maxTradesDia:parseInt(g('mtd').value)||10,maxPos:parseInt(g('mp').value)||5,autoZerar:g('az').checked,pdtAntigo:g('pdt').checked,comissao:num(g('com').value)||0,slippage:num(g('slp').value)??0,foraHorario:g('fh').checked,som:g('som').checked,chk:{on:g('chkon').checked,items:g('chkit').value.split('\n').map(x=>x.trim()).filter(Boolean).slice(0,8)}});
