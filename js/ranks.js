@@ -30,7 +30,7 @@ async function myRank(force){if(!sb||!ME||RK_OK===false)return MYRANK;if(!force&
   if(data.peak>data.prev_peak&&data.peak>=0){const R=RANKS[data.peak];toast(data.prev_peak<0?`You're ranked: ${R[0]}`:`Rank up: ${R[0]}!`,`New frame unlocked: ${R[0]} rank frame. Wear it in the character editor.`);loadOwned().then(()=>{try{render()}catch(e){}})}
   return MYRANK}
 function avatarBuilder(){if(!ME||!PROFILE)return showLogin();let A=avNorm(PROFILE.avatar,ME.id);
-  const lk=(k,i)=>owns(k,i)?'':' locked',lt=(k,i)=>owns(k,i)?'':isRankItem(k,i)?` · earn it by reaching ${RANKS[i-7][0]} rank`:' · locked, get it in the Shop';
+  const lk=(k,i)=>owns(k,i)?'':' locked',lt=(k,i)=>owns(k,i)?'':isRankItem(k,i)?` · earn it by reaching ${RANKS[i-7][0]} rank`:isPlusItem(k,i)?' · Zenith+ members':' · locked, get it in the Shop';
   const rowO=(k,label)=>`<div class="muted" style="font-size:11.5px">${label}</div><div class="avopt">${AVL[k].map((l,i)=>isExcl(k,i)&&!owns(k,i)?'':`<button data-k="${k}" data-v="${i}" class="${A[k]===i?'on':''}${lk(k,i)}" title="${l}${lt(k,i)}">${owns(k,i)?'':'🔒 '}${l}</button>`).join('')}</div>`;
   const swBg=c=>c.startsWith('g:')?`url('data:image/svg+xml;utf8,${encodeURIComponent(avSVG({bg:AV.bg.indexOf(c),skin:0,hair:7,eyes:0,mouth:0},'x').replace(/<circle cx="36"[\s\S]*<\/svg>/,'</svg>'))}') center/cover`:c;
   const rowC=(k,label)=>`<div class="muted" style="font-size:11.5px">${label}</div><div class="avopt">${AV[k].map((c,i)=>isExcl(k,i)&&!owns(k,i)?'':`<button class="sw ${A[k]===i?'on':''}${lk(k,i)}" data-k="${k}" data-v="${i}" style="background:${swBg(c)}" title="${(AVL[k]||[])[i]||label+' '+(i+1)}${lt(k,i)}"></button>`).join('')}</div>`;

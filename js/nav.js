@@ -5,7 +5,7 @@ let curView=null;
 function renderRail(){const r=route();document.getElementById('rail').innerHTML=`<div class="logo">${IC.logo}</div>`+ROUTES.map(([k,l,i])=>`<a href="#${k}" class="${r===k?'on':''}" data-tip="${l}">${i}</a>`).join('');
   const more=!MNAV.includes(r);document.getElementById('mnav').innerHTML=MNAV.map(k=>{const[,l,i]=ROUTES.find(x=>x[0]===k);return`<a href="#${k}" class="${r===k?'on':''}">${i}<span>${MNAV_L[k]||l}</span></a>`}).join('')+`<a href="#" class="${more?'on':''}" id="mmore">${IC.more}<span>${more?(MNAV_L[r]||ROUTES.find(x=>x[0]===r)?.[1]||'More'):'More'}</span></a>`;
   document.getElementById('mmore').onclick=e=>{e.preventDefault();moreSheet()}}
-const MNAV=['operar','diario','scanner','liga'],MNAV_L={operar:'Trade',diario:'Journal',relatorios:'Reports',biblioteca:'Library',ordens:'Orders',replay:'Replay',loja:'Shop',ajustes:'Settings'};
+const MNAV=['operar','diario','scanner','liga'],MNAV_L={operar:'Trade',diario:'Journal',relatorios:'Reports',biblioteca:'Library',ordens:'Orders',replay:'Replay',loja:'Shop',plus:'Zenith+',ajustes:'Settings'};
 const touchOpts=()=>matchMedia('(pointer:coarse)').matches?{handleScroll:{vertTouchDrag:false,horzTouchDrag:true,mouseWheel:true,pressedMouseMove:true}}:{};
 const isPhone=()=>matchMedia('(max-width:900px)').matches;
 function moreSheet(){const r=route();modal(`<div class="msh"><h2>More</h2><div class="mgrid">${ROUTES.filter(x=>!MNAV.includes(x[0])).map(([k,l,i])=>`<a href="#${k}" class="${r===k?'on':''}">${i}<span>${l}</span></a>`).join('')}</div></div>`,m=>m.querySelectorAll('a').forEach(a=>a.onclick=()=>closeModal()))}

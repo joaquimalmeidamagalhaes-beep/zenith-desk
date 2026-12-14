@@ -69,13 +69,13 @@ function rpUI(){const g=id=>document.getElementById(id);if(!g('rpside'))return;c
 function viewReplay(v){if(document.getElementById('rpc')&&RP.el===document.getElementById('rpc')&&RP.chart){rpUI();return}
   if(!RP.date)RP.date=lastSessionDay();
   v.innerHTML=`<div class="page"><div class="ph"><div><h1>Market replay</h1><div class="subt" style="margin-bottom:0">Pick a stock and a past day and trade it candle by candle. Separate $10,000 replay account: nothing here touches your simulator or the League.</div></div></div>
-    <div class="card rp-top"><input id="rps" list="symdl" value="${esc(RP.sym)}" style="text-transform:uppercase;width:120px" placeholder="Symbol"><input id="rpd" type="date" value="${RP.date}" max="${lastSessionDay()}"><select id="rptf"><option value="1" ${RP.tf==='1'?'selected':''}>1-minute candles</option><option value="5" ${RP.tf==='5'?'selected':''}>5-minute candles</option></select><button class="btn pri" id="rpld">Load day</button><span id="rpst0" class="muted" style="font-size:12px"></span></div>
+    <div class="card rp-top"><input id="rps" list="symdl" value="${esc(RP.sym)}" style="text-transform:uppercase;width:120px" placeholder="Symbol"><input id="rpd" type="date" value="${RP.date}" max="${lastSessionDay()}"><select id="rptf"><option value="1" ${RP.tf==='1'?'selected':''}>1-minute candles</option><option value="5" ${RP.tf==='5'?'selected':''}>5-minute candles</option></select><button class="btn sm" id="rpsc" title="Famous trading days (Zenith+)">✦ Scenarios</button><button class="btn pri" id="rpld">Load day</button><span id="rpst0" class="muted" style="font-size:12px"></span></div>
     <div class="rp-grid"><div class="card rp-chart"><div id="rpc" class="rpc"></div>
       <div class="rp-ctl"><button class="btn sm" id="rprst" title="Back to 9:30">⏮</button><button class="btn sm pri" id="rpplay">▶ Play</button><button class="btn sm" id="rpstep" title="Next candle (→)">Next candle ⏭</button>
         <div class="seg" id="rpspd">${[1,5,20].map(x=>`<button data-v="${x}">${x}x</button>`).join('')}</div><span class="muted" id="rpclk" style="margin-left:auto;font-size:12px"></span></div>
       <div class="rp-prog"><i id="rpbar"></i></div></div>
       <div class="card" id="rpside"></div></div></div>`;
-  const g=id=>v.querySelector('#'+id);g('rpld').onclick=rpLoad;g('rpplay').onclick=()=>{RP.play?rpStop():rpStart();rpUI()};g('rpstep').onclick=()=>{rpStop();rpStep()};
+  const g=id=>v.querySelector('#'+id);g('rpld').onclick=rpLoad;g('rpsc').onclick=plusScenarios;g('rpplay').onclick=()=>{RP.play?rpStop():rpStart();rpUI()};g('rpstep').onclick=()=>{rpStop();rpStep()};
   g('rprst').onclick=()=>{rpStop();if(RP.pos)rpClose(rpBar().c,'restart');RP.i=Math.min(4,RP.bars.length-1);rpDraw();rpUI()};
   v.querySelectorAll('#rpspd button').forEach(x=>x.onclick=()=>{RP.speed=+x.dataset.v;if(RP.play)rpStart();rpUI()});
   rpDraw();rpUI()}

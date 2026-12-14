@@ -25,14 +25,14 @@ const SHOP=Object.entries(SHOP_RAR).map(([id,r])=>{const[slot,i]=id.split(':');c
 const isPaid=(k,v)=>v>=(AV_FREE[k]??99);
 let OWNED=new Set(),IS_ADMIN=false,SHOP_OK=null,CREATORS=new Set();
 const isExcl=(k,v)=>EXCL.includes(k+':'+v);
-const creatorTag=(id,big)=>CREATORS.has(id)?`<span class="crt${big?' big':''}" title="Owner of Zenith Desk">✦ OWNER</span>`:'';
-const owns=(k,v)=>!isPaid(k,v)||OWNED.has(k+':'+v)||(IS_ADMIN&&isExcl(k,v));/* the owner gets creator items, earns the rest */
+const creatorTag=(id,big)=>CREATORS.has(id)?`<span class="crt${big?' big':''}" title="Owner of Zenith Desk">✦ OWNER</span>`:''+plusTag(id,big);
+const owns=(k,v)=>!isPaid(k,v)||OWNED.has(k+':'+v)||(IS_ADMIN&&isExcl(k,v))||(isPlusItem(k,v)&&hasPlus());/* the owner gets creator items, earns the rest */
 /* levels: XP comes from the server (levels RPC); level curve and titles live here */
 const LV={},LV_AT={};let LV_OK=null,lvT=null;
 const LV_TITLES=[[40,'Legend','#f59e0b'],[30,'Portfolio Manager','#a855f7'],[20,'Senior Trader','#ec4899'],[15,'Trader','#3b82f6'],[10,'Associate','#14b8a6'],[5,'Analyst','#22c55e'],[1,'Intern','#94a3b8']];
 const lvNeed=L=>25*L*(L-1);/* total XP to reach level L */
 function levelOf(xp){xp=Math.max(0,+xp||0);let L=1;while(lvNeed(L+1)<=xp)L++;const t=LV_TITLES.find(x=>L>=x[0]);return{lv:L,xp,title:t[1],color:t[2],from:lvNeed(L),to:lvNeed(L+1),pct:Math.round((xp-lvNeed(L))/(lvNeed(L+1)-lvNeed(L))*100)}}
-function fetchLevels(ids){fetchRanks(ids);if(!sb||!ME||LV_OK===false)return;const now=Date.now();ids=[...new Set(ids.filter(Boolean))].filter(id=>!LV_AT[id]||now-LV_AT[id]>12e4);if(!ids.length)return;ids.forEach(id=>LV_AT[id]=now);
+function fetchLevels(ids){fetchRanks(ids);plusFetch(ids);if(!sb||!ME||LV_OK===false)return;const now=Date.now();ids=[...new Set(ids.filter(Boolean))].filter(id=>!LV_AT[id]||now-LV_AT[id]>12e4);if(!ids.length)return;ids.forEach(id=>LV_AT[id]=now);
   sb.rpc('levels',{p_users:ids}).then(({data,error})=>{if(error){LV_OK=false;return}LV_OK=true;(data||[]).forEach(r=>LV[r.user_id]={...levelOf(r.xp),parts:r.parts});clearTimeout(lvT);lvT=setTimeout(()=>{try{render()}catch(e){}},50)})}
 const lvBadge=(id,big)=>{const l=LV[id];return l?`<span class="lvl${big?' big':''}" style="--lc:${l.color}" title="Level ${l.lv} · ${l.title} · ${l.xp.toLocaleString('en-US')} XP">${l.lv}</span>`:''};
 const avatarLv=(a,id,sz,big)=>`<span class="avw">${avatar(a,id,sz)}${lvBadge(id,big)}</span>`;
@@ -143,12 +143,12 @@ function avSVG(a0,seed,full){const a=avNorm(a0,seed);const mq=a0&&a0.mq;/* mq = 
   if(fx==='sparkle')g+=[[16,22,6],[102,18,5],[108,62,4],[12,70,4],[94,42,3]].map(([x,y,r])=>`<path d="M${x} ${y-r}Q${x} ${y} ${x+r} ${y}Q${x} ${y} ${x} ${y+r}Q${x} ${y} ${x-r} ${y}Q${x} ${y} ${x} ${y-r}Z" fill="#fff7b0"/>`).join('');
   if(fx==='money')g+=[[14,20,-15],[100,14,20],[106,58,-10],[10,64,12]].map(([x,y,r])=>`<g transform="rotate(${r} ${x} ${y})"><rect x="${x-9}" y="${y-5}" width="18" height="10" rx="1.5" fill="#22c55e" stroke="#14532d" stroke-width=".8"/><text x="${x}" y="${y+3}" font-size="7" font-weight="800" text-anchor="middle" fill="#14532d" font-family="Arial">$</text></g>`).join('');
   const fr=AV.frame[a.frame];
-  if(fr!=='none'&&!clear){const F={silver:['#f1f5f9','#94a3b8'],gold:['#fde68a','#b7791f'],creator:['#2fd18f','#5aa6ff'],neon:['#22d3ee','#a855f7'],diamond:['#e0f2fe','#7dd3fc'],fire:['#fde047','#ef4444']}[fr]||RANK_FR[fr];
+  if(fr!=='none'&&!clear){const F={silver:['#f1f5f9','#94a3b8'],gold:['#fde68a','#b7791f'],creator:['#2fd18f','#5aa6ff'],neon:['#22d3ee','#a855f7'],diamond:['#e0f2fe','#7dd3fc'],fire:['#fde047','#ef4444'],plus:['#fde68a','#a855f7']}[fr]||RANK_FR[fr];
     const ring=(sw,c,op=1)=>full?`<rect x="3.5" y="3.5" width="113" height="${H-7}" rx="18" fill="none" stroke="${c}" stroke-width="${sw}" opacity="${op}"/>`:`<circle cx="60" cy="60" r="56.5" fill="none" stroke="${c}" stroke-width="${sw}" opacity="${op}"/>`;
     const pts=full?[[60,3.5],[116.5,H/2],[60,H-3.5],[3.5,H/2]]:[[60,3.5],[116.5,60],[60,116.5],[3.5,60]];const rt=/^rk\d$/.test(fr)?+fr[2]:-1;
     g+=`<defs><linearGradient id="zfr-${fr}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${F[0]}"/><stop offset="1" stop-color="${F[1]}"/></linearGradient></defs>`+ring(rt>=0?6+Math.min(rt,4)*.5:7,`url(#zfr-${fr})`);
     if(fr==='diamond')g+=pts.map(([x,y])=>`<path d="M${x} ${y-4}L${x+4} ${y}L${x} ${y+4}L${x-4} ${y}Z" fill="#fff"/>`).join('');
-    if(fr==='creator')g+=pts.map(([x,y])=>`<path d="M${x} ${y-5}L${x+1.6} ${y-1.6}L${x+5} ${y}L${x+1.6} ${y+1.6}L${x} ${y+5}L${x-1.6} ${y+1.6}L${x-5} ${y}L${x-1.6} ${y-1.6}Z" fill="#eafff6"/>`).join('');
+    if(fr==='creator'||fr==='plus')g+=pts.map(([x,y])=>`<path d="M${x} ${y-5}L${x+1.6} ${y-1.6}L${x+5} ${y}L${x+1.6} ${y+1.6}L${x} ${y+5}L${x-1.6} ${y+1.6}L${x-5} ${y}L${x-1.6} ${y-1.6}Z" fill="${fr==='plus'?'#fff7d6':'#eafff6'}"/>`).join('');
     if(fr==='neon')g+=ring(1,'#22d3ee',.9);
     if(rt>=3)g+=ring(1.2,'#fff',.55);
     if(rt>=0){const[x,y]=pts[2];g+=`<g transform="translate(${x} ${y-(full?2:1)})">${rankGem(rt,rt>=5?11:9)}</g>`;if(rt>=5){const tx=pts[0][0],ty=pts[0][1]+5;g+=`<path d="M${tx-9} ${ty+3}L${tx-11} ${ty-6}L${tx-4} ${ty-1}L${tx} ${ty-9}L${tx+4} ${ty-1}L${tx+11} ${ty-6}L${tx+9} ${ty+3}Z" fill="url(#zfr-${fr})" stroke="#fff" stroke-width=".8"/>`}}}
