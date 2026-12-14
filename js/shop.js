@@ -2,7 +2,7 @@
 /* ---------- daily shop, Zenith Coins, free boxes, trades (server: migration-9-daily-shop.sql) ---------- */
 const COIN={common:200,rare:400,epic:800,legendary:1500};SHOP.forEach(x=>x.coins=COIN[x.rarity]);
 const CAT_IC={All:'✨',Hair:'💇',Face:'🙂',Accessories:'👑',Outfits:'👕',Backgrounds:'🌄',Frames:'🖼️',Effects:'💫'};
-const RAR_ORD={creator:0,rank:.5,legendary:1,epic:2,rare:3,common:4};
+const RAR_ORD={creator:0,rank:.5,plus:.7,legendary:1,epic:2,rare:3,common:4};
 const SLOT_L={bg:'Background',skin:'Skin',hair:'Hair',hc:'Hair color',eyes:'Eyes',mouth:'Mouth',fh:'Facial hair',acc:'Accessory',outfit:'Outfit',oc:'Outfit color',frame:'Frame',fx:'Effect'};
 const HEAD_SLOTS=['hair','hc','eyes','mouth','fh','acc'];
 const coinIc=(sz=14)=>`<svg class="zc" width="${sz}" height="${sz}" viewBox="0 0 20 20"><defs><linearGradient id="zcg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe58a"/><stop offset="1" stop-color="#d49a12"/></linearGradient></defs><circle cx="10" cy="10" r="9" fill="url(#zcg)" stroke="#8a5d00" stroke-width="1"/><circle cx="10" cy="10" r="6.4" fill="none" stroke="#fff3b8" stroke-width=".8" opacity=".8"/><path d="M6.8 6.6H13.2L6.8 13.4H13.2" stroke="#7a4f00" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
@@ -14,7 +14,7 @@ function mannequin(x){const a={bg:4,skin:0,hair:7,hc:0,eyes:0,mouth:0,fh:0,acc:0
   if(x.slot==='hc'){a.hair=0;a.mq.hair=1}if(x.slot==='oc'){a.outfit=0}if(x.slot==='fh')a.hc=1;if(HEAD_SLOTS.includes(x.slot))a.mq.nobg=1;return a}
 function itemArt(x,h){if(HEAD_SLOTS.includes(x.slot))return`<span class="ia-bust" style="width:${Math.round(h*.82)}px;height:${Math.round(h*.82)}px">${avSVG(mannequin(x),'mq')}</span>`;
   return avatarFull(mannequin(x),'mq',h,['bg','frame'].includes(x.slot)?1:'clear')}
-const isOwnItem=x=>OWNED.has(x.id)||(IS_ADMIN&&!!x.excl);
+const isOwnItem=x=>OWNED.has(x.id)||(IS_ADMIN&&!!x.excl)||(!!x.plus&&hasPlus());
 /* when the shop changes: every trading day at 9:30 AM New York time (the weekend keeps Friday's) */
 function nextShopAt(now=Date.now()){const n=ny(now),[y,m,d]=n.date.split('-').map(Number);const off=Math.round((Date.UTC(y,m-1,d,Math.floor(n.min/60),n.min%60)-now)/9e5)*9e5;
   for(let i=0;i<8;i++){const t=Date.UTC(y,m-1,d+i,9,30)-off,dw=new Date(Date.UTC(y,m-1,d+i)).getUTCDay();if(dw>0&&dw<6&&t>now)return t}return now+864e5}
@@ -43,7 +43,7 @@ function itemModal(id,ctx){const x=ITEM(id);if(!x)return;const cur=avNorm(PROFIL
     <div class="im-seg seg"><button data-v="item" class="on">The item</button><button data-v="me">On you</button></div>
     <div class="im-grid" data-show="item"><div class="im-pane im-item" style="--rc:${R[2]}"><div class="im-lbl">The item</div><div class="im-art">${itemArt(x,300)}</div></div>
       <div class="im-pane im-me"><div class="im-lbl">On you</div><div class="im-art">${avatarFull(onMe,ME.id,300,card)}</div><div class="im-floor"></div></div></div>
-    <div class="im-foot">${own?`<span class="muted">${x.rank?'Rank reward':x.excl?'Owner exclusive':'In your inventory'}</span>`:inShop?`<span>${coins(price)}${have!=null?`<span class="muted" style="font-size:12px;margin-left:8px">You have ${have.toLocaleString('en-US')}</span>`:''}</span>`:'<span class="muted">Not in today’s shop. It may come back on another day, or in a box.</span>'}
+    <div class="im-foot">${own?`<span class="muted">${x.rank?'Rank reward':x.plus?'Zenith+ perk':x.excl?'Owner exclusive':'In your inventory'}</span>`:inShop?`<span>${coins(price)}${have!=null?`<span class="muted" style="font-size:12px;margin-left:8px">You have ${have.toLocaleString('en-US')}</span>`:''}</span>`:'<span class="muted">Not in today’s shop. It may come back on another day, or in a box.</span>'}
       <span class="acts" style="margin:0"><button class="btn" onclick="closeModal()">Close</button>
       ${own?`<button class="btn ${wear?'':'pri'}" id="imw">${wear?'Take it off':'Equip'}</button>`:inShop?`<button class="btn pri" id="imb" ${SHOP9&&have!=null&&have>=price?'':'disabled'}>${SHOP9===false?'Shop opens soon':have!=null&&have<price?`Need ${(price-have).toLocaleString('en-US')} more`:'Buy'}</button>`:''}</span></div>`,m=>{
     m.querySelectorAll('.im-seg button').forEach(b=>b.onclick=()=>{m.querySelectorAll('.im-seg button').forEach(z=>z.classList.toggle('on',z===b));m.querySelector('.im-grid').dataset.show=b.dataset.v});

@@ -24,7 +24,7 @@ async function cloudPull(){if(!ME)return;const {data,error}=await sb.from('user_
   cloudQueue()}
 async function loadProfile(){if(!ME)return;let {data}=await sb.from('profiles').select('*').eq('id',ME.id).maybeSingle();
   if(!data){const want=(ME.user_metadata&&ME.user_metadata.username)||'';if(want){const r=await sb.from('profiles').insert({id:ME.id,username:want}).select().maybeSingle();data=r.data}}
-  PROFILE=data;if(!PROFILE)askUsername();await loadOwned();myRank()}
+  PROFILE=data;if(!PROFILE)askUsername();await loadOwned();myRank();plusLoad().then(()=>{try{render()}catch(e){}})}
 function askUsername(msg){modal(`<h2>Pick a username</h2><div class="subt">${msg?`<span class="down">${esc(msg)}</span>`:'This is the name your friends see on the leaderboard. 3 to 20 letters, numbers, _ or .'}</div>
   <label class="f">Username<input name="u" maxlength="20" autocomplete="off" spellcheck="false"></label><div class="acts"><button class="btn pri" id="ok">Save</button></div>`,m=>m.querySelector('#ok').onclick=async()=>{const u=val(m,'u').trim();
     if(!/^[A-Za-z0-9_.]{3,20}$/.test(u))return askUsername('Use 3 to 20 letters, numbers, _ or .');

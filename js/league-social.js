@@ -51,13 +51,14 @@ function chatBind(v,L){const list=v.querySelector('#chl');if(!list)return;const 
 setInterval(()=>{if(route()!=='liga'||lgPane!=='chat'||document.hidden||!CH8.lid||!document.getElementById('chl'))return;chatLoad(CH8.lid).then(()=>{if(CH8.sig!==CH8.msgs.length+':'+CH8.feed.length+':'+CH8.last&&chatBind.paint&&document.getElementById('chl'))chatBind.paint()})},4000);
 /* ---------- trade card: an image to share (WhatsApp, Instagram...) ---------- */
 const svgImg=svg=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)});
-async function tradeCardCanvas(t){const W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');const up=t.pl>=0,col=up?'#2fd18f':'#ff5d6c';
+async function tradeCardCanvas(t){const B=hasPlus()?cardBrand():{},own=!!B.hide;const W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');const up=t.pl>=0,col=up?'#2fd18f':'#ff5d6c';
   let g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#0c1219');g.addColorStop(1,'#070a0e');x.fillStyle=g;x.fillRect(0,0,W,H);
   g=x.createRadialGradient(W*.78,H*.36,20,W*.78,H*.36,620);g.addColorStop(0,up?'rgba(47,209,143,.28)':'rgba(255,93,108,.26)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,W,H);
   x.strokeStyle='rgba(255,255,255,.05)';x.lineWidth=2;for(let i=1;i<9;i++){x.beginPath();x.moveTo(0,i*150);x.lineTo(W,i*150);x.stroke()}
   /* chart line motif */x.strokeStyle=up?'rgba(47,209,143,.35)':'rgba(255,93,108,.35)';x.lineWidth=6;x.lineJoin='round';x.beginPath();const P=up?[[0,1180],[160,1120],[300,1150],[470,1010],[620,1050],[820,880],[1080,760]]:[[0,820],[180,900],[330,860],[500,1010],[650,980],[840,1110],[1080,1200]];P.forEach(([a,b],i)=>i?x.lineTo(a,b):x.moveTo(a,b));x.stroke();
-  const lsv=IC.logo.replace(/<metadata[\s\S]*?<\/metadata>/g,'');const logoI=await svgImg((/xmlns=/.test(lsv)?lsv:lsv.replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" ')).replace(/width="\d+" height="\d+"/,'width="96" height="96"')).catch(()=>null);if(logoI)x.drawImage(logoI,64,58,88,88);
-  x.fillStyle='#e8edf3';x.font='800 44px system-ui,-apple-system,Segoe UI,Arial';x.textBaseline='middle';x.fillText('ZENITH DESK',172,90);x.fillStyle='#8b97a7';x.font='600 25px system-ui,-apple-system,Arial';x.fillText('PAPER TRADING LEAGUE',172,128);
+  if(!own){const lsv=IC.logo.replace(/<metadata[\s\S]*?<\/metadata>/g,'');const logoI=await svgImg((/xmlns=/.test(lsv)?lsv:lsv.replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" ')).replace(/width="\d+" height="\d+"/,'width="96" height="96"')).catch(()=>null);if(logoI)x.drawImage(logoI,64,58,88,88);
+  x.fillStyle='#e8edf3';x.font='800 44px system-ui,-apple-system,Segoe UI,Arial';x.textBaseline='middle';x.fillText('ZENITH DESK',172,90);x.fillStyle='#8b97a7';x.font='600 25px system-ui,-apple-system,Arial';x.fillText('PAPER TRADING LEAGUE',172,128)}
+  else{x.fillStyle='#e8edf3';x.font='800 44px system-ui,-apple-system,Segoe UI,Arial';x.textBaseline='middle';x.fillText((B.name||t.username||'My trades').toUpperCase().slice(0,28),64,90);x.fillStyle='#8b97a7';x.font='600 25px system-ui,-apple-system,Arial';x.fillText('PAPER TRADING',64,128)}
   const av=await svgImg(avSVG(t.avatar,t.uid,1)).catch(()=>null);const ax=64,ay=200,aw=340,ah=Math.round(340*230/120);
   if(av){x.save();x.shadowColor=up?'rgba(47,209,143,.45)':'rgba(255,93,108,.4)';x.shadowBlur=60;x.fillStyle='#000';x.beginPath();x.roundRect?x.roundRect(ax+4,ay+4,aw-8,ah-8,48):x.rect(ax+4,ay+4,aw-8,ah-8);x.fill();x.restore();
     x.save();x.beginPath();x.roundRect?x.roundRect(ax,ay,aw,ah,52):x.rect(ax,ay,aw,ah);x.clip();x.drawImage(av,ax,ay,aw,ah);x.restore()}
@@ -73,10 +74,17 @@ async function tradeCardCanvas(t){const W=1080,H=1350,c=document.createElement('
   const rT=t.entry&&t.qty?t.pl/(t.entry*t.qty)*100:null,rA=t.acct?t.pl/t.acct*100:null;x.font='700 36px system-ui,Arial';x.fillStyle='#e8edf3';x.fillText([rT!=null?pct(rT)+' on the trade':'',rA!=null?pct(rA)+' of the account':''].filter(Boolean).join('   ·   '),64,Y);
   x.fillStyle='rgba(255,255,255,.08)';x.fillRect(64,H-150,W-128,2);x.fillStyle='#8b97a7';x.font='600 26px system-ui,Arial';
   x.fillText(new Date(t.ts||Date.now()).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})+' · simulated trade · not financial advice',64,H-108);
-  x.fillStyle=col;x.font='700 28px system-ui,Arial';x.fillText((location.host+location.pathname).replace(/\/(index\.html)?$/,''),64,H-64);
+  x.fillStyle=col;x.font='700 28px system-ui,Arial';x.fillText(own?(B.handle||'').slice(0,40):(location.host+location.pathname).replace(/\/(index\.html)?$/,''),64,H-64);
   return c}
-async function tradeCard(t){modal(`<h2>Trade card</h2><div class="subt">Share it on WhatsApp, Instagram or anywhere. It shows your character, the stock and the result.</div><div class="tc-prev" id="tcp"><div class="muted">Drawing…</div></div><div class="acts"><button class="btn" onclick="closeModal()">Close</button><button class="btn" id="tcd" disabled>⬇ Download</button><button class="btn pri" id="tcs" disabled>📤 Share</button></div>`);
-  let c;try{c=await tradeCardCanvas(t)}catch(e){const p=document.getElementById('tcp');if(p)p.innerHTML='<div class="muted">Could not draw the card on this browser.</div>';return}
+/* Zenith+: your own name and handle on the card, without the Zenith logo */
+function tcBrandRow(){const B=cardBrand();if(!hasPlus())return`<div class="tc-br muted">${plusMark()} Put your own name on the card and hide the Zenith logo. <a href="#plus" onclick="closeModal()">See Zenith+</a></div>`;
+  return`<div class="tc-br"><label class="chkl"><input type="checkbox" id="tcbh" ${B.hide?'checked':''}> ${plusMark()} My own brand, no Zenith logo</label><div class="tc-bri" ${B.hide?'':'hidden'}><input id="tcbn" maxlength="28" placeholder="Name on the card" value="${esc(B.name||'')}"><input id="tcbl" maxlength="40" placeholder="@handle or link (optional)" value="${esc(B.handle||'')}"></div></div>`}
+function tcBrandBind(t){const m=document.getElementById('modal'),h=m&&m.querySelector('#tcbh');if(!h)return;let tm=null;
+  const go=()=>{localStorage.setItem('zenithdesk.cardBrand',JSON.stringify({hide:h.checked,name:m.querySelector('#tcbn').value.trim(),handle:m.querySelector('#tcbl').value.trim()}));clearTimeout(tm);tm=setTimeout(()=>tcDraw(t),350)};
+  h.onchange=()=>{m.querySelector('.tc-bri').hidden=!h.checked;go()};m.querySelector('#tcbn').oninput=go;m.querySelector('#tcbl').oninput=go}
+async function tradeCard(t){modal(`<h2>Trade card</h2><div class="subt">Share it on WhatsApp, Instagram or anywhere. It shows your character, the stock and the result.</div>${tcBrandRow()}<div class="tc-prev" id="tcp"><div class="muted">Drawing…</div></div><div class="acts"><button class="btn" onclick="closeModal()">Close</button><button class="btn" id="tcd" disabled>⬇ Download</button><button class="btn pri" id="tcs" disabled>📤 Share</button></div>`);
+  tcBrandBind(t);tcDraw(t)}
+async function tcDraw(t){let c;try{c=await tradeCardCanvas(t)}catch(e){const p=document.getElementById('tcp');if(p)p.innerHTML='<div class="muted">Could not draw the card on this browser.</div>';return}
   const blob=await new Promise(r=>c.toBlob(r,'image/png'));const url=URL.createObjectURL(blob),name=`zenith-${t.sym}-${new Date(t.ts||Date.now()).toISOString().slice(0,10)}.png`;
   const m=document.getElementById('modal'),p=m.querySelector('#tcp');if(!p)return;p.innerHTML=`<img src="${url}" alt="Trade card">`;
   const dl=()=>{const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove()};
