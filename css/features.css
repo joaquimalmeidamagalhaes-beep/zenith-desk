@@ -157,3 +157,7 @@ details.card summary{cursor:pointer;list-style:none}details.card summary::-webki
 .pl-scen button>span{display:flex;flex-direction:column;gap:2px;font-size:12.5px}
 .tc-br{margin:0 0 10px;font-size:13px}.tc-bri{display:flex;gap:8px;margin-top:8px}.tc-bri input{flex:1;min-width:0}
 @media (max-width:900px){.pl-cl{grid-template-columns:1fr}.pl-hero{align-items:flex-start}.pl-logo{width:46px;height:46px;font-size:24px}.tc-bri{flex-direction:column}}
+/* Google sign-in (js/cloud.js) */
+.login .gbtn{width:100%;display:flex;align-items:center;justify-content:center;gap:10px;margin-top:18px;padding:11px;background:#fff;color:#1f1f1f;border:1px solid #dadce0;font-weight:600;font-size:14.5px;border-radius:10px}
+.login .gbtn:hover{background:#f6f8fb}.login .gbtn:disabled{opacity:.6}
+.login .lor{display:flex;align-items:center;gap:10px;color:var(--ink3);font-size:12px;margin:14px 0 -4px}.login .lor:before,.login .lor:after{content:"";flex:1;height:1px;background:var(--line2)}
