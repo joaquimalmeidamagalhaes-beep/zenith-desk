@@ -50,7 +50,8 @@ Paper-trading web app (English UI). Static site on GitHub Pages from `main`, no 
 | `js/simple.js` | Beginner mode: `uiMode`/`setUiMode` (`zenithdesk.ui`), simple ticket `buildSimple`/`updSimple`/`sendSimple`, company names `coName`, one-line term hints `GLOSS` + `term(key,label)` |
 | `js/quests.js` | First-week missions `QUESTS` (ids/XP must match `quest_xp()` in migration 12), `questsCheck` (runs on every save), header button `#qbtn`, daily box `dailyCheck`/`dailyModal`, streak `STREAK` |
 | `js/push.js` | Web push: `VAPID_PUBLIC`, `pushOn`/`pushOff`/`pushTest`, Settings card `pushCard`, prompt `pushPromptHTML` (server side: `supabase/functions/push`, `supabase/PUSH-SETUP.md`) |
-| `js/plus.js` | Zenith+ (free for all during the beta): `hasPlus`, `plusLoad`/`plusFetch`, badges `plusTag`/`founderTag` (shown via `creatorTag`), page `V.plus`, Reports patterns `plusInsights`, replay `plusScenarios`, trade-card brand `cardBrand`, frame `PLUS_FRAME` (14). Loads just before main.js |
+| `js/plus.js` | Zenith+ (free for all during the beta): `hasPlus`, `plusLoad`/`plusFetch`, badges `plusTag`/`founderTag` (shown via `creatorTag`), page `V.plus`, Reports patterns `plusInsights`, replay `plusScenarios`, trade-card brand `cardBrand`, frame `PLUS_FRAME` (14) |
+| `js/metrics.js` | Usage metrics: daily `usagePing` (once per NY day per account), tour marks, owner-only page `V.metricas` (`#metricas`, link in Settings › Admin) reading `admin_metrics()` |
 | `js/main.js` | Start-up: first render, WebSocket, service worker |
 
 CSS (`css/`, same cascade order as before the split): `base.css` (theme variables, layout, desktop
@@ -90,5 +91,6 @@ Other files: `sw.js` (offline cache, network-first), `manifest.webmanifest`, ico
 (daily box/streak, first-week missions, push subscriptions and jobs; renames the previous `xp_parts` to `xp_parts_core`,
 so a later XP change edits `xp_parts_core`)., `-13-owner-earns-items`
 (the owner owns only earned/bought items plus the creator-exclusive ones; no automatic badges), `-14-zenith-plus`
-(Zenith+ switch: `select plus_set_beta(true|false)`; off = only `plus_subs` keep Plus and the Beta Founder cutoff is fixed; weekly box, monthly item, Zenith+ frame).
+(Zenith+ switch: `select plus_set_beta(true|false)`; off = only `plus_subs` keep Plus and the Beta Founder cutoff is fixed; weekly box, monthly item, Zenith+ frame), `-15-usage-metrics`
+(`usage_days`/`usage_marks`, owner-only `admin_metrics()`, views in schema `metrics`: `summary`, `daily`, `retention`, `funnel`, `per_user`; simulated traders and app_admins are left out).
 New schema changes go in a new numbered `migration-N-*.sql`; add it to this list.
