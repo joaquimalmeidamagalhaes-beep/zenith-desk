@@ -92,6 +92,15 @@ input[type=checkbox]{width:auto;accent-color:var(--acc)}
 label.f{display:flex;flex-direction:column;gap:4px;font-size:11.5px;color:var(--ink2);font-weight:550}
 .f2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .inrow{display:flex;gap:6px}
+.pchk{border:1px solid var(--line2);border-radius:10px;padding:8px 10px;display:flex;flex-direction:column;gap:4px;background:rgba(244,191,79,.05)}.pchk.ok{border-color:rgba(47,209,143,.5);background:rgba(47,209,143,.06)}
+.pchk .ph{display:flex;justify-content:space-between;font-size:12px;color:var(--ink2);margin-bottom:2px}.pchk .pi{display:flex;gap:8px;align-items:flex-start;font-size:12.5px;color:var(--ink2);cursor:pointer;padding:3px 0;user-select:none}.pchk .pi.auto{cursor:default}
+.pchk .bx{flex:none;width:16px;height:16px;border:1.5px solid var(--line2);border-radius:4px;display:grid;place-items:center;font-size:11px;font-weight:800;color:#06110b;margin-top:1px}.pchk .pi.on .bx{background:var(--up);border-color:var(--up)}.pchk .pi.on{color:var(--ink)}.pchk i{font-style:normal;font-size:10px;color:var(--ink3);border:1px solid var(--line2);border-radius:4px;padding:0 4px;margin-left:2px}
+.btn.big:disabled{opacity:.55;cursor:not-allowed;filter:grayscale(.5)}
+.chart .own .tb .isep{width:1px;height:16px;background:var(--line2);margin:0 4px}.chart .own .tb button.ind.on{border-color:var(--ic);color:var(--ic);background:transparent}
+.newsw{display:grid;grid-template-columns:260px 1fr;gap:12px;padding:10px 12px}.newsw .ernc{margin:0;padding:12px}.newsw .ernc h3{margin:0 0 8px;font-size:13px}.ern{display:flex;flex-direction:column;gap:10px}.ern>div{display:flex;flex-direction:column;gap:2px;font-size:12px}.ern b{font-size:13.5px}
+.nlist{display:flex;flex-direction:column}.nw{display:block;padding:8px 4px;border-bottom:1px solid var(--line);color:inherit;text-decoration:none}.nw:hover{background:rgba(255,255,255,.02)}.nw .nt{display:flex;flex-direction:column;gap:2px}.nw .nt b{font-size:13px;font-weight:600;color:var(--ink)}.nw .nt span{font-size:11px}.nw .ns{font-size:12px;color:var(--ink2);margin-top:3px}
+@media(max-width:900px){.newsw{grid-template-columns:1fr}}
+.sctabs{margin:14px 0 8px;flex-wrap:wrap}.sctabs button{padding:6px 12px;color:var(--ink2);font-size:12px;background:transparent;border:0;cursor:pointer;font:inherit}.sctabs button.on{background:var(--acc-bg);color:var(--acc);font-weight:600}.sctbl tbody tr{cursor:pointer}.sctbl tbody tr:hover{background:rgba(255,255,255,.025)}.sctbl .nmc{font-size:11.5px;margin-left:4px}
 .chkl{display:flex;gap:8px;align-items:center;font-size:12.5px;color:var(--ink2);cursor:pointer}
 .box{background:var(--bg2);border:1px solid var(--line);border-radius:9px;padding:10px}
 .kv{display:flex;justify-content:space-between;font-size:12px;padding:2px 0}.kv span{color:var(--ink3)}
@@ -254,7 +263,7 @@ details.card summary{cursor:pointer;list-style:none}details.card summary::-webki
 <script>
 'use strict';
 /* ===== Change the app name here (also <title>, <meta apple-mobile-web-app-title> and manifest.webmanifest) ===== */
-const APP_NAME='Zenith Desk',APP_VER='2026.12.14-3';
+const APP_NAME='Zenith Desk',APP_VER='2026.12.14-4';
 document.title=APP_NAME;document.getElementById('brandName').innerHTML=APP_NAME.replace(/^(\S+)\s(.+)$/,'$1<span style="font-weight:400;color:var(--ink2)"> $2</span>');
 const IC={
  trade:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3v4M6 17v4M4 7h4v10H4zM18 3v6M18 15v6M16 9h4v6h-4zM12 6v3M12 15v3M10 9h4v6h-4z"/></svg>',
@@ -265,11 +274,12 @@ const IC={
  lib:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h4v16H4zM10 4h4v16h-4zM16.5 4.5l3.8 1-3.9 15-3.8-1z"/></svg>',
  user:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>',
  replay:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/><path d="M10 9l5 3-5 3z"/></svg>',
+ scan:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3M8 13l2-3 2 2 2-4"/></svg>',
  shop:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h16l-1.5 12h-13z"/><path d="M8.5 8V6.5a3.5 3.5 0 0 1 7 0V8"/></svg>',
  gear:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg>',
  logo:'<svg width="34" height="34" viewBox="0 0 64 64"><defs><linearGradient id="rbg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#141c27"/><stop offset="1" stop-color="#0a0e13"/></linearGradient><linearGradient id="rln" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#2fd18f"/><stop offset="1" stop-color="#5aa6ff"/></linearGradient><radialGradient id="rgl"><stop offset="0" stop-color="#5aa6ff" stop-opacity=".55"/><stop offset="1" stop-color="#5aa6ff" stop-opacity="0"/></radialGradient></defs><rect width="64" height="64" rx="14" fill="url(#rbg)"/><path d="M12 48h40" stroke="#2a3644" stroke-width="2" stroke-linecap="round"/><circle cx="47" cy="17" r="10" fill="url(#rgl)"/><path d="M14 41 L25 30 L32 36 L47 17" fill="none" stroke="url(#rln)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="47" cy="17" r="4.2" fill="#e6edf5"/><metadata><c2pa:manifest>AAAWgmp1bWIAAAAeanVtZGMycGEAEQAQgAAAqgA4m3EDYzJwYQAAABZcanVtYgAAAEdqdW1kYzJtYQARABCAAACqADibcQN1cm46YzJwYTpiNWY3YTZlOS1mMDg5LTRiYWQtOTFiZS1iZDNiYjk0ZjQ3ZjEAAAADl2p1bWIAAAApanVtZGMyYXMAEQAQgAAAqgA4m3EDYzJwYS5hc3NlcnRpb25zAAAAALxqdW1iAAAARGp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuaW5ncmVkaWVudC52MwAAAAAYYzJzaLvcNMgxI+s3uh8iVxJLmzgAAABwY2JvcqNpZGM6Zm9ybWF0bWltYWdlL3N2Zyt4bWxqaW5zdGFuY2VJRHgseG1wOmlpZDphZjhjNTU1Ny05MDc4LTQwOWUtYWQ4MC1lN2RmMjU3MzI3MDRscmVsYXRpb25zaGlwaHBhcmVudE9mAAAB4mp1bWIAAABBanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5hY3Rpb25zLnYyAAAAABhjMnNogDxIslb2N3ZnUJklNjQ2QwAAAZljYm9yomdhY3Rpb25zgqJmYWN0aW9ua2MycGEub3BlbmVkanBhcmFtZXRlcnOha2luZ3JlZGllbnRzgaJjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFggMSzJT1haXcYVDtmYxLkSqsGySI+kqGLaIUp5TfrKfY+kZmFjdGlvbngdY29tLmFudGhyb3BpYy5jbGF1ZGUucHJvdmlkZWRqcGFyYW1ldGVyc6F4H2NvbS5hbnRocm9waWMub3JpZ2luLWNvbmZpZGVuY2VndW5rbm93bmtkZXNjcmlwdGlvbnhmQ2xhdWRlIHByb3ZpZGVkIHRoaXMgZmlsZSBhdCB0aGUgcmVxdWVzdCBvZiBhIHVzZXIgYW5kIG1heSBoYXZlIGNyZWF0ZWQgb3IgbW9kaWZpZWQgdGhlIGZpbGUgY29udGVudHMubXNvZnR3YXJlQWdlbnShZG5hbWVmQ2xhdWRlcmFsbEFjdGlvbnNJbmNsdWRlZPUAAADIanVtYgAAAEBqdW1kY2JvcgARABCAAACqADibcRNjMnBhLmhhc2guZGF0YQAAAAAYYzJzaKTtn78U3jWht42HEvnxGWoAAACAY2JvcqVjYWxnZnNoYTI1NmNwYWRMAAAAAAAAAAAAAAAAZGhhc2hYICoVRGGXF9yP2lwkqmxXM8NtKYdJ5b5vcn2pU3Fz2ooBZG5hbWVuanVtYmYgbWFuaWZlc3RqZXhjbHVzaW9uc4GiZXN0YXJ0GQPdZmxlbmd0aBkeBAAAAj5qdW1iAAAAJ2p1bWRjMmNsABEAEIAAAKoAOJtxA2MycGEuY2xhaW0udjIAAAACD2Nib3KlY2FsZ2ZzaGEyNTZpc2lnbmF0dXJleE1zZWxmI2p1bWJmPS9jMnBhL3VybjpjMnBhOmI1ZjdhNmU5LWYwODktNGJhZC05MWJlLWJkM2JiOTRmNDdmMS9jMnBhLnNpZ25hdHVyZWppbnN0YW5jZUlEeCx4bXA6aWlkOmIyZGUwOWVkLWY4ODAtNDNkMC04ZjliLWRmNGYyOWYwMDQ4MHJjcmVhdGVkX2Fzc2VydGlvbnODomN1cmx4LXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaW5ncmVkaWVudC52M2RoYXNoWCAxLMlPWFpdxhUO2ZjEuRKqwbJIj6SoYtohSnlN+sp9j6JjdXJseCpzZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmFjdGlvbnMudjJkaGFzaFggQsdNODQvopNnFzK/tRWFZEEHSb4RYB5TyVyH7YP0KdSiY3VybHgpc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5oYXNoLmRhdGFkaGFzaFggdEoB+P1XQbVZBalkiy8xaFxJrPG4OJ25v8uu6tyzOTN0Y2xhaW1fZ2VuZXJhdG9yX2luZm+jZG5hbWVvQW50aHJvcGljIEZpbGVzZ3ZlcnNpb25lMS4wLjBrc3BlY1ZlcnNpb25lMi40LjAAABA4anVtYgAAAChqdW1kYzJjcwARABCAAACqADibcQNjMnBhLnNpZ25hdHVyZQAAABAIY2JvctKEWQISogEmGCFZAgowggIGMIIBjaADAgECAhRA5aAK7sI50L64g/oGQgU9Z1UTADAKBggqhkjOPQQDAzBJMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEuMCwGA1UEAxMlQW50aHJvcGljIENvbnRlbnQgQ3JlZGVudGlhbHMgUm9vdCBDQTAeFw0yNjA4MDcxODQzNTZaFw0yODA4MDYxOTQzNTZaMEQxFzAVBgNVBAoTDkFudGhyb3BpYywgUEJDMSkwJwYDVQQDEyBBbnRocm9waWMgQ2xhdWRlIENvbnRlbnQgU2lnbmluZzBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABJh6CmvLUBgFFNU0vUKlOVtE6djd17L5SuwX0LemFisBM3dkd/3cyjxFA3Qo5S46fX0/ihY0VZ7mfb9KF703t5OjWDBWMA4GA1UdDwEB/wQEAwIHgDAVBgNVHSUEDjAMBgorBgEEAYPoXgIBMAwGA1UdEwEB/wQCMAAwHwYDVR0jBBgwFoAUzlHiBIFOZFsj+OPEz5o+nMHXXMIwCgYIKoZIzj0EAwMDZwAwZAIwMXMdFJ4BetLLVY7ORuE9noqbbAZOZn/aArXyTwFAZfKrPzxF2vPoJNf1+UCdg1XGAjBwX1zd9WGqYkqmL5SFqw1QySjr1zJfpJM9+1rdDwSPLMOPOjKuiXjoU/pUUeG9RwmhY3BhZFkNngAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPZYQE3XN8l5Us+tjQke83nKdTGG2RK39HinCrRA0Y7k3hw6TWRMQ2p2xtBHPyQA8GV9X+vRMHB0sVPvI6r1yGciRho=</c2pa:manifest></metadata></svg>'
 };
-const ROUTES=[['operar','Trade',IC.trade],['diario','Trade journal',IC.journal],['relatorios','Reports',IC.report],['biblioteca','Stock library',IC.lib],['ordens','Orders & fills',IC.orders],['replay','Market replay',IC.replay],['liga','League',IC.trophy],['perfil','Profile',IC.user],['loja','Shop & inventory',IC.shop],['ajustes','Settings',IC.gear]];
+const ROUTES=[['operar','Trade',IC.trade],['diario','Trade journal',IC.journal],['relatorios','Reports',IC.report],['biblioteca','Stock library',IC.lib],['scanner','Scanner',IC.scan],['ordens','Orders & fills',IC.orders],['replay','Market replay',IC.replay],['liga','League',IC.trophy],['perfil','Profile',IC.user],['loja','Shop & inventory',IC.shop],['ajustes','Settings',IC.gear]];
 
 /* ---------- estado ---------- */
 const KEY='zenithdesk.v1';
@@ -277,7 +287,7 @@ const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slic
 function fresh(){return{
   version:2,createdAt:Date.now(),
   settings:{capital:10000,conta:'margem',alavancagem:2,comissao:0,slippage:0.01,riscoPct:1,perdaMaxDia:200,maxTradesDia:10,maxPos:5,
-    apiKey:'',provider:'finnhub',alpKey:'',alpSecret:'',broker:'sim',foraHorario:false,autoZerar:true,pdtAntigo:false,som:true,estiloPadrao:'day'},
+    apiKey:'',provider:'finnhub',alpKey:'',alpSecret:'',broker:'sim',foraHorario:false,autoZerar:true,pdtAntigo:false,som:true,estiloPadrao:'day',chk:{on:true,items:['The trend is on my side (daily and intraday)','I know my setup and why I am entering now']}},
   cash:10000,positions:{},orders:[],fills:[],trades:[],alerts:[],
   watchlist:['SPY','QQQ','AAPL','NVDA','TSLA','AMD','MSFT','AVGO','MU','COST'],
   sel:'SPY',days:{},lastQuotes:{}
@@ -1372,7 +1382,7 @@ function selectSym(s){if(s!==S.sel){tk.limit='';tk.stop='';tk.sl='';tk.tp=''}S.s
 const V={};
 V.liga=v=>viewLiga(v);
 V.perfil=v=>viewPerfil(v);V.replay=v=>viewReplay(v);V.loja=v=>viewShop(v);
-V.biblioteca=v=>viewLib(v);
+V.biblioteca=v=>viewLib(v);V.scanner=v=>viewScan(v);
 let tk={side:'buy',type:'lmt',qty:'',limit:'',stop:'',bracket:true,sl:'',tp:'',tif:'dia',estilo:null};
 let btab='posicoes';
 V.operar=v=>{
@@ -1421,6 +1431,7 @@ function renderQHead(){const el=document.getElementById('qh');if(!el)return;cons
    <div><div class="last ${cls(q.d)}">${q.last!=null?$(q.last):'—'}</div><div class="${cls(q.d)}" style="font-weight:600;font-size:12px">${q.d!=null?s$(q.d)+' ('+pct(q.dp)+')':'change —'}</div></div>
    <div class="stat">Open<b>${px(q.o)}</b></div><div class="stat">High<b>${px(q.h)}</b></div><div class="stat">Low<b>${px(q.l)}</b></div><div class="stat">Prev. close<b>${px(q.pc)}</b></div>
    ${pos?`<div class="stat">Position<b class="${pos.qty>0?'up':'down'}">${pos.qty>0?'Long':'Short'} ${Math.abs(pos.qty)} @ ${px(pos.avg)}</b></div><div class="stat">Open P&L<b class="${cls((l-pos.avg)*pos.qty)}">${s$((l-pos.avg)*pos.qty)}</b></div>`:''}
+   ${(()=>{const e=NEWS[s]?.earn?.next;if(!e)return'';const dd=Math.round((Date.parse(e.date)-Date.parse(todayNY()))/864e5);return dd>=0?`<div class="stat">Earnings<b class="${dd<=7?'warnc':''}">${dd===0?'Today':dd===1?'Tomorrow':'in '+dd+' d'}</b></div>`:''})()}
    <div style="margin-left:auto;display:flex;gap:6px"><button class="btn sm" id="manualBtn">Manual price</button><button class="btn sm" id="alertBtn">+ Alert</button></div>`;
   document.getElementById('manualBtn').onclick=()=>manualPrice(s);document.getElementById('alertBtn').onclick=()=>addAlert(s)}
 /* own real-time chart (Alpaca IEX bars + live trades), TradingView widget as fallback */
@@ -1432,8 +1443,9 @@ function buildChart(s){if(CH){try{CH.chart.remove()}catch(e){}CH=null}
   if(prov()==='alpaca'&&hasData())return buildOwnChart(s).catch(e=>{CH=null;buildTVChart(s,'Real-time chart unavailable ('+(e&&e.message||'load error')+'), showing the delayed TradingView chart.')});
   buildTVChart(s,hasData()?'':'')}
 async function buildOwnChart(s){const el=document.getElementById('chart');if(!el)return;
-  el.innerHTML=`<div class="own"><div class="tb"><b>${s}</b>${Object.keys(TFM).map(k=>`<button data-tf="${k}" class="${k===chartTf?'on':''}">${k}m</button>`).join('')}<span class="muted" style="margin-left:auto">Real-time · IEX via Alpaca · VWAP</span></div><div class="cv"><div class="nochart">Loading ${s} chart…</div></div></div>`;
+  el.innerHTML=`<div class="own"><div class="tb"><b>${s}</b>${Object.keys(TFM).map(k=>`<button data-tf="${k}" class="${k===chartTf?'on':''}">${k}m</button>`).join('')}<span class="isep"></span>${Object.entries(IND_L).map(([k,[l,c]])=>`<button data-ind="${k}" class="ind ${IND[k]?'on':''}" style="--ic:${c}">${l}</button>`).join('')}<span class="muted" style="margin-left:auto">Real-time · IEX · VWAP</span></div><div class="cv"><div class="nochart">Loading ${s} chart…</div></div></div>`;
   el.querySelectorAll('[data-tf]').forEach(b=>b.onclick=()=>{chartTf=b.dataset.tf;localStorage.setItem('zenithdesk.tf',chartTf);buildChart(S.sel)});
+  el.querySelectorAll('[data-ind]').forEach(b=>b.onclick=()=>{IND[b.dataset.ind]=!IND[b.dataset.ind];localStorage.setItem('zenithdesk.ind',JSON.stringify(IND));buildChart(S.sel)});
   const L=await loadLWC();const[tfName,sec]=TFM[chartTf];
   const start=new Date(Date.now()-(chartTf==='1'?4:chartTf==='5'?10:25)*864e5).toISOString();
   let bars=[],tok=null;
@@ -1450,11 +1462,29 @@ async function buildOwnChart(s){const el=document.getElementById('chart');if(!el
   cs.setData(C.map(({time,open,high,low,close})=>({time,open,high,low,close})));
   vs.setData(C.map(c=>({time:c.time,value:c.v,color:c.close>=c.open?'rgba(47,209,143,.35)':'rgba(242,104,91,.35)'})));
   let pv=0,vv=0,dd=null;const V=[];C.forEach(c=>{if(c.day!==dd){dd=c.day;pv=0;vv=0}pv+=(c.vw||(c.high+c.low+c.close)/3)*c.v;vv+=c.v;if(vv)V.push({time:c.time,value:pv/vv})});vw.setData(V);
+  const ind={ma:{},rsi:null};
+  Object.entries(IND_L).forEach(([k,[l,col,n]])=>{if(!n||!IND[k])return;const se=chart.addLineSeries({color:col,lineWidth:k==='ma200'?2:1,priceLineVisible:false,lastValueVisible:false,crosshairMarkerVisible:false});se.setData(smaData(C,n));ind.ma[k]={s:se,n}});
+  if(IND.rsi){chart.priceScale('right').applyOptions({scaleMargins:{top:.05,bottom:.36}});chart.priceScale('v').applyOptions({scaleMargins:{top:.9,bottom:0}});
+    const r=chart.addLineSeries({priceScaleId:'rsi',color:IND_L.rsi[1],lineWidth:1,priceLineVisible:false,lastValueVisible:true,crosshairMarkerVisible:false,autoscaleInfoProvider:()=>({priceRange:{minValue:0,maxValue:100}})});
+    chart.priceScale('rsi').applyOptions({scaleMargins:{top:.68,bottom:.12},borderColor:'#1f2933'});r.setData(rsiData(C,14));
+    [70,30].forEach(v=>r.createPriceLine({price:v,color:'rgba(167,139,250,.45)',lineWidth:1,lineStyle:2,axisLabelVisible:false,title:v===70?'RSI 70':'30'}));ind.rsi=r}
+  if(IND.yhl){const rth=C.filter(c=>{const t=c.time%86400;return t>=34200&&t<57600});const days=[...new Set(rth.map(c=>c.day))];const td=todayNY();const pd=days.filter(d=>d<td).pop();
+    if(pd){const pb=rth.filter(c=>c.day===pd);const hi=Math.max(...pb.map(c=>c.high)),lo=Math.min(...pb.map(c=>c.low));
+      cs.createPriceLine({price:hi,color:'#94a3b8',lineWidth:1,lineStyle:1,axisLabelVisible:true,title:'Prev high'});cs.createPriceLine({price:lo,color:'#94a3b8',lineWidth:1,lineStyle:1,axisLabelVisible:true,title:'Prev low'})}}
   chart.timeScale().scrollToRealTime();
-  CH={sym:s,chart,cs,vs,vw,sec,last:C.length?{...C[C.length-1]}:null,lines:[]};chartLines()}
+  CH={sym:s,chart,cs,vs,vw,sec,last:C.length?{...C[C.length-1]}:null,lines:[],ind,closes:C.map(c=>c.close),ltime:C.length?C[C.length-1].time:null};chartLines()}
 function chartTick(s,p,ts){if(!CH||CH.sym!==s||!isFinite(p))return;const bt=Math.floor(nyT(ts)/CH.sec)*CH.sec;const l=CH.last;
   try{if(l&&bt===l.time){l.high=Math.max(l.high,p);l.low=Math.min(l.low,p);l.close=p}else if(!l||bt>l.time){CH.last={time:bt,open:p,high:p,low:p,close:p}}else return;
-    const c=CH.last;CH.cs.update({time:c.time,open:c.open,high:c.high,low:c.low,close:c.close})}catch(e){}}
+    const c=CH.last;CH.cs.update({time:c.time,open:c.open,high:c.high,low:c.low,close:c.close});indTick()}catch(e){}}
+const IND_L={ma9:['MA 9','#5aa6ff',9],ma20:['MA 20','#c084fc',20],ma50:['MA 50','#f59e0b',50],ma200:['MA 200','#e5e7eb',200],rsi:['RSI','#a78bfa'],yhl:['Prev H/L','#94a3b8']};
+let IND={ma9:false,ma20:true,ma50:false,ma200:false,rsi:false,yhl:true};try{Object.assign(IND,JSON.parse(localStorage.getItem('zenithdesk.ind')||'{}'))}catch(e){}
+function smaData(C,n){const out=[];let sum=0;C.forEach((c,i)=>{sum+=c.close;if(i>=n)sum-=C[i-n].close;if(i>=n-1)out.push({time:c.time,value:sum/n})});return out}
+function rsiVals(cl,n){const out=new Array(cl.length).fill(null);if(cl.length<=n)return out;let g=0,l=0;for(let i=1;i<=n;i++){const d=cl[i]-cl[i-1];if(d>0)g+=d;else l-=d}g/=n;l/=n;out[n]=l===0?100:100-100/(1+g/l);
+  for(let i=n+1;i<cl.length;i++){const d=cl[i]-cl[i-1];g=(g*(n-1)+Math.max(d,0))/n;l=(l*(n-1)+Math.max(-d,0))/n;out[i]=l===0?100:100-100/(1+g/l)}return out}
+function rsiData(C,n){const v=rsiVals(C.map(c=>c.close),n);return C.map((c,i)=>v[i]==null?null:{time:c.time,value:v[i]}).filter(Boolean)}
+function indTick(){if(!CH||!CH.ind||!CH.last)return;const c=CH.last,a=CH.closes;if(CH.ltime===c.time)a[a.length-1]=c.close;else{a.push(c.close);CH.ltime=c.time}
+  for(const k in CH.ind.ma){const{s:se,n}=CH.ind.ma[k];if(a.length>=n){let sum=0;for(let i=a.length-n;i<a.length;i++)sum+=a[i];se.update({time:c.time,value:sum/n})}}
+  if(CH.ind.rsi){const v=rsiVals(a.slice(-300),14).pop();if(v!=null)CH.ind.rsi.update({time:c.time,value:v})}}
 function chartLines(){if(!CH)return;CH.lines.forEach(l=>{try{CH.cs.removePriceLine(l)}catch(e){}});CH.lines=[];const s=CH.sym,p=S.positions[s];
   const add=(price,color,title)=>{if(price>0)CH.lines.push(CH.cs.createPriceLine({price,color,lineWidth:1,lineStyle:2,axisLabelVisible:true,title}))};
   if(p)add(p.avg,'#5aa6ff',(p.qty>0?'Long ':'Short ')+Math.abs(p.qty));
@@ -1480,6 +1510,7 @@ function buildTicket(){const el=document.getElementById('ticket');if(!el)return;
     <div class="f2" id="brk"><label class="f">Stop loss<input id="t_sl" inputmode="decimal" value="${esc(tk.sl)}"></label><label class="f">Target<input id="t_tp" inputmode="decimal" value="${esc(tk.tp)}"></label></div>
     <label class="f">Time in force<select id="t_tif"><option value="dia" ${tk.tif==='dia'?'selected':''}>Day (expires 4:00 PM ET)</option><option value="gtc" ${tk.tif==='gtc'?'selected':''}>Good till canceled (GTC)</option></select></label>
     <div class="box" id="t_prev"></div>
+    <div id="t_chk"></div>
     <button class="btn big" id="t_go"></button>
     <div style="display:flex;gap:6px"><button class="btn sm" style="flex:1" id="t_flat">Close ${s}</button><button class="btn sm" style="flex:1" id="t_cxl">Cancel ${s} orders</button></div>
     <div id="t_ban" style="display:flex;flex-direction:column;gap:8px"></div>
@@ -1510,26 +1541,108 @@ function updTicket(){const el=document.getElementById('t_prev');if(!el)return;co
    ${tk.bracket&&!sl?'<div class="muted" style="font-size:12px;margin-top:6px">No stop loss set.</div>':''}`;
   const go=document.getElementById('t_go');go.className='btn big '+(buy?'buy':'sell');
   go.textContent=`${buy?'Buy':'Sell'} ${q||''} ${s} · ${TYPE[t]}${(t==='lmt'||t==='stplmt')&&tk.limit?' '+tk.limit:''}`;
+  const cs=chkState(),ce=document.getElementById('t_chk');
+  if(ce){if(!cs){ce.innerHTML='';ce._h='';go.disabled=false}else{const n=cs.items.filter(i=>i[2]).length;
+    const h=`<div class="pchk ${cs.ok?'ok':''}"><div class="ph"><b>Pre-trade checklist</b><span>${n}/${cs.items.length}</span></div>${cs.items.map(([k,l,v,auto])=>`<div class="pi ${v?'on':''} ${auto?'auto':''}" ${auto?'':`data-ck="${k}"`}><span class="bx">${v?'✓':''}</span><span>${esc(l)}${auto?' <i>auto</i>':''}</span></div>`).join('')}</div>`;if(ce._h!==h){ce.innerHTML=h;ce._h=h}
+    ce.onclick=e=>{const x=e.target.closest('[data-ck]');if(!x)return;const k=x.dataset.ck;tkChk.has(k)?tkChk.delete(k):tkChk.add(k);updTicket()};
+    go.disabled=!cs.ok;if(!cs.ok)go.textContent=`Check ${cs.items.length-n} more item${cs.items.length-n>1?'s':''} to ${buy?'buy':'sell'}`}}
   const sess=session();const msgs=[];
   if(dayInfo().lock)msgs.push(['bad','<b>Daily lock is on.</b> You hit your max daily loss. You can only close positions.']);
-  if(!S.settings.apiKey)msgs.push(['acc','<b>No live data.</b> Paste a free API key in <a href="#ajustes">Settings</a>, or use “Manual price” to simulate.']);
+  const er=NEWS[s]?.earn;if(er?.next){const dd=Math.round((Date.parse(er.next.date)-Date.parse(todayNY()))/864e5);if(dd>=0&&dd<=7)msgs.push(['',`<b>Earnings ${dd===0?'today':dd===1?'tomorrow':'in '+dd+' days'}</b> (${er.next.date}${er.next.hour==='bmo'?', before the open':er.next.hour==='amc'?', after the close':''}). Prices can gap past your stop. Think twice before holding a swing through it.`])}
+  if(!hasData())msgs.push(['acc','<b>No live data.</b> Paste a free API key in <a href="#ajustes">Settings</a>, or use “Manual price” to simulate.']);
   if(sess.k!=='open'&&!S.settings.foraHorario)msgs.push(['','<b>'+sess.t+'.</b> Limit and stop orders stay working until regular hours (9:30 AM–4:00 PM ET). To practice now, turn on “fill outside market hours” in <a href="#ajustes">Settings</a>.']);
   document.getElementById('t_ban').innerHTML=msgs.map(([c,t])=>`<div class="banner ${c}">${t}</div>`).join('')}
+
+/* ---------- pre-trade checklist ---------- */
+const CHK_DEF={on:true,items:['The trend is on my side (daily and intraday)','I know my setup and why I am entering now']};
+function chkCfg(){const c=S.settings.chk;return c&&Array.isArray(c.items)?c:CHK_DEF}
+let tkChk=new Set(),tkChkSym=null;
+function isOpening(){const p=S.positions[S.sel];if(!p)return true;const q=parseInt(tk.qty)||0;return tk.side==='buy'?(p.qty>0||q>-p.qty):(p.qty<0||q>p.qty)}
+function chkState(){const c=chkCfg();if(!c.on||!isOpening())return null;if(tkChkSym!==S.sel){tkChk=new Set();tkChkSym=S.sel}
+  const q=parseInt(tk.qty)||0,ref=refPrice(),sl=num(tk.sl),buy=tk.side==='buy';const slOk=!!(tk.bracket&&ref&&sl&&(buy?sl<ref:sl>ref));
+  const riskU=S.settings.capital*S.settings.riscoPct/100,risk=slOk?Math.abs(ref-sl)*q:null;
+  const items=[['stop','Stop loss is set',slOk,1],['risk',`Risk ≤ ${S.settings.riscoPct}% of capital (${$(riskU)})${risk!=null&&q?' · now '+$(risk):''}`,slOk&&q>0&&risk<=riskU*1.05,1],...c.items.map((t,i)=>['m'+i,t,tkChk.has('m'+i),0])];
+  return{items,ok:items.every(i=>i[2])}}
+/* ---------- news & earnings ---------- */
+let NEWS={};const NEWSP={};
+function loadNews(s){if(NEWS[s]&&Date.now()-NEWS[s].at<300000)return Promise.resolve(NEWS[s]);if(NEWSP[s])return NEWSP[s];
+  return NEWSP[s]=(async()=>{const out={at:Date.now(),items:[],earn:null,err:'',src:''};const st=S.settings;const fh=st.apiKey;const d0=new Date(Date.now()-14*864e5).toISOString().slice(0,10),td=todayNY();
+    try{if(st.alpKey&&st.alpSecret){const r=await fetch(`https://data.alpaca.markets/v1beta1/news?symbols=${encodeURIComponent(s)}&limit=20&sort=desc`,{headers:alpHeaders()});if(!r.ok)throw new Error('news '+r.status);const j=await r.json();out.src='Benzinga via Alpaca';
+        out.items=(j.news||[]).map(n=>({h:n.headline,src:n.source==='benzinga'?(n.author||'Benzinga'):(n.source||''),t:Date.parse(n.created_at),u:n.url,sum:n.summary,syms:n.symbols||[]}))}
+      else if(fh){const r=await fetch(`https://finnhub.io/api/v1/company-news?symbol=${encodeURIComponent(s)}&from=${d0}&to=${td}&token=${encodeURIComponent(fh)}`);if(!r.ok)throw new Error('news '+r.status);const j=await r.json();out.src='Finnhub';
+        out.items=(Array.isArray(j)?j:[]).slice(0,20).map(n=>({h:n.headline,src:n.source,t:n.datetime*1000,u:n.url,sum:n.summary,syms:[]}))}}catch(e){out.err=e.message||'offline'}
+    if(fh){try{const r=await fetch(`https://finnhub.io/api/v1/calendar/earnings?from=${addDays(td,-120)}&to=${addDays(td,120)}&symbol=${encodeURIComponent(s)}&token=${encodeURIComponent(fh)}`);if(r.ok){const j=await r.json();const L=(j.earningsCalendar||[]).filter(e=>e.symbol===s).sort((a,b)=>a.date<b.date?-1:1);
+        out.earn={next:L.find(e=>e.date>=td)||null,last:L.filter(e=>e.date<td).pop()||null}}else out.earn={err:'earnings '+r.status}}catch(e){out.earn={err:'offline'}}}
+    NEWS[s]=out;delete NEWSP[s];return out})()}
+function newsHTML(s,c){const e=c.earn,td=todayNY();const hr=h=>h==='bmo'?'before the open':h==='amc'?'after the close':h==='dmh'?'during market hours':'';
+  const eps=v=>v==null?'—':'$'+n2(v,2);const rev=v=>v==null?'—':v>=1e9?'$'+n2(v/1e9,2)+'B':'$'+n2(v/1e6,0)+'M';
+  let eh;if(!S.settings.apiKey)eh=`<div class="muted">Earnings dates need a free Finnhub key. Add it in <a href="#ajustes">Settings → Market data</a> (the optional field under Alpaca).</div>`;
+  else if(!e||e.err)eh=`<div class="muted">Earnings dates unavailable${e?.err?' ('+esc(e.err)+')':''}.</div>`;
+  else{const n=e.next,l=e.last;const dd=n?Math.round((Date.parse(n.date)-Date.parse(td))/864e5):null;
+    eh=`<div class="ern">${n?`<div><span class="muted">Next report</span><b class="${dd<=7?'warnc':''}">${n.date}${dd===0?' · today':dd===1?' · tomorrow':' · in '+dd+' days'}</b><span>${hr(n.hour)}${n.epsEstimate!=null?' · EPS est. '+eps(n.epsEstimate):''}${n.revenueEstimate!=null?' · revenue est. '+rev(n.revenueEstimate):''}</span></div>`:'<div><span class="muted">Next report</span><b>not scheduled in the next 4 months</b></div>'}
+      ${l?`<div><span class="muted">Last report</span><b>${l.date}</b><span>EPS ${eps(l.epsActual)} vs ${eps(l.epsEstimate)} est.${l.epsActual!=null&&l.epsEstimate!=null?(l.epsActual>=l.epsEstimate?' <span class="up">beat</span>':' <span class="down">miss</span>'):''}${l.revenueActual!=null?' · revenue '+rev(l.revenueActual):''}</span></div>`:''}</div>`}
+  const items=c.items.length?c.items.map(n=>`<a class="nw" href="${esc(n.u||'#')}" target="_blank" rel="noopener noreferrer"><div class="nt"><b>${esc(n.h||'')}</b><span class="muted">${ago(new Date(n.t).toISOString())}${n.src?' · '+esc(n.src):''}${n.syms.length>1?' · '+n.syms.slice(0,4).map(esc).join(', '):''}</span></div>${n.sum?`<div class="ns">${esc(n.sum.slice(0,220))}${n.sum.length>220?'…':''}</div>`:''}</a>`).join('')
+    :`<div class="empty"><b>${c.err?'News unavailable':'No recent news for '+s}</b>${c.err?esc(c.err)+'. '+(hasData()?'':'Connect Alpaca in Settings.'):'Quiet is normal for many stocks.'}</div>`;
+  return`<div class="newsw"><div class="card ernc"><h3>📅 Earnings · ${s}</h3>${eh}</div><div class="nlist">${items}${c.src?`<div class="muted" style="font-size:11px;padding:8px 2px">News from ${c.src} · updated ${tNY(c.at)} ET · headlines only, not advice.</div>`:''}</div></div>`}
+/* ---------- scanner: movers, unusual volume, highs (Alpaca market data) ---------- */
+let SCAN=null,SCANP=null,scTab=localStorage.getItem('zenithdesk.scTab')||'gain',scMin=localStorage.getItem('zenithdesk.scMin')!=='0';
+const SC_TABS=[['gain','Top gainers'],['lose','Top losers'],['act','Most active'],['rvol','Unusual volume'],['h52','Near 52-week high'],['hod','At the day’s high']];
+function sessFrac(){const s=session();if(s.k!=='open')return 1;const t=ny().min-570;return Math.max(.08,Math.min(1,t/390))}
+async function scanLoad(force){if(SCANP)return SCANP;if(SCAN&&!force&&Date.now()-SCAN.at<60000)return SCAN;
+  return SCANP=(async()=>{const H={headers:alpHeaders()},D='https://data.alpaca.markets';const out={at:Date.now(),gain:[],lose:[],act:[],rows:{},err:''};
+    try{const[m,a]=await Promise.all([fetch(D+'/v1beta1/screener/stocks/movers?top=50',H),fetch(D+'/v1beta1/screener/stocks/most-actives?by=volume&top=50',H)]);
+      if(!m.ok||!a.ok)throw new Error('screener '+(m.ok?a.status:m.status));const mj=await m.json(),aj=await a.json();
+      out.gain=mj.gainers||[];out.lose=mj.losers||[];out.act=aj.most_actives||[];
+      const U=[...new Set([...S.watchlist,...out.act.map(x=>x.symbol),...out.gain.slice(0,15).map(x=>x.symbol),...POPULAR.slice(0,30)])].filter(x=>/^[A-Z.]{1,6}$/.test(x)).slice(0,100);
+      const sn=await (await fetch(D+'/v2/stocks/snapshots?feed=iex&symbols='+U.join(','),H)).json();
+      const bars={};let tok=null;const st=new Date(Date.now()-372*864e5).toISOString().slice(0,10);
+      for(let i=0;i<6;i++){const r=await fetch(`${D}/v2/stocks/bars?timeframe=1Day&feed=iex&adjustment=split&limit=10000&start=${st}&symbols=${U.join(',')}${tok?'&page_token='+tok:''}`,H);if(!r.ok)break;const j=await r.json();for(const k in j.bars||{})bars[k]=(bars[k]||[]).concat(j.bars[k]);tok=j.next_page_token;if(!tok)break}
+      const td=todayNY(),fr=sessFrac();
+      U.forEach(x=>{const q=sn[x];if(!q||!q.dailyBar)return;const db=q.dailyBar,last=q.latestTrade?.p??db.c,pc=q.prevDailyBar?.c;const isToday=ny(Date.parse(db.t)).date===td||session().k!=='open';
+        const B=(bars[x]||[]).filter(b=>ny(Date.parse(b.t)).date!==ny(Date.parse(db.t)).date);const v20=B.slice(-20).map(b=>b.v);const avg=v20.length?v20.reduce((a,b)=>a+b,0)/v20.length:null;
+        const hi52=B.length?Math.max(...B.map(b=>b.h)):null;const rvol=avg&&isToday?db.v/(avg*fr):null;
+        out.rows[x]={sym:x,last,chg:pc?(last/pc-1)*100:null,d:pc?last-pc:null,vol:db.v,hi:db.h,lo:db.l,avg,rvol,hi52,dist52:hi52?(last/hi52-1)*100:null,new52:hi52!=null&&db.h>=hi52}})}
+    catch(e){out.err=e.message||'offline'}SCAN=out;SCANP=null;return out})()}
+const kfmt=v=>v==null?'—':v>=1e9?n2(v/1e9,1)+'B':v>=1e6?n2(v/1e6,1)+'M':v>=1e3?n2(v/1e3,0)+'K':String(v);
+function scanList(){if(!SCAN)return[];const R=SCAN.rows;const okP=r=>!scMin||(r.last??r.price)>=5;
+  const nm=x=>ASSETS&&ASSETS.find(a=>a[0]===x)?.[1]||'';
+  if(scTab==='gain'||scTab==='lose')return(SCAN[scTab]).map(g=>({sym:g.symbol,last:g.price,chg:g.percent_change,d:g.change,vol:R[g.symbol]?.vol,rvol:R[g.symbol]?.rvol,nm:nm(g.symbol)})).filter(okP).slice(0,30);
+  if(scTab==='act')return SCAN.act.map(a=>({...(R[a.symbol]||{}),sym:a.symbol,vol:a.volume,trades:a.trade_count,nm:nm(a.symbol)})).filter(r=>r.last==null||okP(r)).slice(0,30);
+  const rows=Object.values(R).filter(okP).map(r=>({...r,nm:nm(r.sym)}));
+  if(scTab==='rvol')return rows.filter(r=>r.rvol>=1.5).sort((a,b)=>b.rvol-a.rvol);
+  if(scTab==='h52')return rows.filter(r=>r.dist52!=null&&r.dist52>=-3).sort((a,b)=>b.dist52-a.dist52);
+  return rows.filter(r=>r.hi&&r.last>=r.hi*0.997&&r.chg>0).sort((a,b)=>b.chg-a.chg)}
+const SC_HELP={gain:'Biggest % gains today across the market (Alpaca movers). Big gappers are volatile: size small.',lose:'Biggest % drops today. Falling knives: wait for a base before buying.',act:'Most shares traded today. Liquid names fill fast and with tight spreads.',rvol:'Volume today vs the 20-day average, adjusted for the time of day. RVOL 2 = twice the normal pace: something is going on.',h52:'Within 3% of the 52-week high. ★ = made a new 52-week high today. Breakouts often start here.',hod:'Trading at the high of the day and up. Strength right now, good for momentum day trades.'};
+function viewScan(v){if(!hasData()||prov()!=='alpaca'&&!(S.settings.alpKey&&S.settings.alpSecret)){v.innerHTML=`<div class="page"><h1>Scanner</h1><div class="card"><div class="empty"><b>The scanner uses Alpaca market data</b>Paste your Alpaca paper keys in <a href="#ajustes">Settings → Market data</a>.</div></div></div>`;return}
+  const draw=()=>{const L=scanList();const busy=!SCAN&&SCANP;
+    v.innerHTML=`<div class="page"><div style="display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap"><div><h1>Scanner</h1><div class="subt" style="margin-bottom:0">Find stocks that are moving. ${SCAN?`Updated ${tNY(SCAN.at)} ET · ${session().t}`:''}</div></div>
+      <div style="margin-left:auto;display:flex;gap:10px;align-items:center"><label class="chkl"><input type="checkbox" id="scmin" ${scMin?'checked':''}> Hide stocks under $5</label><button class="btn" id="scref">${IC.replay.replace('<svg','<svg width="14" height="14"')} Refresh</button></div></div>
+      <div class="seg sctabs">${SC_TABS.map(([k,l])=>`<button class="${scTab===k?'on':''}" data-sc="${k}">${l}</button>`).join('')}</div>
+      <div class="hint" style="margin:0 0 10px">${SC_HELP[scTab]}</div>
+      <div class="card" style="padding:0;overflow:auto">${busy?'<div class="empty">Scanning the market…</div>':SCAN?.err?`<div class="empty"><b>Scanner unavailable</b>${esc(SCAN.err)}</div>`:L.length?`<table class="sctbl"><thead><tr><th>Symbol</th><th class="n">Last</th><th class="n">Change</th><th class="n">Volume (IEX)</th><th class="n">RVOL</th><th class="n">vs 52w high</th><th></th></tr></thead><tbody>${L.map(r=>`<tr data-go="${r.sym}"><td style="white-space:nowrap">${logo(r.sym,20)}<b>${r.sym}</b> <span class="muted nmc">${esc((r.nm||'').slice(0,34))}</span></td><td class="n">${px(r.last)}</td><td class="n ${cls(r.chg)}"><b>${pct(r.chg)}</b></td><td class="n">${kfmt(r.vol)}</td><td class="n ${r.rvol>=2?'warnc':''}">${r.rvol!=null?n2(r.rvol,1)+'x':'—'}</td><td class="n">${r.dist52!=null?(r.new52?'★ new high':pct(r.dist52,1)):'—'}</td><td class="n" style="white-space:nowrap"><button class="btn sm" data-wl="${r.sym}" ${S.watchlist.includes(r.sym)?'disabled':''}>${S.watchlist.includes(r.sym)?'✓ In watchlist':'+ Watchlist'}</button> <button class="btn sm pri" data-op="${r.sym}">Chart</button></td></tr>`).join('')}</tbody></table>`:`<div class="empty"><b>Nothing here right now</b>${session().k==='open'?'Try another tab or refresh in a minute.':'The market is '+session().t.toLowerCase()+'. Lists show the last session.'}</div>`}</div>
+      <div class="muted" style="font-size:11px;margin-top:8px">Gainers, losers and most active come from Alpaca’s market-wide screener. Unusual volume and highs scan your watchlist, the most active stocks and popular names, using IEX volume (a slice of total volume, so compare ratios, not raw numbers). Not advice.</div></div>`;
+    v.querySelectorAll('[data-sc]').forEach(b=>b.onclick=()=>{scTab=b.dataset.sc;localStorage.setItem('zenithdesk.scTab',scTab);draw()});
+    v.querySelector('#scmin').onchange=e=>{scMin=e.target.checked;localStorage.setItem('zenithdesk.scMin',scMin?'1':'0');draw()};
+    v.querySelector('#scref').onclick=()=>{SCAN=null;scanLoad(true).then(()=>{if(route()==='scanner')draw()});draw()};
+    v.querySelectorAll('[data-wl]').forEach(b=>b.onclick=e=>{e.stopPropagation();wlAdd(b.dataset.wl);draw()});
+    v.querySelectorAll('[data-go]').forEach(r=>r.onclick=e=>{if(e.target.closest('[data-wl]'))return;const x=r.dataset.go;if(!S.watchlist.includes(x))S.watchlist.push(x);selectSym(x);location.hash='operar'})};
+  draw();if(!SCAN||Date.now()-SCAN.at>60000)scanLoad().then(()=>{if(route()==='scanner')draw()})}
 function sendTicket(){const s=S.sel,t=tk.type,q=parseInt(tk.qty)||0;const buy=tk.side==='buy';
+  const cs=chkState();if(cs&&!cs.ok)return toast('Finish the pre-trade checklist',cs.items.filter(i=>!i[2]).map(i=>i[1]).join(' · '),'warn');
   const o={sym:s,side:tk.side,type:t,qty:q,tif:tk.tif,estilo:tk.estilo||S.settings.estiloPadrao};
   if(t==='lmt'||t==='stplmt')o.limit=num(tk.limit);if(t==='stp'||t==='stplmt')o.stop=num(tk.stop);
   const kids=[];
   if(tk.bracket){const sl=num(tk.sl),tp=num(tk.tp),ref=refPrice();
     if(sl){if(ref&&(buy?sl>=ref:sl<=ref))return toast('Invalid stop loss',`It must be ${buy?'below':'above'} the entry.`,'down');kids.push({side:buy?'sell':'buy',type:'stp',stop:sl})}
     if(tp){if(ref&&(buy?tp<=ref:tp>=ref))return toast('Invalid target',`It must be ${buy?'above':'below'} the entry.`,'down');kids.push({side:buy?'sell':'buy',type:'lmt',limit:tp})}}
-  if(submit(o,kids)){tk.qty='';const i=document.getElementById('t_qty');if(i)i.value='';updTicket()}}
+  if(submit(o,kids)){tk.qty='';tkChk=new Set();const i=document.getElementById('t_qty');if(i)i.value='';updTicket()}}
 function renderBottom(){const tb=document.getElementById('btabs');if(!tb)return;
   const openO=S.orders.filter(o=>o.status==='aberta'||o.status==='pendente');const today=todayNY();const fillsT=S.fills.filter(f=>ny(f.ts).date===today);const npos=Object.keys(S.positions).length;
-  const T=[['posicoes',`Positions (${npos})`],['ordens',`Working orders (${openO.length})`],['exec',`Today’s fills (${fillsT.length})`],['alertas',`Alerts (${S.alerts.filter(a=>a.on).length})`]];
+  const T=[['posicoes',`Positions (${npos})`],['ordens',`Working orders (${openO.length})`],['exec',`Today’s fills (${fillsT.length})`],['alertas',`Alerts (${S.alerts.filter(a=>a.on).length})`],['news','News & earnings']];
   tb.innerHTML=T.map(([k,l])=>`<button class="${btab===k?'on':''}" data-t="${k}">${l}</button>`).join('')+`<div class="sp">${npos?'<button class="btn sm dangero" id="flatAll">Flatten all</button>':''}</div>`;
   tb.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{btab=b.dataset.t;renderBottom()});
   const fa=document.getElementById('flatAll');if(fa)fa.onclick=()=>modal(`<h2>Flatten all positions?</h2><div class="subt">Sends market orders to close ${npos} position(s) and cancels the orders attached to them.</div><div class="acts"><button class="btn" onclick="closeModal()">Cancel</button><button class="btn sell" id="ok">Flatten all</button></div>`,m=>m.querySelector('#ok').onclick=()=>{closeModal();Object.keys(S.positions).forEach(s=>flatten(s,'flatten all'))});
-  const b=document.getElementById('bbody');
+  const b=document.getElementById('bbody');if(btab!=='news')b.dataset.k='';
   if(btab==='posicoes'){const ps=Object.entries(S.positions);
     b.innerHTML=ps.length?`<table><thead><tr><th>Symbol</th><th>Side</th><th class="n">Qty</th><th class="n">Avg price</th><th class="n">Last</th><th class="n">P&L</th><th class="n">%</th><th class="n">Stop</th><th class="n">Target</th><th>Style</th><th>Time</th><th></th></tr></thead><tbody>${ps.map(([s,p])=>{const l=lastPx(s)??p.avg;const pl=(l-p.avg)*p.qty;const tr=S.trades.find(t=>t.sym===s&&!t.closeTs);const so=S.orders.find(o=>o.sym===s&&o.status==='aberta'&&o.type==='stp'&&o.reduceOnly);const to=S.orders.find(o=>o.sym===s&&o.status==='aberta'&&o.type==='lmt'&&o.reduceOnly);
       return`<tr><td style="white-space:nowrap">${logo(s,16)}<a href="#" data-sel="${s}"><b>${s}</b></a></td><td><span class="pill ${p.qty>0?'up':'down'}">${p.qty>0?'Long':'Short'}</span></td><td class="n">${Math.abs(p.qty)}</td><td class="n">${px(p.avg)}</td><td class="n">${px(l)}</td><td class="n ${cls(pl)}"><b>${s$(pl)}</b></td><td class="n ${cls(pl)}">${pct((l/p.avg-1)*100*Math.sign(p.qty))}</td><td class="n down">${so?px(so.stop):'<span class="warnc">no stop</span>'}</td><td class="n up">${to?px(to.limit):'—'}</td><td>${tr?.estilo==='swing'?'Swing':'Day'}</td><td class="muted">${dur(Date.now()-p.openTs)}</td>
@@ -1540,6 +1653,9 @@ function renderBottom(){const tb=document.getElementById('btabs');if(!tb)return;
     b.querySelectorAll('[data-cxl]').forEach(x=>x.onclick=()=>cancelOrder(x.dataset.cxl));b.querySelectorAll('[data-mod]').forEach(x=>x.onclick=()=>modifyOrder(x.dataset.mod));
   }else if(btab==='exec'){
     b.innerHTML=fillsT.length?`<table><thead><tr><th>Time (ET)</th><th>Symbol</th><th>Side</th><th class="n">Qty</th><th class="n">Price</th><th class="n">Value</th><th class="n">Fee</th><th class="n">P&L</th></tr></thead><tbody>${[...fillsT].reverse().map(f=>`<tr><td class="muted">${ny(f.ts).hh}</td><td><b>${f.sym}</b></td><td class="${f.side==='buy'?'up':'down'}">${f.side==='buy'?'Buy':'Sell'}</td><td class="n">${f.qty}</td><td class="n">${px(f.px)}</td><td class="n">${$(f.qty*f.px)}</td><td class="n">${$(f.fee)}</td><td class="n ${cls(f.realized)}">${f.realized?s$(f.realized-f.fee):'—'}</td></tr>`).join('')}</tbody></table>`:`<div class="empty"><b>No fills today</b></div>`;
+  }else if(btab==='news'){const s=S.sel,c=NEWS[s];
+    if(!c){if(b.dataset.k!=='load'+s){b.dataset.k='load'+s;b.innerHTML='<div class="empty">Loading news…</div>'}loadNews(s).then(()=>{if(btab==='news'&&S.sel===s&&curView==='operar'){renderBottom();updTicket();renderQHead()}})}
+    else{const k=s+c.at;if(b.dataset.k!==k){b.dataset.k=k;b.innerHTML=newsHTML(s,c)}}return
   }else{const al=S.alerts.slice().reverse();
     b.innerHTML=al.length?`<table><thead><tr><th>Symbol</th><th>Condition</th><th class="n">Price</th><th>Status</th><th></th></tr></thead><tbody>${al.map(a=>`<tr><td><b>${a.sym}</b></td><td>${a.cond==='acima'?'Rises to':'Falls to'}</td><td class="n">${px(a.px)}</td><td>${a.on?'<span class="pill acc">Active</span>':'<span class="pill">Triggered '+(a.hitAt?tBR(a.hitAt):'')+'</span>'}</td><td class="n"><button class="btn sm dangero" data-da="${a.id}">Remove</button></td></tr>`).join('')}</tbody></table>`:`<div class="empty"><b>No alerts</b>Use “+ Alert” above the chart.</div>`;
     b.querySelectorAll('[data-da]').forEach(x=>x.onclick=()=>{S.alerts=S.alerts.filter(a=>a.id!==x.dataset.da);save();renderBottom()})}
@@ -1703,6 +1819,7 @@ V.ajustes=v=>{const st=S.settings;
        <div class="hint" style="margin-bottom:6px">Sign up free at <a href="https://app.alpaca.markets/signup" target="_blank" rel="noopener">alpaca.markets</a>, switch to <b>Paper</b>, and generate API keys. Use paper keys only, never live ones. The secret is shown once.</div>
        <label class="f">Alpaca API Key ID<input id="ak" value="${esc(st.alpKey)}" placeholder="PK…" autocomplete="off" spellcheck="false"></label>
        <label class="f" style="margin-top:8px">Alpaca Secret Key<input id="as" type="password" value="${esc(st.alpSecret)}" placeholder="paste the secret" autocomplete="off" spellcheck="false"></label>
+       <label class="f" style="margin-top:8px">Finnhub key (optional)<input id="k2" value="${esc(st.apiKey)}" placeholder="for earnings dates" autocomplete="off" spellcheck="false"><span class="hint">Free at finnhub.io. Only used for earnings dates on the News tab.</span></label>
        <div class="hint" style="margin-top:6px">Free plan: one live stream at a time (a second device falls back to quotes every 5 s), up to 30 symbols. Prices come from the IEX exchange.</div></div>
      <div style="display:flex;gap:8px;margin-top:10px"><button class="btn pri" id="ksave">Save &amp; connect</button><button class="btn" id="ktest">Test with AAPL</button></div><div id="kres" class="muted" style="margin-top:8px;font-size:12px">${hasData()?`Now using ${PROV_NAME[prov()]}${dataErr?` · <span class="down">${esc(dataErr)}</span>`:restOk?' · <span class="up">working</span>':''}`:''}</div>
      <div class="muted" style="font-size:12px;margin-top:6px">Keys stay in this browser only. To set up your phone, download a backup here and restore it there.</div></div>
@@ -1726,6 +1843,10 @@ V.ajustes=v=>{const st=S.settings;
      <label class="chkl" style="margin-top:12px"><input type="checkbox" id="az" ${st.autoZerar?'checked':''}> Auto-flatten day-trade positions at 3:55 PM ET</label>
      <label class="chkl" style="margin-top:8px"><input type="checkbox" id="pdt" ${st.pdtAntigo?'checked':''}> Simulate the old PDT rule (3 day trades in 5 sessions under $25k)</label>
      <div class="hint" style="margin-top:4px">FINRA replaced the PDT rule in 2026; some brokers may keep it until Oct 2027.</div></div>
+   <div class="card"><h3>Pre-trade checklist</h3><p class="ink2" style="margin-top:0">Before a new entry, the ticket asks you to tick each item. The order button stays off until everything is checked. Closing a position never asks.</p>
+     <label class="chkl"><input type="checkbox" id="chkon" ${chkCfg().on?'checked':''}> Use the checklist</label>
+     <div class="hint" style="margin:10px 0 6px">Always checked by the app: <b>stop loss is set</b> and <b>risk ≤ ${st.riscoPct}% of capital</b>.</div>
+     <label class="f">Your own items (one per line, up to 8)<textarea id="chkit" rows="4" style="resize:vertical">${esc(chkCfg().items.join('\n'))}</textarea></label></div>
    <div class="card"><h3>Simulated execution</h3><div class="fgrid">
      <label class="f">Commission per order ($)<input id="com" inputmode="decimal" value="${st.comissao}" ${IS_ADMIN?'':'disabled'}></label>
      <label class="f">Slippage on market &amp; stop orders ($ per share)<input id="slp" inputmode="decimal" value="${st.slippage}" ${IS_ADMIN?'':'disabled'}></label></div>
@@ -1739,12 +1860,12 @@ V.ajustes=v=>{const st=S.settings;
   <div class="muted" style="font-size:12px;margin-top:18px">Shortcuts on the Trade screen: <span class="kbd">B</span> buy · <span class="kbd">S</span> sell · <span class="kbd">Z</span> close symbol · <span class="kbd">/</span> search. Paper trading for practice, no real money. Not investment advice. · <a href="#" id="tourAgain">Show the welcome tour</a> · Version ${APP_VER}</div></div>`;
   const g=id=>document.getElementById(id);
   const upd=()=>{const cap=num(g('cap').value);
-    Object.assign(st,{conta:g('conta').value,alavancagem:+g('alav').value,estiloPadrao:g('estp').value,riscoPct:num(g('rp').value)||1,perdaMaxDia:num(g('pmd').value)??0,maxTradesDia:parseInt(g('mtd').value)||10,maxPos:parseInt(g('mp').value)||5,autoZerar:g('az').checked,pdtAntigo:g('pdt').checked,comissao:num(g('com').value)||0,slippage:num(g('slp').value)??0,foraHorario:g('fh').checked,som:g('som').checked});
+    Object.assign(st,{conta:g('conta').value,alavancagem:+g('alav').value,estiloPadrao:g('estp').value,riscoPct:num(g('rp').value)||1,perdaMaxDia:num(g('pmd').value)??0,maxTradesDia:parseInt(g('mtd').value)||10,maxPos:parseInt(g('mp').value)||5,autoZerar:g('az').checked,pdtAntigo:g('pdt').checked,comissao:num(g('com').value)||0,slippage:num(g('slp').value)??0,foraHorario:g('fh').checked,som:g('som').checked,chk:{on:g('chkon').checked,items:g('chkit').value.split('\n').map(x=>x.trim()).filter(Boolean).slice(0,8)}});
     if(st.broker==='league'){leagueRules();saveNow();render();toast('League rules are fixed','Starting cash, leverage, costs and day-trade rules are the same for everyone. Your risk limits still apply.');return}
     tk.estilo=st.estiloPadrao;simRules();
     if(IS_ADMIN&&cap&&cap!==st.capital){modal(`<h2>Change capital to ${$(cap)}?</h2><div class="subt">This resets the account (positions, orders and trades).</div><div class="acts"><button class="btn" id="no">Cancel</button><button class="btn pri" id="ok">Change &amp; reset</button></div>`,m=>{m.querySelector('#no').onclick=()=>{closeModal();render()};m.querySelector('#ok').onclick=()=>{st.capital=cap;resetAcct();closeModal();render()}});return}
     saveNow();renderKPIs();toast('Settings saved')};
-  ['conta','alav','estp','rp','pmd','mtd','mp','az','pdt','com','slp','fh','som','cap'].forEach(id=>g(id).addEventListener('change',upd));
+  ['conta','alav','estp','rp','pmd','mtd','mp','az','pdt','com','slp','fh','som','cap','chkon','chkit'].forEach(id=>g(id).addEventListener('change',upd));
   if(g('out'))g('out').onclick=async()=>{await cloudPush(true);await sb.auth.signOut();ME=null;PROFILE=null;if(S.settings.broker==='league')await switchBroker('sim');localStorage.removeItem('zenithdesk.skipLogin');showLogin()};
   if(g('in'))g('in').onclick=()=>showLogin();if(g('tourAgain'))g('tourAgain').onclick=e=>{e.preventDefault();showTour(true)};
   if(g('sync'))g('sync').onclick=async()=>{await cloudPush(true);await cloudPull();toast('Synced')};
@@ -1758,7 +1879,7 @@ V.ajustes=v=>{const st=S.settings;
       await switchBroker('alpaca');connectWS();toast('Connected to Alpaca paper',`Equity ${$(+ac.equity)}`)}
     catch(e){g('brk').value='sim';st2.innerHTML=`<span class="down">Alpaca said: ${esc(e.message)}. Use paper keys and check both are complete.</span>`}};
   g('prov').onchange=()=>{const a=g('prov').value==='alpaca';g('pa').style.display=a?'block':'none';g('pf').style.display=a?'none':'block';g('kres').textContent=''};
-  g('ksave').onclick=()=>{st.provider=g('prov').value;st.apiKey=g('k').value.trim();st.alpKey=g('ak').value.trim();st.alpSecret=g('as').value.trim();saveNow();restOk=null;connectWS();
+  g('ksave').onclick=()=>{st.provider=g('prov').value;st.apiKey=(g('prov').value==='alpaca'?g('k2'):g('k')).value.trim();NEWS={};st.alpKey=g('ak').value.trim();st.alpSecret=g('as').value.trim();saveNow();restOk=null;connectWS();
     if(prov()==='alpaca')fetchSnaps(neededSyms());else neededSyms().slice(0,5).forEach((s,i)=>setTimeout(()=>fetchQuote(s),i*300));
     toast(hasData()?'Connecting to '+PROV_NAME[prov()]:'Market data off','',hasData()?'':'warn')};
   g('ktest').onclick=async()=>{const r=g('kres');r.textContent='Testing…';
