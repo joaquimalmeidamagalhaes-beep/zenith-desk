@@ -21,11 +21,13 @@ function botSim(day,B){const r2=x=>Math.round(x*100)/100,at=(arr,h,m)=>arr.findI
   return T.filter(Boolean)}
 let botBusy=false,botAt=0;
 async function botsRun(force){if(botBusy||!ME||!sb||!alpOk()||(!force&&Date.now()-botAt<10*6e4))return;if(!(lgList||[]).length&&!lgPub)return;botBusy=true;botAt=Date.now();
-  try{const done=new Set(JSON.parse(localStorage.getItem('zenithdesk.botdone')||'[]'));const days=botDays().filter(d=>!done.has(d));if(!days.length)return;
+  try{const done=new Set(JSON.parse(localStorage.getItem('zenithdesk.botdone')||'[]'));const all=botDays();const nb=await sb.rpc('bars_needed',{p_days:all});const need=new Set(nb.error?[]:(nb.data||[]));const days=all.filter(d=>!done.has(d)||need.has(d));if(!days.length)return;
     const seasons=[...new Set(days.map(d=>seasonOf(etMs(d,12,0))))];const ex=await sb.from('bot_trades').select('client_id').in('season',seasons);if(ex.error)return;const have=new Set((ex.data||[]).map(x=>x.client_id));
-    for(const day of days){if(Object.keys(BOT_IDS).every(k=>have.has(k+'-'+day))){done.add(day);continue}
-      const B={};let tok=null;for(let i=0;i<6;i++){const r=await fetch(`https://data.alpaca.markets/v2/stocks/bars?symbols=${BOT_LIST.join(',')}&timeframe=5Min&feed=iex&adjustment=split&limit=10000&start=${new Date(etMs(day,9,30)).toISOString()}&end=${new Date(etMs(day,16,0)).toISOString()}${tok?'&page_token='+tok:''}`,{headers:alpHeaders()});
-        if(!r.ok)throw new Error('bars '+r.status);const j=await r.json();Object.entries(j.bars||{}).forEach(([s,a])=>{B[s]=(B[s]||[]).concat(a.map(b=>({ts:Date.parse(b.t),o:b.o,h:b.h,l:b.l,c:b.c})))});tok=j.next_page_token;if(!tok)break}
+    for(const day of days){if(!need.has(day)&&Object.keys(BOT_IDS).every(k=>have.has(k+'-'+day))){done.add(day);continue}
+      const B={},RAW={};let tok=null;for(let i=0;i<6;i++){const r=await fetch(`https://data.alpaca.markets/v2/stocks/bars?symbols=${BOT_LIST.join(',')}&timeframe=5Min&feed=iex&adjustment=split&limit=10000&start=${new Date(etMs(day,9,30)).toISOString()}&end=${new Date(etMs(day,16,0)).toISOString()}${tok?'&page_token='+tok:''}`,{headers:alpHeaders()});
+        if(!r.ok)throw new Error('bars '+r.status);const j=await r.json();Object.entries(j.bars||{}).forEach(([s,a])=>{RAW[s]=(RAW[s]||[]).concat(a.map(b=>({t:b.t,o:b.o,h:b.h,l:b.l,c:b.c})));B[s]=(B[s]||[]).concat(a.map(b=>({ts:Date.parse(b.t),o:b.o,h:b.h,l:b.l,c:b.c})))});tok=j.next_page_token;if(!tok)break}
+      /* share the day's bars with the server (league stats); first copy wins */
+      if(need.has(day)&&Object.keys(RAW).length){const {error}=await sb.rpc('bars_put',{p_day:day,p_bars:RAW});if(error)console.warn('bars_put',error.message)}
       const rows=botSim(day,B).filter(t=>!have.has(t.client_id));
       if(rows.length){const {error}=await sb.from('bot_trades').upsert(rows,{onConflict:'client_id',ignoreDuplicates:true});if(error)throw error}
       done.add(day)}
