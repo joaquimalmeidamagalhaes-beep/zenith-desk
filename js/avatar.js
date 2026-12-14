@@ -25,7 +25,7 @@ const SHOP=Object.entries(SHOP_RAR).map(([id,r])=>{const[slot,i]=id.split(':');c
 const isPaid=(k,v)=>v>=(AV_FREE[k]??99);
 let OWNED=new Set(),IS_ADMIN=false,SHOP_OK=null,CREATORS=new Set();
 const isExcl=(k,v)=>EXCL.includes(k+':'+v);
-const creatorTag=(id,big)=>CREATORS.has(id)?`<span class="crt${big?' big':''}" title="Owner of Zenith Desk">✦ OWNER</span>`:''+plusTag(id,big);
+const creatorTag=(id,big)=>(CREATORS.has(id)?`<span class="crt${big?' big':''}" title="Owner of Zenith Desk">✦ OWNER</span>`:'')+plusTag(id,big);
 const owns=(k,v)=>!isPaid(k,v)||OWNED.has(k+':'+v)||(IS_ADMIN&&isExcl(k,v))||(isPlusItem(k,v)&&hasPlus());/* the owner gets creator items, earns the rest */
 /* levels: XP comes from the server (levels RPC); level curve and titles live here */
 const LV={},LV_AT={};let LV_OK=null,lvT=null;
