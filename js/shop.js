@@ -1,6 +1,7 @@
 'use strict';
 /* ---------- daily shop, Zenith Coins, free boxes, trades (server: migration-9-daily-shop.sql) ---------- */
-const COIN={common:200,rare:400,epic:800,legendary:1500};SHOP.forEach(x=>x.coins=COIN[x.rarity]);
+const COIN={common:200,rare:450,epic:1200,legendary:4000};/* migration-16 prices; a box duplicate gives back DUP coins */
+const DUP={common:50,rare:110,epic:300,legendary:1000},BOX_ODDS=[['common',60],['rare',28],['epic',10],['legendary',2]],PITY=50;SHOP.forEach(x=>x.coins=COIN[x.rarity]);
 const CAT_IC={All:'✨',Hair:'💇',Face:'🙂',Accessories:'👑',Outfits:'👕',Backgrounds:'🌄',Frames:'🖼️',Effects:'💫'};
 const RAR_ORD={creator:0,rank:.5,plus:.7,legendary:1,epic:2,rare:3,common:4};
 const SLOT_L={bg:'Background',skin:'Skin',hair:'Hair',hc:'Hair color',eyes:'Eyes',mouth:'Mouth',fh:'Facial hair',acc:'Accessory',outfit:'Outfit',oc:'Outfit color',frame:'Frame',fx:'Effect'};
@@ -24,7 +25,7 @@ function localRotation(day){const pool=SHOP.slice();const f=pool.filter(x=>['epi
   const d=pool.filter(x=>!f.includes(x)).sort((a,b)=>hashS('d'+day+a.id)-hashS('d'+day+b.id)).slice(0,6);return f.map(x=>({id:x.id,section:'featured',price:x.coins})).concat(d.map(x=>({id:x.id,section:'daily',price:x.coins})))}
 async function loadShop(force){if(!sb||!ME)return;if(!force&&DSHOP&&Date.now()-shopAt<6e4&&DSHOP.day===shopDayLocal())return;shopAt=Date.now();
   const {data,error}=await sb.rpc('daily_shop');if(error){SHOP9=false;const day=shopDayLocal();DSHOP={day,items:localRotation(day)};WAL=null;return}
-  SHOP9=true;DSHOP=data;WAL=data.wallet||null;if(data.prices)SHOP.forEach(x=>{if(data.prices[x.id])x.coins=data.prices[x.id]});
+  SHOP9=true;DSHOP=data;WAL=data.wallet||null;colSync().catch(()=>{});if(data.prices)SHOP.forEach(x=>{if(data.prices[x.id])x.coins=data.prices[x.id]});
   try{const k='zenithdesk.shopday.'+ME.id,seen=localStorage.getItem(k);if(seen&&seen!==data.day)notify('shop-'+data.day,'🛍️','New items in the shop','Today’s shop is open, refreshed at the market open.','#loja');localStorage.setItem(k,data.day)}catch(e){}}
 async function loadTrades(){if(!sb||!ME||SHOP9===false)return;const {data,error}=await sb.rpc('my_trades');if(error)return;TRADES=data||[];
   TRADES.forEach(t=>{if(t.status==='pending'&&!t.mine)notify('trade-'+t.id,'🤝',`${t.username} sent you a trade offer`,'Open Trades in the Shop to answer.','#loja/trocas');
@@ -43,7 +44,7 @@ function itemModal(id,ctx){const x=ITEM(id);if(!x)return;const cur=avNorm(PROFIL
     <div class="im-seg seg"><button data-v="item" class="on">The item</button><button data-v="me">On you</button></div>
     <div class="im-grid" data-show="item"><div class="im-pane im-item" style="--rc:${R[2]}"><div class="im-lbl">The item</div><div class="im-art">${itemArt(x,300)}</div></div>
       <div class="im-pane im-me"><div class="im-lbl">On you</div><div class="im-art">${avatarFull(onMe,ME.id,300,card)}</div><div class="im-floor"></div></div></div>
-    <div class="im-foot">${own?`<span class="muted">${x.rank?'Rank reward':x.plus?'Zenith+ perk':x.excl?'Owner exclusive':'In your inventory'}</span>`:inShop?`<span>${coins(price)}${have!=null?`<span class="muted" style="font-size:12px;margin-left:8px">You have ${have.toLocaleString('en-US')}</span>`:''}</span>`:'<span class="muted">Not in today’s shop. It may come back on another day, or in a box.</span>'}
+    <div class="im-foot">${own?`<span class="muted">${x.rank?'Rank reward':x.plus?'Zenith+ perk':x.excl?'Owner exclusive':x.ach?'Achievement reward':x.event?'Event item':'In your inventory'}</span>`:x.how?`<span class="muted">${x.ach?'🏆':'🎉'} ${esc(x.how)}. Never in the shop or a box. <a href="#loja/colecao" onclick="closeModal()">See progress</a></span>`:inShop?`<span>${coins(price)}${have!=null?`<span class="muted" style="font-size:12px;margin-left:8px">You have ${have.toLocaleString('en-US')}</span>`:''}</span>`:'<span class="muted">Not in today’s shop. It may come back on another day, or in a box.</span>'}
       <span class="acts" style="margin:0"><button class="btn" onclick="closeModal()">Close</button>
       ${own?`<button class="btn ${wear?'':'pri'}" id="imw">${wear?'Take it off':'Equip'}</button>`:inShop?`<button class="btn pri" id="imb" ${SHOP9&&have!=null&&have>=price?'':'disabled'}>${SHOP9===false?'Shop opens soon':have!=null&&have<price?`Need ${(price-have).toLocaleString('en-US')} more`:'Buy'}</button>`:''}</span></div>`,m=>{
     m.querySelectorAll('.im-seg button').forEach(b=>b.onclick=()=>{m.querySelectorAll('.im-seg button').forEach(z=>z.classList.toggle('on',z===b));m.querySelector('.im-grid').dataset.show=b.dataset.v});
@@ -59,14 +60,14 @@ function invTiles(cur){const mine=XITEMS.concat(RITEMS,SHOP).filter(isOwnItem);c
   return`<div class="cattabs">${cats.map(c=>`<button data-icat="${c}" class="${invCat===c?'on':''}"><span>${CAT_IC[c]||''}</span>${c}<em>${mine.filter(x=>c==='All'||x.cat===c).length}</em></button>`).join('')}</div>
     ${list.length?`<div class="tiles">${list.map(x=>tile(x,{cur})).join('')}</div>`:'<div class="card muted">Nothing here yet. Buy items in the daily shop, open boxes or trade with friends.</div>'}`}
 function viewShop(v){if(!sb)return v.innerHTML='<div class="page"><h1>Shop</h1><div class="card">Sign-in is not configured.</div></div>';if(!ME||!PROFILE){v.innerHTML='<div class="page"><h1>Shop & inventory</h1><div class="card"><p class="ink2">Sign in to dress up your character.</p><button class="btn pri" onclick="showLogin()">Sign in</button></div></div>';return}
-  const tab=({inv:'inv',caixas:'box',trocas:'trade'})[location.hash.split('/')[1]]||'shop';
+  const tab=({inv:'inv',caixas:'box',trocas:'trade',colecao:'col'})[location.hash.split('/')[1]]||'shop';
   if(!DSHOP||DSHOP.day!==shopDayLocal()){loadShop(true).then(loadTrades).then(()=>{if(route()==='loja')viewShop(v)});if(!DSHOP){v.innerHTML='<div class="page"><div class="muted">Opening the shop…</div></div>';return}}
   const cur=avNorm(PROFILE.avatar,ME.id),nIn=tradesIn(),nb=WAL?+WAL.boxes:0;
   const items=(DSHOP.items||[]).map(i=>({x:ITEM(i.id),i})).filter(o=>o.x),feat=items.filter(o=>o.i.section==='featured'),daily=items.filter(o=>o.i.section!=='featured');
   const left=nextShopAt()-Date.now(),lh=Math.floor(left/36e5),lm=Math.floor(left%36e5/6e4);
-  const tabs=`<div class="seg shtabs"><a href="#loja" class="${tab==='shop'?'on':''}">🛍️ Daily shop</a><a href="#loja/caixas" class="${tab==='box'?'on':''}">🎁 Boxes${nb?` <b class="nb">${nb}</b>`:''}</a><a href="#loja/inv" class="${tab==='inv'?'on':''}">🎒 Inventory</a><a href="#loja/trocas" class="${tab==='trade'?'on':''}">🤝 Trades${nIn?` <b class="nb">${nIn}</b>`:''}</a></div>`;
-  const head=`<div class="row sh-head"><div><h1>${{shop:'Daily shop',box:'Boxes',inv:'Inventory',trade:'Trades'}[tab]}</h1>
-      <div class="muted">${tab==='shop'?`New items every trading day at the market open, 9:30 AM New York · next in <b class="ink2" id="shcd">${lh}h ${String(lm).padStart(2,'0')}m</b>`:tab==='box'?'Free boxes you earn by playing. Never sold.':tab==='inv'?'Tap an item to see it on you and equip it.':'Swap items with people in your leagues.'}</div></div>
+  const tabs=`<div class="seg shtabs"><a href="#loja" class="${tab==='shop'?'on':''}">🛍️ Daily shop</a><a href="#loja/caixas" class="${tab==='box'?'on':''}">🎁 Boxes${nb?` <b class="nb">${nb}</b>`:''}</a><a href="#loja/inv" class="${tab==='inv'?'on':''}">🎒 Inventory</a><a href="#loja/colecao" class="${tab==='col'?'on':''}">🏆 Collection</a><a href="#loja/trocas" class="${tab==='trade'?'on':''}">🤝 Trades${nIn?` <b class="nb">${nIn}</b>`:''}</a></div>`;
+  const head=`<div class="row sh-head"><div><h1>${{shop:'Daily shop',box:'Boxes',inv:'Inventory',trade:'Trades',col:'Collection'}[tab]}</h1>
+      <div class="muted">${tab==='shop'?`New items every trading day at the market open, 9:30 AM New York · next in <b class="ink2" id="shcd">${lh}h ${String(lm).padStart(2,'0')}m</b>`:tab==='box'?'Free boxes you earn by playing. Never sold.':tab==='inv'?'Tap an item to see it on you and equip it.':tab==='col'?'Every item in Zenith Desk, and how to get the ones only achievements and events give.':'Swap items with people in your leagues.'}</div></div>
       <div class="sh-wal">${WAL?`<span class="walc" title="Zenith Coins: 1 for every XP point you earn. They can't be bought.">${coins(WAL.coins)}</span>`:''}<button class="btn sm" onclick="avatarBuilder()">🎨 Character editor</button></div></div>${tabs}
     ${SHOP9===false?'<div class="card" style="margin-top:12px;border-color:#f59e0b55"><b>One step left:</b> run <code>migration-9-daily-shop.sql</code> in the Supabase SQL Editor to turn on coins, boxes and trades. Until then this is a preview.</div>':''}`;
   let body='';
@@ -77,8 +78,12 @@ function viewShop(v){if(!sb)return v.innerHTML='<div class="page"><h1>Shop</h1><
     body=`<div class="boxwrap card"><div class="box-stage" id="bxs">${boxArt(170)}<div class="box-n">${nb?`${nb} box${nb>1?'es':''} to open`:'No boxes right now'}</div></div>
       <div class="box-side"><button class="btn pri big" id="bxo" ${nb&&SHOP9?'':'disabled'}>${nb?'Open a box':'Earn a box first'}</button>
         <div class="box-how"><b>How you earn boxes</b><div>🆙 1 every time you reach a new level${L?` <span class="muted">· level ${L.lv}, ${(L.to-L.xp).toLocaleString('en-US')} XP to the next</span>`:''}</div><div>🟢 1 for every League week you finish in profit</div></div>
-        <div class="box-how"><b>What’s inside</b><div>One item you don’t own yet. Common 60% · Rare 28% · Epic 10% · Legendary 2%. If you already own everything: 300 coins.</div><div class="muted" style="font-size:11.5px;margin-top:4px">Boxes are free and can’t be bought.</div></div></div></div>`}
+        <div class="box-how"><b>What’s inside</b><div>One item from the shop collection. ${BOX_ODDS.map(([r,p])=>`<span style="color:${RAR[r][2]}">${RAR[r][0]} ${p}%</span>`).join(' · ')}.</div>
+          <div>A repeat gives coins back: ${BOX_ODDS.map(([r])=>`${RAR[r][0].toLowerCase()} ${DUP[r]}`).join(', ')}.</div>
+          <div>🌟 A legendary at least once every ${PITY} boxes${COL&&COL.pity!=null?` <span class="muted" id="bxpity">· yours in ${COL.pity} at most</span>`:''}.</div>
+          <div class="muted" style="font-size:11.5px;margin-top:4px">Boxes are free and can’t be bought. Achievement and event items never come from boxes.</div></div></div></div>`}
   if(tab==='inv')body=invTiles(cur);
+  if(tab==='col'){if(COL===null&&SHOP9){colSync(true).then(()=>{if(route()==='loja')viewShop(v)})}body=colView(cur)}
   if(tab==='trade'){const T=TRADES||[],pin=T.filter(t=>t.status==='pending'&&!t.mine),pout=T.filter(t=>t.status==='pending'&&t.mine),done=T.filter(t=>t.status!=='pending').slice(0,10);
     const chips=ids=>ids.length?ids.map(id=>{const x=ITEM(id);return x?`<span class="tchip" data-item="${x.id}" style="--rc:${RAR[x.rarity][2]}">${itemArt(x,54)}<span>${esc(x.name)}</span></span>`:''}).join(''):'<span class="muted">nothing</span>';
     const row=t=>`<div class="card trow"><div class="trow-h"><a href="#perfil/${t.other}">${avatar(t.avatar,t.other,30)}</a><b>${esc(t.username)}</b><span class="muted">${t.mine?'your offer':'offers you a trade'} · ${dtBR(t.at)}</span>${t.status!=='pending'?`<span class="tst ${t.status}">${t.status}</span>`:''}</div>
@@ -103,9 +108,9 @@ function viewShop(v){if(!sb)return v.innerHTML='<div class="page"><h1>Shop</h1><
 async function openBox(v){if(boxBusy)return;boxBusy=true;const st=v.querySelector('#bxs'),bo=v.querySelector('#bxo');bo.disabled=true;st.classList.add('shake');
   const [res]=await Promise.all([sb.rpc('open_box'),new Promise(r=>setTimeout(r,1100))]);boxBusy=false;st.classList.remove('shake');
   if(res.error){toast('Could not open',res.error.message,'down');bo.disabled=false;return}
-  const d=res.data;if(WAL)WAL.boxes=d.boxes;if(d.coins&&WAL)WAL.coins=+WAL.coins+d.coins;const x=d.item&&ITEM(d.item);if(x)OWNED.add(x.id);
+  const d=res.data;if(WAL)WAL.boxes=d.boxes;if(d.coins&&WAL)WAL.coins=+WAL.coins+d.coins;const x=d.item&&ITEM(d.item);if(x)OWNED.add(x.id);if(COL&&d.pity!=null){COL.pity=d.pity;const pe=document.getElementById('bxpity');if(pe)pe.textContent=`· yours in ${d.pity} at most`}
   const R=x?RAR[x.rarity]:RAR.legendary;st.classList.add('reveal');st.style.setProperty('--rc',R[2]);
-  st.innerHTML=`<div class="box-burst"></div>${x?`<div class="box-got">${tile(x)}</div><div class="box-n"><b style="color:${R[2]}">${R[0]}!</b> ${esc(x.name)}</div>`:`<div class="box-got">${coinIc(80)}</div><div class="box-n"><b>+300 coins</b>: you already own every item</div>`}`;
+  st.innerHTML=`<div class="box-burst"></div>${x?`<div class="box-got">${tile(x)}</div><div class="box-n"><b style="color:${R[2]}">${R[0]}!</b> ${esc(x.name)}${d.dup?`<div class="box-dup">Duplicate: you already had it. ${coins(d.coins)} back</div>`:''}</div>`:`<div class="box-got">${coinIc(80)}</div><div class="box-n"><b>+300 coins</b>: you already own every item</div>`}`;
   st.querySelectorAll('[data-item]').forEach(el=>el.onclick=()=>itemModal(el.dataset.item));
   bo.disabled=!d.boxes;bo.textContent=d.boxes?`Open another (${d.boxes})`:'No more boxes';bo.onclick=()=>viewShop(v);if(d.boxes)bo.onclick=()=>{viewShop(v);setTimeout(()=>openBox(document.getElementById('view')),50)};
   document.querySelectorAll('.shtabs .nb').forEach(e=>{if(e.parentElement.getAttribute('href')==='#loja/caixas')e.textContent=d.boxes||''})}
@@ -124,3 +129,21 @@ async function tradeNew(to){if(!TFRIENDS){const {data,error}=await sb.rpc('trade
     <input id="tnote" maxlength="120" placeholder="Add a note (optional)" style="margin-top:10px"><div class="acts"><button class="btn" onclick="closeModal()">Cancel</button><button class="btn pri" id="tok" disabled>Send offer</button></div>`,m=>{draw(m);
     m.querySelector('#tok').onclick=async()=>{const {error}=await sb.rpc('trade_offer',{p_to:to,p_give:[...give],p_want:[...want],p_note:m.querySelector('#tnote').value});if(error)return toast('Could not send',error.message,'down');
       closeModal();toast('🤝 Offer sent',`${F?.username||'Your friend'} will see it in Trades.`);await loadTrades();location.hash='#loja/trocas';render()}})}
+
+/* Collection: how much of each rarity you own, achievement and event items with progress, then every item */
+function colView(cur){const all=SHOP.concat(SPECIAL),own=x=>isOwnItem(x),C=COL||{};
+  const bar=(n,t,c)=>`<span class="cbar"><i style="width:${Math.min(100,Math.round(n/Math.max(1,t)*100))}%;background:${c}"></i></span>`;
+  const sum=['common','rare','epic','legendary'].map(r=>{const L=SHOP.filter(x=>x.rarity===r),n=L.filter(own).length;return`<div class="csum" style="--rc:${RAR[r][2]}"><b>${n}<span class="muted">/${L.length}</span></b><span>${RAR[r][0]}</span>${bar(n,L.length,RAR[r][2])}</div>`}).join('');
+  const achRow=a=>{const x=ITEM(a.item);if(!x)return'';return`<div class="card crow${a.owned?' done':''}"><span class="crow-art" data-item="${x.id}">${itemArt(x,64)}</span><div><b>${esc(x.name)}</b> <span class="muted" style="font-size:11.5px">${RAR[x.rarity][0]}</span>
+    <div class="muted" style="font-size:12px">${esc(x.how)}</div>${a.owned?'<div class="cok">✓ Unlocked</div>':`<div class="row" style="gap:8px;align-items:center">${bar(a.progress,a.target,RAR[x.rarity][2])}<span class="muted" style="font-size:11.5px">${a.progress}/${a.target}</span></div>`}</div></div>`};
+  const fmt=d=>new Date(d+'T12:00:00Z').toLocaleDateString('en-US',{month:'short',day:'numeric'});
+  const evRow=e=>`<div class="card cev"><div class="row" style="justify-content:space-between;gap:10px;flex-wrap:wrap"><b>🎉 ${esc(e.name)}</b><span class="muted" style="font-size:12px">${fmt(e.starts)} to ${fmt(e.ends)} · ${e.live?'on now':e.soon?'coming soon':'ended'}</span></div>
+    <div class="muted" style="font-size:12px;margin:4px 0 8px">Take your daily box on different days during the event. You have <b class="ink2">${e.days}</b> day${e.days===1?'':'s'}.</div>
+    <div class="cev-items">${(e.items||[]).map(i=>{const x=ITEM(i.item);return x?`<div class="cev-i${i.owned?' done':''}" data-item="${x.id}">${itemArt(x,70)}<b>${esc(x.name)}</b><span class="muted">${i.owned?'✓ Yours':`${i.days} day${i.days>1?'s':''}`}</span></div>`:''}).join('')}</div></div>`;
+  const evs=(C.events||[]);
+  return`${COL===false?'<div class="card" style="border-color:#f59e0b55;margin-bottom:12px"><b>One step left:</b> run <code>migration-16-more-cosmetics.sql</code> in the Supabase SQL Editor to turn on achievements, events and the new box rules.</div>':''}
+    <div class="csums">${sum}</div>
+    <h3 class="sh-st">🏆 Achievements</h3><div class="crows">${(C.achievements||SPECIAL.filter(x=>x.ach).map(x=>({item:x.id,progress:0,target:ACH[x.ach][1],owned:own(x)}))).map(achRow).join('')}</div>
+    <h3 class="sh-st">🎉 Events</h3>${evs.length?evs.map(evRow).join(''):'<div class="card muted">No event right now. Event items only come back if the event comes back.</div>'}
+    <h3 class="sh-st">All items <span class="muted" style="font-size:12px;font-weight:500">${all.filter(own).length} of ${all.length}</span></h3>
+    <div class="tiles cgrid">${all.slice().sort((a,b)=>RAR_ORD[a.rarity]-RAR_ORD[b.rarity]||a.cat.localeCompare(b.cat)||a.name.localeCompare(b.name)).map(x=>`<span class="${own(x)?'':'cl'}">${tile(x,{cur})}</span>`).join('')}</div>`}
