@@ -208,10 +208,22 @@ tbody tr:hover{background:rgba(255,255,255,.018)}
 .av{display:inline-block;border-radius:50%;overflow:hidden;flex:none;vertical-align:middle;line-height:0}.av svg{width:100%;height:100%;display:block}
 .avb{display:grid;grid-template-columns:180px 1fr;gap:18px}@media(max-width:700px){.avb{grid-template-columns:1fr}}
 .avopt{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}.avopt button{border:1px solid var(--line2);background:var(--bg2);border-radius:8px;padding:4px 8px;cursor:pointer;font-size:12px;color:var(--ink2)}.avopt button.on{border-color:var(--acc);color:var(--acc);background:var(--acc-bg)}
+.bell{position:relative;flex:none;width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--bg);color:var(--ink2);display:grid;place-items:center;cursor:pointer}.bell:hover{border-color:var(--acc);color:var(--ink)}.bell svg{width:18px;height:18px}
+.bell i{position:absolute;top:-4px;right:-4px;min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:var(--down);color:#fff;font-size:10px;font-weight:800;font-style:normal;display:grid;place-items:center;border:2px solid var(--bg2)}
+.ntp{position:fixed;z-index:60;width:360px;max-width:calc(100vw - 16px);background:var(--bg2);border:1px solid var(--line2);border-radius:12px;box-shadow:0 18px 50px rgba(0,0,0,.5);overflow:hidden}
+.ntp .nh{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border-bottom:1px solid var(--line);font-size:13px}.ntp .nh a{font-size:12px}.ntp .nl{max-height:420px;overflow:auto}
+.ntp .ni{display:flex;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line);text-decoration:none;color:var(--ink2)}.ntp .ni:hover{background:rgba(255,255,255,.03)}.ntp .ni.un{background:var(--acc-bg)}.ntp .ni .ic{font-size:18px;line-height:1.2}
+.ntp .ni>span:last-child{display:flex;flex-direction:column;gap:2px;font-size:12px}.ntp .ni b{color:var(--ink);font-size:13px}.ntp .ni em{font-style:normal;font-size:11px;color:var(--ink3)}
+.chg{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:12px}.chi{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--bg);display:flex;flex-direction:column;gap:4px}
+.chi .ct{display:flex;justify-content:space-between;gap:6px;align-items:baseline}.chi .xp{font-size:11px;font-weight:700;color:var(--warn);white-space:nowrap}.chi.done,.chi.got{border-color:rgba(47,209,143,.45)}.chi.got .xp{color:var(--up)}
+.chi .cbar{height:6px;border-radius:4px;background:var(--line);overflow:hidden;margin-top:4px}.chi .cbar i{display:block;height:100%;background:linear-gradient(90deg,var(--acc),var(--up));border-radius:4px}.chi .cv{font-size:12px;font-weight:600}
+.chi.bonus{background:linear-gradient(135deg,rgba(244,191,79,.08),rgba(192,132,252,.08));border-style:dashed}.chi.bonus.got{border-style:solid}
+@media(max-width:900px){.chg{grid-template-columns:1fr 1fr}}
+.fwl{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}.fsym{display:inline-flex;align-items:center;gap:4px;padding:4px 10px 4px 4px;border:1px solid var(--line2);border-radius:16px;text-decoration:none;color:var(--ink);font-size:12.5px}.fsym:hover{border-color:var(--acc)}.fsym.have{opacity:.6}.fsym span{color:var(--up);font-size:11px}
 .mechip{display:flex;align-items:center;gap:8px;padding:3px 10px 3px 3px;border:1px solid var(--line);border-radius:22px;color:var(--ink);text-decoration:none;flex:none;background:var(--bg)}.mechip:hover{border-color:var(--acc)}.mechip .nm{font-size:12.5px;font-weight:600;white-space:nowrap}.mechip .av.ph{display:inline-flex;align-items:center;justify-content:center;background:var(--bg3,#1b2230);color:var(--ink2)}.mechip .av.ph svg{width:18px;height:18px}
 .avw{position:relative;display:inline-block;line-height:0;flex:none}.lvl{position:absolute;right:-3px;bottom:-3px;min-width:16px;height:16px;padding:0 3px;border-radius:9px;background:var(--bg);border:1.5px solid var(--lc);color:var(--lc);font-size:9.5px;font-weight:800;line-height:13px;text-align:center;box-sizing:border-box}.lvl.big{min-width:30px;height:30px;font-size:14px;line-height:26px;border-width:2.5px;border-radius:16px;right:-2px;bottom:-2px}
 .lvbar{height:10px;border-radius:6px;background:var(--line);overflow:hidden;margin:12px 0}.lvbar i{display:block;height:100%;border-radius:6px}
-.lvparts{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}.lvparts div{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px;text-align:center}.lvparts b{display:block;font-size:15px}.lvparts span{font-size:11px;color:var(--ink2)}
+.lvparts{display:grid;grid-template-columns:repeat(7,1fr);gap:8px}.lvparts div{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px;text-align:center}.lvparts b{display:block;font-size:15px}.lvparts span{font-size:11px;color:var(--ink2)}
 @media(max-width:700px){.lvparts{grid-template-columns:repeat(3,1fr)}}
 .crt{font-size:9.5px;font-weight:800;letter-spacing:.07em;padding:2px 6px;border-radius:5px;margin-left:6px;vertical-align:1px;color:#061a12;background:linear-gradient(90deg,#2fd18f,#5aa6ff);white-space:nowrap}.crt.big{font-size:12px;padding:4px 9px;vertical-align:5px;box-shadow:0 0 14px #2fd18f55}.crt-line{font-size:12px;font-weight:600;color:#2fd18f;margin:-2px 0 4px}
 .item.excl{border-color:#2fd18f66;background:linear-gradient(180deg,#2fd18f14,transparent)}
@@ -251,6 +263,7 @@ details.card summary{cursor:pointer;list-style:none}details.card summary::-webki
     <span class="pill" id="mkt"><span class="dot"></span><span></span></span>
     <span class="pill" id="feed"><span class="dot"></span><span></span></span>
     <div class="kpis" id="kpis"></div>
+    <button class="bell" id="bell" title="Notifications" style="display:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><i id="bellN"></i></button>
     <a class="mechip" id="mechip" href="#perfil"></a>
   </header>
   <main class="view" id="view"></main>
@@ -263,7 +276,7 @@ details.card summary{cursor:pointer;list-style:none}details.card summary::-webki
 <script>
 'use strict';
 /* ===== Change the app name here (also <title>, <meta apple-mobile-web-app-title> and manifest.webmanifest) ===== */
-const APP_NAME='Zenith Desk',APP_VER='2026.12.14-4';
+const APP_NAME='Zenith Desk',APP_VER='2026.12.14-5';
 document.title=APP_NAME;document.getElementById('brandName').innerHTML=APP_NAME.replace(/^(\S+)\s(.+)$/,'$1<span style="font-weight:400;color:var(--ink2)"> $2</span>');
 const IC={
  trade:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3v4M6 17v4M4 7h4v10H4zM18 3v6M18 15v6M16 9h4v6h-4zM12 6v3M12 15v3M10 9h4v6h-4z"/></svg>',
@@ -732,10 +745,10 @@ function showLogin(note){if(!sb)return toast('Online features unavailable','Chec
   draw();document.body.appendChild(el)}
 async function onSession(session){const was=ME&&ME.id;ME=session?session.user:null;
   if(ME&&(/type=signup|access_token/.test(location.hash)||/[?&]code=/.test(location.search))){history.replaceState(null,'',location.pathname);toast('Email confirmed','Welcome to '+APP_NAME+'!')}
-  if(!ME){PROFILE=null;cloudReady=false;OWNED=new Set();IS_ADMIN=false;try{renderMe()}catch(e){}return}
+  if(!ME){PROFILE=null;cloudReady=false;OWNED=new Set();IS_ADMIN=false;NT=null;CHAL=null;try{renderMe();renderBell()}catch(e){}return}
   document.getElementById('login')?.remove();
   if(was===ME.id)return;
-  await loadProfile();await cloudPull();if(S.settings.broker==='league')leaguePost();render();setTimeout(()=>{if(PROFILE&&!document.getElementById('scrim')?.classList.contains('on'))showTour()},600)}
+  await loadProfile();await cloudPull();if(S.settings.broker==='league')leaguePost();render();setTimeout(()=>{if(PROFILE&&!document.getElementById('scrim')?.classList.contains('on'))showTour()},600);setTimeout(socialTick,2500)}
 if(sb){
   sb.auth.onAuthStateChange((ev,session)=>{
     if(ev==='PASSWORD_RECOVERY')setTimeout(()=>modal(`<h2>Set a new password</h2><label class="f">New password<input name="p" type="password" autocomplete="new-password"></label><div class="acts"><button class="btn pri" id="ok">Save</button></div>`,m=>m.querySelector('#ok').onclick=async()=>{const p=val(m,'p');if(p.length<8)return toast('At least 8 characters','','down');const {error}=await sb.auth.updateUser({password:p});if(error)return toast('Could not save',error.message,'down');closeModal();toast('Password updated')}),300);
@@ -800,6 +813,7 @@ const viewLiga=v=>{const inL=S.settings.broker==='league';const cur=seasonOf();l
       <td style="min-width:150px"><div class="rbar"><span class="${cls(rp)}"><b>${pct(rp)}</b></span><i><em style="width:${Math.abs(rp)/mx*100}%;background:${rp>=0?'var(--up)':'var(--down)'}"></em></i></div></td>
       <td class="n ${cls(+r.pl)}">${s$(+r.pl)}</td><td class="n">${r.trades}</td><td class="n">${+r.trades?Math.round(r.wins/r.trades*100)+'%':'—'}</td></tr>`}).join('')}</tbody></table>`:'<div class="muted" style="padding:20px 0">Loading…</div>'}
    </div>
+   ${chalCard()}
    ${L&&lgScope==='league'&&lgInfo?`<div class="grid g3" style="margin-top:14px">
     <div class="card"><h3>👑 Hall of champions</h3>${(()=>{const done=SS.filter(x=>x.finished).reverse();return done.length?done.map(x=>{const c=(x.podium||[])[0];return`<div class="hof" data-s="${x.n}"><span class="sn">S${x.n}</span>${c&&+c.pl>0?`${avatarLv(c.avatar,c.id,28)}<span class="nm"><b>${esc(c.username)}</b>${c.is_bot?'<span class="bot">BOT</span>':creatorTag(c.id)}<div class="muted" style="font-size:11px">${sRange(x)}</div></span><span class="${cls(+c.pl)}" style="font-weight:700">${s$(+c.pl)}</span>`:`<span class="nm muted">No champion · ${sRange(x)}</span>`}</div>`}).join(''):`<div class="muted" style="font-size:12.5px">The first champion is crowned when Season ${curS?curS.n:1} ends${curS?' on '+fd(addDays(curS.end,4)):''}. Win the season to get your name here.</div>`})()}</div>
     <div class="card"><h3>🏆 Last week's awards</h3><div class="muted" style="font-size:11.5px;margin:-4px 0 8px">${wk(prev)}</div>${(()=>{const A=lgAwards||{};const it=[['champion','🥇','Week champion',x=>s$(+x.pl)],['best_trade','🎯','Best trade',x=>`${esc(x.sym)} ${s$(+x.pl)}`],['most_active','⚡','Most active',x=>`${x.n} trades`],['sharpshooter','🔫','Sharpshooter',x=>`${x.wr}% wins`]].filter(([k])=>A[k]);
@@ -1004,9 +1018,13 @@ async function saveLook(A){if(avLocked(A).length){toast('Some items are not your
   PROFILE=data||{...PROFILE,avatar:A};toast('Character saved');return true}
 const avLocked=A=>Object.keys(AV_FREE).filter(k=>!owns(k,A[k])).map(k=>SHOP.concat(XITEMS).find(x=>x.id===k+':'+A[k])||{name:k});
 function editProfile(){if(!PROFILE)return;modal(`<h2>Edit profile</h2><div class="fgrid"><label class="f">Username<input name="u" maxlength="20" value="${esc(PROFILE.username)}"></label><label class="f">Favorite stock<input name="f" maxlength="10" value="${esc(PROFILE.fav_symbol||'')}" style="text-transform:uppercase"></label></div>
-  <label class="f" style="margin-top:10px">Bio<textarea name="b" maxlength="160" placeholder="Day trader in training…">${esc(PROFILE.bio||'')}</textarea></label><div class="acts"><button class="btn" onclick="closeModal()">Cancel</button><button class="btn pri" id="ok">Save</button></div>`,m=>m.querySelector('#ok').onclick=async()=>{
+  <label class="f" style="margin-top:10px">Bio<textarea name="b" maxlength="160" placeholder="Day trader in training…">${esc(PROFILE.bio||'')}</textarea></label>
+  <div class="hint" style="margin:12px 0 6px">People in your leagues can see:</div>
+  <label class="chkl"><input type="checkbox" name="sw" ${PROFILE.share_watchlist!==false?'checked':''}> My watchlist (and copy it)</label>
+  <label class="chkl" style="margin-top:6px"><input type="checkbox" name="st" ${PROFILE.share_trades!==false?'checked':''}> My closed trades (symbol, size, prices, P&L; never notes)</label><div class="acts"><button class="btn" onclick="closeModal()">Cancel</button><button class="btn pri" id="ok">Save</button></div>`,m=>m.querySelector('#ok').onclick=async()=>{
    const u=val(m,'u').trim(),f=sym(val(m,'f')),b=m.querySelector('[name=b]').value.trim().slice(0,160);if(!/^[A-Za-z0-9_.]{3,20}$/.test(u))return toast('Username: 3 to 20 letters, numbers, _ or .','','down');
-   const {data,error}=await sb.from('profiles').update({username:u,fav_symbol:f,bio:b}).eq('id',ME.id).select().maybeSingle();if(error)return toast('Could not save',error.code==='23505'?'That username is taken.':/column/.test(error.message)?'Run the profiles SQL update in Supabase first.':error.message,'down');PROFILE=data;closeModal();prof=null;render();toast('Profile saved')})}
+   const upd={username:u,fav_symbol:f,bio:b};if('share_trades' in PROFILE){upd.share_watchlist=m.querySelector('[name=sw]').checked;upd.share_trades=m.querySelector('[name=st]').checked}
+   const {data,error}=await sb.from('profiles').update(upd).eq('id',ME.id).select().maybeSingle();if(error)return toast('Could not save',error.code==='23505'?'That username is taken.':/column/.test(error.message)?'Run the profiles SQL update in Supabase first.':error.message,'down');PROFILE=data;closeModal();prof=null;render();toast('Profile saved')})}
 
 /* ---------- market replay: a past day, candle by candle, separate $10,000 account ---------- */
 const RP={sym:localStorage.getItem('zenithdesk.rpSym')||'SPY',date:null,tf:'1',bars:[],i:0,play:false,speed:1,timer:null,acct:null,chart:null,cs:null,el:null,pos:null,lines:[],status:'',busy:false};
@@ -1227,16 +1245,85 @@ const viewPerfil=v=>{if(!sb||!ME){v.innerHTML=`<div class="page"><h1>Profile</h1
      <div class="muted" style="font-size:12px;margin-top:6px">${bot?'Not a real person · same rules and prices as everyone · trades posted after the close':`Joined ${new Date(c.joined).toLocaleDateString('en-US',{month:'short',year:'numeric'})}`}${!bot&&c.fav_symbol?` · Favorite ${logo(c.fav_symbol,16)}<b>${esc(c.fav_symbol)}</b>`:''}${bot?'':` · ${c.leagues} league${c.leagues==1?'':'s'} · ${got}/${BADGES.length} badges`}</div></div>
      ${own?'<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn pri" id="pav">Edit character</button><button class="btn" id="ped">Edit profile</button></div>':'<a class="btn" href="#liga">Back to League</a>'}</div></div>
    <div class="grid g6" style="margin-bottom:14px">${[['Total P&L',s$(+c.pl),cls(+c.pl)],['Avg weekly return',avgW==null?'—':pct(avgW),cls(avgW)],['Trades',c.trades,''],['Win rate',wr==null?'—':wr+'%',''],['Best trade',c.best_pl==null?'—':s$(+c.best_pl)+(c.best_sym?' · '+esc(c.best_sym):''),'up'],['Weeks won 🏆',c.season_wins,'']].map(([l,x,k])=>`<div class="card kpi-c"><div class="muted" style="font-size:11.5px">${l}</div><div class="${k}" style="font-size:18px;font-weight:700;margin-top:4px">${x}</div></div>`).join('')}</div>
-   <div class="grid g2"><div class="card"><h3>Badges</h3><div class="badges">${BADGES.map(b=>`<div class="bdg ${hasB(b)?'':'off'}" title="${esc(b[3])}"><div class="ic">${b[1]}</div><b>${b[2]}</b><span>${b[3]}</span></div>`).join('')}</div></div>
+   ${!own&&!bot?friendHTML(c.user_id):''}
+   <div class="grid g2" style="margin-top:14px"><div class="card"><h3>Badges</h3><div class="badges">${BADGES.map(b=>`<div class="bdg ${hasB(b)?'':'off'}" title="${esc(b[3])}"><div class="ic">${b[1]}</div><b>${b[2]}</b><span>${b[3]}</span></div>`).join('')}</div></div>
    ${L?`<div class="card lvcard"><div class="row" style="justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap"><h3 style="margin:0">Level <span style="color:${L.color}">${L.lv}</span> · ${L.title}</h3><span class="muted" style="font-size:12px">${L.xp.toLocaleString('en-US')} XP · ${(L.to-L.xp).toLocaleString('en-US')} XP to level ${L.lv+1}</span></div>
      <div class="lvbar"><i style="width:${L.pct}%;background:${L.color}"></i></div>
-     <div class="lvparts">${[['trades','League trades','10 each, up to 10 a day'],['wins','Winning trades','+5 each'],['days','Days traded','20 each'],['green','Green weeks','100 each'],['won','Weeks won','300 each'],['season','Season podiums','1,000 / 500 / 250']].map(([k,l,h])=>`<div title="${h}"><b>${(+(L.parts||{})[k]||0).toLocaleString('en-US')}</b><span>${l}</span></div>`).join('')}</div>
+     <div class="lvparts">${[['trades','League trades','10 each, up to 10 a day'],['wins','Winning trades','+5 each'],['days','Days traded','20 each'],['green','Green weeks','100 each'],['won','Weeks won','300 each'],['season','Season podiums','1,000 / 500 / 250'],['chal','Challenges','weekly challenge rewards']].map(([k,l,h])=>`<div title="${h}"><b>${(+(L.parts||{})[k]||0).toLocaleString('en-US')}</b><span>${l}</span></div>`).join('')}</div>
      <div class="muted" style="font-size:11.5px;margin-top:8px">Next title: ${(LV_TITLES.slice().reverse().find(x=>x[0]>L.lv)||[0,'max level'])[1]}${(LV_TITLES.slice().reverse().find(x=>x[0]>L.lv)||[])[0]?' at level '+LV_TITLES.slice().reverse().find(x=>x[0]>L.lv)[0]:''}</div></div>`:''}
    <div class="card"><h3>Weekly results</h3>${weeks.length?weeks.map(w=>`<div class="wkbar"><span class="muted">Week of ${wkL(w.season)}</span><div class="t"><i style="width:${Math.abs(+w.pl)/mx*100}%;background:${+w.pl>=0?'var(--up)':'var(--down)'}"></i></div><span class="n ${cls(+w.pl)}" style="text-align:right">${s$(+w.pl)} · ${pct(+w.pl/100)}</span></div>`).join(''):`<div class="muted">${bot?'No finished weeks yet. Bot trades appear after each market close.':'No League weeks yet. Switch to League mode and make your first trade.'}</div>`}
-     <div class="muted" style="font-size:11.5px;margin-top:10px">Worst trade: ${c.worst_pl==null?'—':s$(+c.worst_pl)} · Green weeks: ${c.green_weeks}/${c.seasons}</div></div></div></div>`;
+     <div class="muted" style="font-size:11.5px;margin-top:10px">Worst trade: ${c.worst_pl==null?'—':s$(+c.worst_pl)} · Green weeks: ${c.green_weeks}/${c.seasons}</div></div>
+   ${own?`<div style="grid-column:1/-1">${chalCard(1)}</div>`:''}</div>
+   ${own?`<div class="muted" style="font-size:12px;margin-top:12px">🔓 People in your leagues can see your watchlist${PROFILE?.share_watchlist===false?' (off)':''} and closed trades${PROFILE?.share_trades===false?' (off)':''}. Notes and open positions stay private. Change it in <a href="#" id="pprv">Edit profile</a>.</div>`:''}</div>`;
+  if(!own&&!bot)friendBind(v,c.user_id);const pprv=v.querySelector('#pprv');if(pprv)pprv.onclick=e=>{e.preventDefault();editProfile()};
   const pav=v.querySelector('#pav');if(pav)pav.onclick=avatarBuilder;const ped=v.querySelector('#ped');if(ped)ped.onclick=editProfile;
   if(own)setTimeout(()=>{if(route()==='perfil')prof=null},60000)};
 
+
+/* ---------- friends: watchlist + closed trades of people in your leagues ---------- */
+const FRV={};
+function friendHTML(id){const f=FRV[id];if(!f){sb.rpc('friend_view',{p_user:id}).then(({data,error})=>{FRV[id]=error?{err:/function|schema cache/i.test(error.message)?'Run migration-7-social.sql in Supabase to see friends’ watchlists and trades.':error.message}:data;if(route()==='perfil'&&profFor===id)viewPerfil(document.getElementById('view'))});FRV[id]={loading:1}}
+  const F=FRV[id];if(F.loading)return'<div class="card"><div class="muted">Loading watchlist and trades…</div></div>';if(F.err)return`<div class="card"><div class="muted">${esc(F.err)}</div></div>`;
+  const wl=F.watchlist,tr=F.trades;const mine=new Set(S.watchlist);const miss=(wl||[]).filter(x=>!mine.has(x));
+  const md={league:'League',sim:'Simulator',alpaca:'Alpaca'};const wins=(tr||[]).filter(t=>+t.pl>0).length;
+  return`<div class="grid g2 frg"><div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h3 style="margin:0">👀 ${esc(F.username)}’s watchlist</h3>${wl&&wl.length?`<button class="btn sm pri" id="fcopy" ${miss.length?'':'disabled'}>${miss.length?`Copy ${miss.length} to mine`:'All in yours ✓'}</button>`:''}</div>
+     ${wl==null?'<div class="muted" style="margin-top:10px">Not shared.</div>':wl.length?`<div class="fwl">${wl.map(x=>`<a href="#" class="fsym ${mine.has(x)?'have':''}" data-fs="${x}" title="${mine.has(x)?'Already in your watchlist':'Open chart'}">${logo(x,18)}<b>${x}</b>${mine.has(x)?'<span>✓</span>':''}</a>`).join('')}</div>`:'<div class="muted" style="margin-top:10px">Empty watchlist.</div>'}</div>
+   <div class="card"><h3>📒 Closed trades${tr&&tr.length?` <span class="muted" style="font-size:12px;font-weight:400">· last ${tr.length} · ${Math.round(wins/tr.length*100)}% winners</span>`:''}</h3>
+     ${tr==null?'<div class="muted">Not shared.</div>':tr.length?`<div style="max-height:340px;overflow:auto"><table><thead><tr><th>Closed</th><th>Symbol</th><th>Side</th><th class="n">Qty</th><th class="n">Entry</th><th class="n">Exit</th><th class="n">P&L</th><th>Where</th></tr></thead><tbody>${tr.map(t=>`<tr><td class="muted" style="white-space:nowrap">${new Date(t.close_ts).toLocaleDateString('en-US',{month:'short',day:'numeric'})} ${tNY(Date.parse(t.close_ts))}</td><td style="white-space:nowrap">${logo(t.sym,16)}<b>${esc(t.sym)}</b></td><td><span class="pill ${t.dir==='long'?'up':'down'}">${t.dir==='long'?'Long':'Short'}</span></td><td class="n">${t.qty??'—'}</td><td class="n">${px(+t.entry)}</td><td class="n">${px(+t.exit)}</td><td class="n ${cls(+t.pl)}"><b>${s$(+t.pl)}</b></td><td class="muted">${md[t.mode]||t.mode}${t.style==='swing'?' · swing':''}</td></tr>`).join('')}</tbody></table></div>`:'<div class="muted">No closed trades yet.</div>'}</div></div>`}
+function friendBind(v,id){const F=FRV[id];if(!F||!F.watchlist)return;
+  v.querySelectorAll('[data-fs]').forEach(a=>a.onclick=e=>{e.preventDefault();const x=a.dataset.fs;if(!S.watchlist.includes(x))S.watchlist.push(x);selectSym(x);location.hash='operar'});
+  const b=v.querySelector('#fcopy');if(b)b.onclick=()=>{const miss=F.watchlist.filter(x=>!S.watchlist.includes(x));
+    modal(`<h2>Copy ${esc(F.username)}’s watchlist</h2><div class="subt">${miss.length} stock${miss.length>1?'s':''} you don’t follow yet: ${miss.slice(0,12).join(', ')}${miss.length>12?'…':''}</div><div class="acts"><button class="btn" id="frep">Replace my watchlist</button><button class="btn pri" id="fadd">Add the ${miss.length} missing</button></div>`,m=>{
+      m.querySelector('#fadd').onclick=()=>{S.watchlist=S.watchlist.concat(miss);save();syncSubs();miss.forEach(fetchQuote);closeModal();toast(`${miss.length} added to your watchlist`,'From '+F.username);viewPerfil(v)};
+      m.querySelector('#frep').onclick=()=>{S.watchlist=F.watchlist.slice();if(!S.watchlist.includes(S.sel))S.sel=S.watchlist[0];save();syncSubs();S.watchlist.forEach(fetchQuote);closeModal();toast('Watchlist replaced','Now the same as '+F.username+'’s');viewPerfil(v)}})}}
+/* ---------- weekly challenges (server checks progress from League trades) ---------- */
+let CHAL=null,chalBusy=false;
+async function loadChal(){if(!sb||!ME||chalBusy)return;chalBusy=true;try{
+  const {data,error}=await sb.rpc('my_challenges',{p_week:null});if(error){CHAL={err:/function|schema cache/i.test(error.message)?'Run migration-7-social.sql in Supabase to turn on weekly challenges.':error.message};return}
+  CHAL=data;let got=false;
+  const claimWeek=async(W)=>{for(const c of W.items||[])if(c.done&&!c.claimed){const r=await sb.rpc('claim_challenge',{p_week:W.week,p_id:c.id});if(!r.error){got=true;notify('chal-'+W.week+'-'+c.id,'🎯',`Challenge complete: ${c.title}`,`+${c.xp} XP · ${c.descr}`,'#liga');toast('🎯 Challenge complete',`${c.title} · +${c.xp} XP`)}}
+    const all=(W.items||[]).length===3&&(W.items||[]).every(c=>c.done);if(all&&!W.bonus){const r=await sb.rpc('claim_challenge',{p_week:W.week,p_id:'bonus'});if(!r.error&&r.data&&!r.data.already){got=true;const it=SHOP.find(x=>x.id===r.data.item);notify('chal-'+W.week+'-bonus','🎁','All 3 challenges done!',`+150 XP${it?' and a free item: '+it.name:''}. Check your inventory.`,'#loja/inv');toast('🎁 Weekly bonus',`+150 XP${it?' · '+it.name:''}`);loadOwned()}}};
+  await claimWeek(CHAL);
+  const prev=addDays(CHAL.week,-7);const pr=await sb.rpc('my_challenges',{p_week:prev});if(!pr.error&&pr.data)await claimWeek(pr.data);
+  if(got){const r=await sb.rpc('my_challenges',{p_week:null});if(!r.error)CHAL=r.data;delete LV_AT[ME.id];fetchLevels([ME.id])}}
+  finally{chalBusy=false;if(['liga','perfil'].includes(route()))try{V[route()](document.getElementById('view'))}catch(e){}}}
+function chalCard(big){if(!ME)return'';if(!CHAL){loadChal();return''}if(CHAL.err)return`<div class="card chal" style="margin-top:14px"><h3>🎯 Weekly challenges</h3><div class="muted">${esc(CHAL.err)}</div></div>`;
+  const it=CHAL.items||[];const nd=it.filter(c=>c.claimed||c.done).length;const ends=new Date(Date.parse(CHAL.ends+'T21:00:00Z')).toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
+  const fmt=(c,v)=>['profit','bigwin'].includes(c.kind)?$(v):Math.round(v);
+  const bi=CHAL.bonus?.item_id&&SHOP.find(x=>x.id===CHAL.bonus.item_id);
+  return`<div class="card chal" style="margin-top:14px"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap"><h3 style="margin:0">🎯 Weekly challenges <span class="muted" style="font-size:12px;font-weight:400">· ${nd}/3 · ends ${ends}</span></h3><span class="muted" style="font-size:11.5px">Counted from your League trades · new challenges every Monday · ${(+CHAL.total_xp||0).toLocaleString('en-US')} XP earned so far</span></div>
+    <div class="chg">${it.map(c=>{const v=Math.max(0,+c.value),p=Math.min(100,v/ +c.target*100);return`<div class="chi ${c.claimed?'got':c.done?'done':''}"><div class="ct"><b>${esc(c.title)}</b><span class="xp">+${c.xp} XP</span></div><div class="muted" style="font-size:12px">${esc(c.descr)}</div>
+      <div class="cbar"><i style="width:${c.claimed||c.done?100:p}%"></i></div><div class="cv">${c.claimed?'✓ Collected':c.done?'✓ Done':`${fmt(c,v)} / ${fmt(c,+c.target)}`}${c.kind==='disciplined'&&!c.done&&+c.value===0&&nd<3?' <span class="muted">(a loss over $100 resets it)</span>':''}</div></div>`}).join('')}
+      <div class="chi bonus ${CHAL.bonus?'got':''}"><div class="ct"><b>🎁 Weekly bonus</b><span class="xp">+150 XP</span></div><div class="muted" style="font-size:12px">${CHAL.bonus?(bi?'You got: <b>'+esc(bi.name)+'</b>':'Collected'):'Finish all three to get a free shop item you don’t own yet.'}</div>${CHAL.bonus&&bi?'<a href="#loja/inv" style="font-size:12px">Equip it →</a>':''}</div></div></div>`}
+/* ---------- in-app notifications ---------- */
+let NT=null,ntOpen=false;
+const ntKey=()=>'zenithdesk.notif.'+(ME&&ME.id);
+function ntLoad(){if(!ME)return null;if(!NT||NT.uid!==ME.id){try{NT=JSON.parse(localStorage.getItem(ntKey()))}catch(e){}if(!NT||!Array.isArray(NT.items))NT={items:[],snap:{}};NT.uid=ME.id}return NT}
+function ntSave(){if(NT&&ME){NT.items=NT.items.slice(0,40);localStorage.setItem(ntKey(),JSON.stringify(NT))}}
+function notify(id,ic,title,body,href){const n=ntLoad();if(!n||n.items.some(x=>x.id===id))return;n.items.unshift({id,ic,title,body,href,ts:Date.now(),read:false});ntSave();renderBell();if(S.settings.som)try{beep&&beep(880,.08)}catch(e){}}
+function renderBell(){const b=document.getElementById('bell');if(!b)return;if(!ME||!sb){b.style.display='none';return}b.style.display='';const n=ntLoad();const u=n.items.filter(x=>!x.read).length;
+  const c=document.getElementById('bellN');c.textContent=u>9?'9+':u||'';c.style.display=u?'':'none';b.onclick=e=>{e.stopPropagation();ntOpen?ntClose():ntShow()}}
+function ntClose(){ntOpen=false;document.getElementById('ntp')?.remove();document.removeEventListener('mousedown',ntOut,true)}
+function ntOut(e){const p=document.getElementById('ntp');if(p&&!p.contains(e.target)&&!e.target.closest('#bell'))ntClose()}
+function ntShow(){ntClose();ntOpen=true;const n=ntLoad();const p=document.createElement('div');p.id='ntp';p.className='ntp';
+  p.innerHTML=`<div class="nh"><b>Notifications</b>${n.items.length?'<a href="#" id="ntall">Mark all read</a>':''}</div><div class="nl">${n.items.length?n.items.map(x=>`<a href="${esc(x.href||'#')}" class="ni ${x.read?'':'un'}" data-n="${esc(x.id)}"><span class="ic">${x.ic}</span><span><b>${esc(x.title)}</b><span>${esc(x.body||'')}</span><em>${ago(new Date(x.ts).toISOString())}</em></span></a>`).join(''):'<div class="empty" style="padding:22px">Nothing yet. You’ll hear about rankings, season ends and challenges here.</div>'}</div>`;
+  document.body.appendChild(p);const r=document.getElementById('bell').getBoundingClientRect();p.style.top=(r.bottom+8)+'px';p.style.right=Math.max(8,innerWidth-r.right-60)+'px';
+  p.querySelectorAll('[data-n]').forEach(a=>a.onclick=()=>{const x=n.items.find(i=>i.id===a.dataset.n);if(x)x.read=true;ntSave();renderBell();ntClose()});
+  const all=p.querySelector('#ntall');if(all)all.onclick=e=>{e.preventDefault();n.items.forEach(x=>x.read=true);ntSave();renderBell();ntShow()};
+  setTimeout(()=>document.addEventListener('mousedown',ntOut,true),0)}
+async function notifCheck(){if(!sb||!ME)return;const {data,error}=await sb.rpc('my_leagues_status');if(error||!Array.isArray(data))return;const n=ntLoad();const td=todayNY();
+  data.forEach(L=>{const old=n.snap[L.id];const ppl=L.week_rank.filter(r=>!r.bot||true);const ids=ppl.map(r=>r.id);const me=ids.indexOf(ME.id);const name=L.name;
+    if(old){
+      (L.members||[]).filter(m=>m.id!==ME.id&&!(old.members||[]).includes(m.id)).forEach(m=>notify(`join-${L.id}-${m.id}`,'👋',`${m.u} joined ${name}`,'A new rival. Check their profile.','#perfil/'+m.id));
+      if(old.week===L.week&&me>=0&&Array.isArray(old.rank)){const oldMe=old.rank.indexOf(ME.id);const moved=+(ppl[me]?.pl||0)!==0||ppl.some(r=>+r.pl!==0);
+        if(moved&&oldMe>=0){ids.slice(0,me).filter(x=>old.rank.indexOf(x)>oldMe).forEach(x=>{const r=ppl.find(z=>z.id===x);notify(`pass-${L.id}-${L.week}-${x}-${me}`,'⚠️',`${r.u} passed you in ${name}`,`You’re now #${me+1} this week. ${r.bot?'Beat the bot!':'Time to answer back.'}`,'#liga')});
+          if(me<oldMe)notify(`up-${L.id}-${L.week}-${me}`,'🚀',`You’re #${me+1} in ${name}`,`Up from #${oldMe+1} this week.`,'#liga')}}}
+    const dd=Math.round((Date.parse(L.season_end)-Date.parse(td))/864e5);
+    if(dd===1||dd===0){const sr=(L.season_rank||[]).indexOf(ME.id);notify(`send-${L.id}-${L.season_end}-${dd}`,'⏳',`Season ends ${dd?'tomorrow':'today'} in ${name}`,sr>=0?`You’re #${sr+1} in the season standings.${sr>0?' Still time to climb.':' Hold the lead!'}`:'Last chance to trade this season.','#liga')}
+    n.snap[L.id]={week:L.week,rank:ids,members:(L.members||[]).map(m=>m.id)}});
+  ntSave();renderBell()}
+let socialT=null;function socialTick(){clearTimeout(socialT);if(!ME||!sb)return;notifCheck().catch(()=>{});loadChal().catch(()=>{});socialT=setTimeout(socialTick,180000)}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ME&&sb&&NT&&Date.now()-(NT.lastTick||0)>60000){NT.lastTick=Date.now();socialTick()}});
 /* ---------- bots: deterministic strategies on IEX 5-min bars, posted after the close ---------- */
 const BOT_IDS={index:'b0000000-0000-4000-8000-000000000001',momentum:'b0000000-0000-4000-8000-000000000002',reversion:'b0000000-0000-4000-8000-000000000003',breakout:'b0000000-0000-4000-8000-000000000004'};
 const BOT_LIST=['SPY','QQQ','AAPL','NVDA','TSLA','AMD','MSFT','META','AMZN','GOOGL'];
@@ -1356,7 +1443,7 @@ function renderRail(){const r=route();document.getElementById('rail').innerHTML=
   document.getElementById('mnav').innerHTML=ROUTES.map(([k,l,i])=>`<a href="#${k}" class="${r===k?'on':''}">${i}<span>${l.split(' ')[0]}</span></a>`).join('')}
 function renderMe(){const el=document.getElementById('mechip');if(!el)return;if(!sb){el.style.display='none';return}
   if(!ME||!PROFILE){el.href='#perfil';el.innerHTML=`<span class="av ph" style="width:30px;height:30px">${IC.user}</span><span class="nm">Sign in</span>`;el.onclick=e=>{if(!ME){e.preventDefault();showLogin()}};return}
-  el.onclick=null;el.title='Your profile';fetchLevels([ME.id]);el.innerHTML=avatarLv(PROFILE.avatar,ME.id,32)+`<span class="nm">${esc(PROFILE.username)}${creatorTag(ME.id)}</span>`}
+  el.onclick=null;el.title='Your profile';fetchLevels([ME.id]);renderBell();el.innerHTML=avatarLv(PROFILE.avatar,ME.id,32)+`<span class="nm">${esc(PROFILE.username)}${creatorTag(ME.id)}</span>`}
 function render(){simRules();renderRail();renderMkt();renderFeed();renderKPIs();renderMe();curView=V[route()]?route():'operar';V[curView](document.getElementById('view'))}
 window.addEventListener('hashchange',render);
 let uiPending=false;const uiSyms=new Set();
