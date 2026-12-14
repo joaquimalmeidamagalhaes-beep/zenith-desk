@@ -29,11 +29,12 @@ const qDone=q=>!!(QS.done[q.id]||QS.claimed[q.id]);
 const qOpen=()=>QUESTS.filter(q=>!QS.claimed[q.id]);
 const qAllClaimed=()=>QUESTS.every(q=>QS.claimed[q.id])&&QS.claimed.all;
 /* called after every save: mark newly finished missions */
-function questsCheck(silent){if(qAllClaimed())return;let n=0;
+function questsCheck(silent){if(qAllClaimed())return;let n=0;const got=[];
   for(const q of QUESTS){if(qDone(q))continue;let ok=false;try{ok=q.ok()}catch(e){}
-    if(ok){QS.done[q.id]=Date.now();n++;if(silent)continue;
-      toast(`${q.ic} Mission complete!`,`${q.t}. ${ME?'Collect':'Sign in to collect'} +${q.xp} XP from 🎯 Missions.`);
-      if(S.settings.som)try{beep(988,.07);setTimeout(()=>beep(1319,.09),90)}catch(e){}}}
+    if(ok){QS.done[q.id]=Date.now();n++;if(!silent)got.push(q)}}
+  if(got.length){const xp=got.reduce((a,q)=>a+q.xp,0);
+    toast(`${got.length>1?'🎯 '+got.length+' missions':got[0].ic+' Mission'} complete!`,`${got.map(q=>q.t).join(' · ')}. ${ME?'Collect':'Sign in to collect'} +${xp} XP from 🎯 Missions.`);
+    if(S.settings.som)try{beep(988,.07);setTimeout(()=>beep(1319,.09),90)}catch(e){}}
   if(n){qSave();renderQBtn();const l=document.getElementById('qsl');if(l)l.innerHTML=questStrip()}}
 if(QS_NEW){questsCheck(true);qSave()}
 async function questsPull(){if(!sb||!ME)return;

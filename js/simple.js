@@ -111,7 +111,7 @@ const term=(k,label)=>GLOSS[k]?`<span class="term" data-term="${k}" tabindex="0"
 let tipEl=null;
 function tipClose(){if(tipEl){tipEl.remove();tipEl=null}}
 function tipShow(t){tipClose();const g=GLOSS[t.dataset.term];if(!g)return;tipEl=document.createElement('div');tipEl.className='tip-pop';tipEl.innerHTML=`<b>${esc(g[0])}</b>${esc(g[1])}`;document.body.appendChild(tipEl);
-  const r=t.getBoundingClientRect(),w=tipEl.offsetWidth,h=tipEl.offsetHeight;let x=Math.min(Math.max(8,r.left+r.width/2-w/2),innerWidth-w-8),y=r.bottom+8;if(y+h>innerHeight-8)y=r.top-h-8;tipEl.style.left=x+'px';tipEl.style.top=Math.max(8,y)+'px'}
+  const r=t.getBoundingClientRect(),w=tipEl.offsetWidth,h=tipEl.offsetHeight;let x=Math.min(Math.max(8,r.left+r.width/2-w/2),innerWidth-w-8),y=r.bottom+8;if(y+h>innerHeight-8)y=r.top-h-8;tipEl.style.left=x+'px';tipEl.style.top=Math.max(8,y)+'px';tipEl._at=Date.now()}
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('.term');if(t){e.preventDefault();e.stopPropagation();if(tipEl&&tipEl._t===t)return tipClose();tipShow(t);tipEl._t=t;return}if(tipEl&&!e.target.closest('.tip-pop'))tipClose()},true);
 document.addEventListener('keydown',e=>{if(e.key==='Escape')tipClose();const t=e.target.closest&&e.target.closest('.term');if(t&&(e.key==='Enter'||e.key===' ')){e.preventDefault();tipShow(t);tipEl._t=t}});
-addEventListener('scroll',tipClose,true);addEventListener('resize',tipClose);
+addEventListener('scroll',()=>{if(tipEl&&Date.now()-tipEl._at>400)tipClose()},true);addEventListener('resize',tipClose);

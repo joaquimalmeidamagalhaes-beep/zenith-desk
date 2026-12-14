@@ -47,6 +47,9 @@ Paper-trading web app (English UI). Static site on GitHub Pages from `main`, no 
 | `js/trade-panel.js` | Trade screen bottom panel: `sendTicket`, positions/orders/alerts tabs, `modifyOrder`, `protect` |
 | `js/journal.js` | Stats, Trade journal `V.diario`, Reports `V.relatorios`, Orders `V.ordens` |
 | `js/settings.js` | Settings `V.ajustes`, simulator fixed rules `simRules`, reset, backup |
+| `js/simple.js` | Beginner mode: `uiMode`/`setUiMode` (`zenithdesk.ui`), simple ticket `buildSimple`/`updSimple`/`sendSimple`, company names `coName`, one-line term hints `GLOSS` + `term(key,label)` |
+| `js/quests.js` | First-week missions `QUESTS` (ids/XP must match `quest_xp()` in migration 12), `questsCheck` (runs on every save), header button `#qbtn`, daily box `dailyCheck`/`dailyModal`, streak `STREAK` |
+| `js/push.js` | Web push: `VAPID_PUBLIC`, `pushOn`/`pushOff`/`pushTest`, Settings card `pushCard`, prompt `pushPromptHTML` (server side: `supabase/functions/push`, `supabase/PUSH-SETUP.md`) |
 | `js/main.js` | Start-up: first render, WebSocket, service worker |
 
 CSS (`css/`, same cascade order as before the split): `base.css` (theme variables, layout, desktop
@@ -55,7 +58,8 @@ ranks, podium, trade card), `shop.css`, `profile.css`.
 
 Other files: `sw.js` (offline cache, network-first), `manifest.webmanifest`, icons, `favicon.svg`,
 `logo.svg`, `alpaca.html` (OAuth redirect), `terms.html`, `privacy.html`,
-`supabase/functions/alpaca-oauth` (Edge Function).
+`supabase/functions/alpaca-oauth` and `supabase/functions/push` (Edge Functions). The VAPID private key and
+`PUSH_SECRET` live only in project files (`PUSH-KEYS-private.md`), never in the repo.
 
 ## Conventions
 - Route ids and some names are Portuguese (`operar`, `diario`, `relatorios`, `ordens`, `ajustes`,
@@ -81,5 +85,7 @@ Other files: `sw.js` (offline cache, network-first), `manifest.webmanifest`, ico
 ## Database migrations (Supabase SQL Editor, in order)
 `supabase/setup.sql`, then `migration-2-profiles`, `-3-shop`, `-4-creator`, `-5-levels-seasons`,
 `-6-rules`, `-7-social`, `-8-chat-ranks`, `-9-daily-shop`, `-10-public-leagues`, `-11-sim-traders`
-(simulated league accounts; switch with `select sim_set(true|false)`, remove with `sim_purge()`).
+(simulated league accounts; switch with `select sim_set(true|false)`, remove with `sim_purge()`), `-12-missions-streak-push`
+(daily box/streak, first-week missions, push subscriptions and jobs; renames the previous `xp_parts` to `xp_parts_core`,
+so a later XP change edits `xp_parts_core`).
 New schema changes go in a new numbered `migration-N-*.sql`; add it to this list.

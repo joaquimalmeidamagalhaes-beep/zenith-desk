@@ -131,3 +131,5 @@ details.card summary{cursor:pointer;list-style:none}details.card summary::-webki
 .pushask{display:flex;align-items:center;gap:10px;margin-top:12px;padding:10px 12px;border:1px solid var(--line2);border-radius:10px;background:var(--bg2);text-align:left}
 .pushask>span{font-size:20px}.pushask>div{flex:1}.pushask b{display:block;font-size:13px}.pushask small{color:var(--ink3);font-size:11.5px}
 @media (max-width:900px){.qbtn{height:34px;padding:0 9px;gap:6px;font-size:12px}.modesw button{padding:4px 8px}}
+.dbx .zbox .zlid{transition:transform .5s cubic-bezier(.3,1.5,.5,1);transform-origin:60px 40px}.dbx .zbox.op .zlid{transform:translate(-6px,-20px) rotate(-14deg)}
+.f>.term,.kv>span>.term{align-self:flex-start;width:fit-content}
