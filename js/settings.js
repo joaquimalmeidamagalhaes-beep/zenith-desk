@@ -20,6 +20,8 @@ V.ajustes=v=>{const st=S.settings;
      <div style="display:flex;gap:8px;margin-top:10px"><button class="btn pri" id="ksave">Save &amp; connect</button><button class="btn" id="ktest">Test with AAPL</button></div></div></details><div id="kres" class="muted" style="margin-top:8px;font-size:12px">${hasData()?`Now using ${PROV_NAME[prov()]}${dataErr?` · <span class="down">${esc(dataErr)}</span>`:restOk?' · <span class="up">working</span>':''}`:''}</div>
      <div class="muted" style="font-size:12px;margin-top:6px">Keys stay in this browser only. To set up your phone, download a backup here and restore it there.</div></div>
    <div class="card"><h3>Your account</h3>${!sb?'<p class="ink2" style="margin-top:0">Online features could not load (offline?). Everything still works on this device.</p>':ME?`<p class="ink2" style="margin-top:0;display:flex;align-items:center;gap:10px">${avatar(PROFILE?.avatar,ME.id,36)}<span>Signed in as <a href="#perfil"><b>${esc(PROFILE?.username||'…')}</b></a> · ${esc(ME.email||'')}</span></p><div class="muted" style="font-size:12px">Your simulator and League accounts sync to the cloud. API keys stay on each device.${cloudAt?' Last sync '+tBR(cloudAt)+'.':''}</div><div style="display:flex;gap:8px;margin-top:10px"><button class="btn" id="sync">Sync now</button><button class="btn dangero" id="out">Sign out</button></div>`:`<p class="ink2" style="margin-top:0">Sign in to sync between your Mac and phone and to compete with friends.</p><button class="btn pri" id="in">Sign in or create account</button>`}</div>
+   <div class="card" id="uimode"><h3>Order ticket</h3><p class="ink2" style="margin-top:0"><b>Simple</b>: pick an amount in dollars (“Buy $100 of Apple”) with an optional safety net. <b>Advanced</b>: order types, limit and stop prices, ${term('short','short selling')}, sizing by risk and the pre-trade checklist.</p>${modeSw()}</div>
+   ${pushCard()}
    <div class="card"><h3>Broker</h3>
      <p class="ink2" style="margin-top:0">Where your orders go. Your journal, reports and discipline locks work the same in both.</p>
      <label class="f">Orders go to<select id="brk"><option value="sim" ${!isAlp()?'selected':''}>Built-in simulator (this device only)</option><option value="alpaca" ${isAlp()?'selected':''}>Alpaca paper account (synced on all devices)</option><option value="league" ${st.broker==='league'?'selected':''}>League competition (weekly, $10,000, day trade)</option></select></label>
@@ -63,7 +65,7 @@ V.ajustes=v=>{const st=S.settings;
     saveNow();renderKPIs();toast('Settings saved')};
   ['conta','alav','estp','rp','pmd','mtd','mp','az','pdt','com','slp','fh','som','cap','chkon','chkit'].forEach(id=>g(id).addEventListener('change',upd));
   if(g('out'))g('out').onclick=async()=>{await cloudPush(true);await sb.auth.signOut();ME=null;PROFILE=null;if(S.settings.broker==='league')await switchBroker('sim');localStorage.removeItem('zenithdesk.skipLogin');showLogin()};
-  alpConnBind(v);if(g('in'))g('in').onclick=()=>showLogin();if(g('tourAgain'))g('tourAgain').onclick=e=>{e.preventDefault();showTour(true)};
+  bindModeSw(v.querySelector('#uimode'));pushCardBind(v);alpConnBind(v);if(g('in'))g('in').onclick=()=>showLogin();if(g('tourAgain'))g('tourAgain').onclick=e=>{e.preventDefault();showTour(true)};
   if(g('sync'))g('sync').onclick=async()=>{await cloudPush(true);await cloudPull();toast('Synced')};
   g('brk').onchange=async()=>{const to=g('brk').value;const st2=g('brkst');
     if(to==='sim'){await switchBroker('sim');toast('Using the built-in simulator');return}

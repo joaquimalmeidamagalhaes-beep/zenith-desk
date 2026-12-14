@@ -1,23 +1,23 @@
 'use strict';
 /* ---------- order ticket (Trade screen): build, live preview ---------- */
-function buildTicket(){const el=document.getElementById('ticket');if(!el)return;const s=S.sel;
-  el.innerHTML=`<h4>Order ticket · ${s} <button class="shx" onclick="sheet()" aria-label="Close">✕</button><span class="kbds"><span class="kbd">B</span> <span class="kbd">S</span> <span class="kbd">Z</span></span></h4>
+function buildTicket(){const el=document.getElementById('ticket');if(!el)return;const s=S.sel;if(uiMode()==='simple')return buildSimple(el);
+  el.innerHTML=`<h4>Order ticket · ${s} ${modeSw()}<button class="shx" onclick="sheet()" aria-label="Close">✕</button><span class="kbds"><span class="kbd">B</span> <span class="kbd">S</span> <span class="kbd">Z</span></span></h4>
   <div class="side-tg"><button class="buy ${tk.side==='buy'?'on':''}" data-side="buy">Buy</button><button class="sell ${tk.side==='sell'?'on':''}" data-side="sell">Sell</button></div>
   <div class="tk-body">
-    <div class="f2"><label class="f">Order type<select id="t_type">${Object.entries(TYPE).map(([k,l])=>`<option value="${k}" ${tk.type===k?'selected':''}>${l}</option>`).join('')}</select></label>
-    <label class="f">Style<select id="t_est"><option value="day" ${tk.estilo==='day'?'selected':''}>Day trade</option><option value="swing" ${tk.estilo==='swing'?'selected':''}>Swing</option></select></label></div>
-    <div class="f2"><label class="f" id="l_stop">Stop price<input id="t_stop" inputmode="decimal" value="${esc(tk.stop)}"></label><label class="f" id="l_lim">Limit price<div class="inrow"><input id="t_lim" inputmode="decimal" value="${esc(tk.limit)}"><button class="btn sm" id="t_last" title="Use last price">Last</button></div></label></div>
+    <div class="f2"><label class="f">${term('mkt','Order type')}<select id="t_type">${Object.entries(TYPE).map(([k,l])=>`<option value="${k}" ${tk.type===k?'selected':''}>${l}</option>`).join('')}</select></label>
+    <label class="f">${term('swing','Style')}<select id="t_est"><option value="day" ${tk.estilo==='day'?'selected':''}>Day trade</option><option value="swing" ${tk.estilo==='swing'?'selected':''}>Swing</option></select></label></div>
+    <div class="f2"><label class="f" id="l_stop">${term('stp','Stop price')}<input id="t_stop" inputmode="decimal" value="${esc(tk.stop)}"></label><label class="f" id="l_lim">${term('lmt','Limit price')}<div class="inrow"><input id="t_lim" inputmode="decimal" value="${esc(tk.limit)}"><button class="btn sm" id="t_last" title="Use last price">Last</button></div></label></div>
     <label class="f">Quantity<div class="inrow"><input id="t_qty" inputmode="numeric" value="${esc(tk.qty)}"><button class="btn sm" id="t_risk" title="Sizes the position from your risk per trade and the stop loss">Size by risk</button></div></label>
-    <label class="chkl"><input type="checkbox" id="t_br" ${tk.bracket?'checked':''}> Attach stop loss & target (OCO)</label>
-    <div class="f2" id="brk"><label class="f">Stop loss<input id="t_sl" inputmode="decimal" value="${esc(tk.sl)}"></label><label class="f">Target<input id="t_tp" inputmode="decimal" value="${esc(tk.tp)}"></label></div>
-    <label class="f">Time in force<select id="t_tif"><option value="dia" ${tk.tif==='dia'?'selected':''}>Day (expires 4:00 PM ET)</option><option value="gtc" ${tk.tif==='gtc'?'selected':''}>Good till canceled (GTC)</option></select></label>
+    <label class="chkl"><input type="checkbox" id="t_br" ${tk.bracket?'checked':''}> <span>Attach stop loss & target (${term('oco','OCO')})</span></label>
+    <div class="f2" id="brk"><label class="f">${term('stop','Stop loss')}<input id="t_sl" inputmode="decimal" value="${esc(tk.sl)}"></label><label class="f">${term('target','Target')}<input id="t_tp" inputmode="decimal" value="${esc(tk.tp)}"></label></div>
+    <label class="f">${term('tif','Time in force')}<select id="t_tif"><option value="dia" ${tk.tif==='dia'?'selected':''}>Day (expires 4:00 PM ET)</option><option value="gtc" ${tk.tif==='gtc'?'selected':''}>Good till canceled (GTC)</option></select></label>
     <div class="box" id="t_prev"></div>
     <div id="t_chk"></div>
     <button class="btn big" id="t_go"></button>
     <div style="display:flex;gap:6px"><button class="btn sm" style="flex:1" id="t_flat">Close ${s}</button><button class="btn sm" style="flex:1" id="t_cxl">Cancel ${s} orders</button></div>
     <div id="t_ban" style="display:flex;flex-direction:column;gap:8px"></div>
   </div>`;
-  el.querySelectorAll('[data-side]').forEach(b=>b.onclick=()=>{tk.side=b.dataset.side;buildTicket()});
+  bindModeSw(el);el.querySelectorAll('[data-side]').forEach(b=>b.onclick=()=>{tk.side=b.dataset.side;buildTicket()});
   const bind=(id,k,ev='input')=>{const i=document.getElementById(id);i.addEventListener(ev,()=>{tk[k]=i.type==='checkbox'?i.checked:i.value;if(id==='t_type'||id==='t_br')buildTicket();else updTicket()})};
   bind('t_type','type','change');bind('t_est','estilo','change');bind('t_stop','stop');bind('t_lim','limit');bind('t_qty','qty');bind('t_br','bracket','change');bind('t_sl','sl');bind('t_tp','tp');bind('t_tif','tif','change');
   document.getElementById('t_last').onclick=()=>{const l=lastPx(s);if(l){tk.limit=l.toFixed(2);document.getElementById('t_lim').value=tk.limit;updTicket()}else toast('No quote','Enter a manual price.','warn')};
@@ -27,7 +27,7 @@ function buildTicket(){const el=document.getElementById('ticket');if(!el)return;
   document.getElementById('t_cxl').onclick=()=>{const os=S.orders.filter(o=>o.sym===s&&(o.status==='aberta'||o.status==='pendente'));os.forEach(o=>cancelOrder(o.id,true));toast(os.length?`${os.length} order(s) canceled`:'No working orders in '+s)};
   updTicket()}
 function refPrice(){const t=tk.type;return num(t==='lmt'||t==='stplmt'?tk.limit:t==='stp'?tk.stop:null)||lastPx(S.sel)}
-function updTicket(){const el=document.getElementById('t_prev');if(!el)return;const s=S.sel,t=tk.type;
+function updTicket(){if(uiMode()==='simple')return updSimple();const el=document.getElementById('t_prev');if(!el)return;const s=S.sel,t=tk.type;
   document.getElementById('l_stop').style.display=(t==='stp'||t==='stplmt')?'':'none';document.getElementById('l_lim').style.display=(t==='lmt'||t==='stplmt')?'':'none';
   document.getElementById('brk').style.display=tk.bracket?'':'none';
   const q=parseInt(tk.qty)||0,ref=refPrice(),sl=num(tk.sl),tp=num(tk.tp),buy=tk.side==='buy';
@@ -36,9 +36,9 @@ function updTicket(){const el=document.getElementById('t_prev');if(!el)return;co
   if(tk.bracket&&ref&&tp){if(buy?tp<=ref:tp>=ref)warn=warn||`Target must be ${buy?'above':'below'} the entry.`;else rew=Math.abs(tp-ref)*q}
   const rr=risk&&rew?rew/risk:null;const a=acct();
   el.innerHTML=`<div class="kv"><span>Reference price</span><b>${ref?$(ref):'—'}</b></div><div class="kv"><span>Order value</span><b>${q&&ref?$(q*ref):'—'}</b></div>
-   <div class="kv"><span>Risk to stop</span><b class="${risk>riskU*1.05?'down':''}">${risk!=null&&q?$(risk)+' ('+n2(risk/a.eq*100,2)+'%)':'—'}</b></div>
-   <div class="kv"><span>Reward at target</span><b class="up">${rew!=null&&q?$(rew):'—'}</b></div><div class="kv"><span>Risk/reward</span><b class="${rr!=null&&rr<1.5?'warnc':''}">${rr?'1 : '+n2(rr,1):'—'}</b></div>
-   <div class="kv"><span>Buying power</span><b>${$(a.bp)}</b></div>
+   <div class="kv"><span>${term('risk','Risk to stop')}</span><b class="${risk>riskU*1.05?'down':''}">${risk!=null&&q?$(risk)+' ('+n2(risk/a.eq*100,2)+'%)':'—'}</b></div>
+   <div class="kv"><span>Reward at target</span><b class="up">${rew!=null&&q?$(rew):'—'}</b></div><div class="kv"><span>${term('rr','Risk/reward')}</span><b class="${rr!=null&&rr<1.5?'warnc':''}">${rr?'1 : '+n2(rr,1):'—'}</b></div>
+   <div class="kv"><span>${term('bp','Buying power')}</span><b>${$(a.bp)}</b></div>
    ${warn?`<div class="down" style="font-size:12px;margin-top:6px">${warn}</div>`:''}${risk>riskU*1.05&&q?`<div class="warnc" style="font-size:12px;margin-top:6px">Risk is above your default of ${$(riskU)}. Use “Size by risk”.</div>`:''}
    ${tk.bracket&&!sl?'<div class="muted" style="font-size:12px;margin-top:6px">No stop loss set.</div>':''}`;
   const go=document.getElementById('t_go');go.className='btn big '+(buy?'buy':'sell');
