@@ -16,15 +16,15 @@ function showTour(force){if(!force&&tourDone())return;if(document.getElementById
    ()=>`<div class="tr-ic">📏</div><h2>The rules, in one look</h2><ul class="tr-rules"><li><b>$10,000</b> every week in the League (Mon–Fri), <b>2x</b> leverage, no commission.</li><li><b>Day trades only</b> in the League: positions close at 3:55 PM ET.</li><li><b>$500 floor:</b> if your equity hits $500, every position closes automatically.</li><li><b>Seasons</b> add up several weeks; the winner joins the hall of champions.</li><li>Earn <b>XP and levels</b> by trading, green weeks and podiums.</li><li>Plan every trade: a <b>stop</b> and size by risk. The journal grades each trade for you.</li></ul>`,
    ()=>`<div class="tr-ic">🚀</div><h2>You’re set</h2><p>Good places to start:</p><div class="tr-go"><a href="#operar">📈 Trade</a><a href="#replay">⏪ Market replay</a><a href="#liga">🏆 League</a><a href="#loja">🛍️ Shop</a></div><p class="muted" style="font-size:12px">Paper trading for practice. Not investment advice.</p>`];
   const o=document.createElement('div');o.id='tour';o.className='tour';document.body.appendChild(o);
-  const end=()=>{localStorage.setItem('zenithdesk.tour.'+(ME?ME.id:'anon'),'1');o.remove();render()};
+  const end=how=>{localStorage.setItem('zenithdesk.tour.'+(ME?ME.id:'anon'),'1');if(ME&&!force)usagePing(how==='done'?'tour_done':'tour_skip');o.remove();render()};
   const saveKeys=()=>{const t=o.querySelector('input[name=tp]:checked');if(!t)return;const st=S.settings;const ak=o.querySelector('#tak').value.trim(),as=o.querySelector('#tas').value.trim(),fk=o.querySelector('#tfk').value.trim();
     if(t.value==='alpaca'&&ak&&as){st.provider='alpaca';st.alpKey=ak;st.alpSecret=as}else if(t.value==='finnhub'&&fk){st.provider='finnhub';st.apiKey=fk}else return;saveNow();restOk=null;try{connectWS()}catch(e){}toast('Connecting to '+PROV_NAME[prov()])};
   o.addEventListener('click',e=>{if(e.target.closest('#tconn')){localStorage.setItem('zenithdesk.tour.'+(ME?ME.id:'anon'),'1');localStorage.setItem('zenithdesk.tourResume','1');o.remove();alpConnect()}});
   const draw=()=>{o.innerHTML=`<div class="tour-card"><button class="tour-x" title="Skip">×</button><div class="tour-b">${steps[i]()}</div>
      <div class="tour-f"><div class="tour-dots">${steps.map((_,k)=>`<i class="${k===i?'on':k<i?'done':''}"></i>`).join('')}</div><button class="btn sm" id="tsk">Skip tour</button>${i?'<button class="btn sm" id="tbk">Back</button>':''}<button class="btn sm pri" id="tnx">${i===steps.length-1?'Start trading':'Next'}</button></div></div>`;
     o.querySelector('.tour-x').onclick=end;o.querySelector('#tsk').onclick=end;if(o.querySelector('#tbk'))o.querySelector('#tbk').onclick=()=>{i--;draw()};
-    o.querySelector('#tnx').onclick=()=>{if(i===1)saveKeys();if(i===steps.length-1)return end();i++;draw()};
-    o.querySelectorAll('.tr-go a').forEach(a=>a.onclick=()=>end());
+    o.querySelector('#tnx').onclick=()=>{if(i===1)saveKeys();if(i===steps.length-1)return end('done');i++;draw()};
+    o.querySelectorAll('.tr-go a').forEach(a=>a.onclick=()=>end('done'));
     const sync=()=>{const t=o.querySelector('input[name=tp]:checked');if(!t)return;o.querySelector('#tpA').style.display=t.value==='alpaca'?'grid':'none';o.querySelector('#tpF').style.display=t.value==='alpaca'?'none':'block'};
     o.querySelectorAll('input[name=tp]').forEach(r=>r.onchange=sync);sync();
     if(o.querySelector('#tav'))o.querySelector('#tav').onclick=()=>{o.style.display='none';avatarBuilder();const w=setInterval(()=>{if(!document.getElementById('scrim')?.classList.contains('on')){clearInterval(w);o.style.display='';draw()}},400)};
