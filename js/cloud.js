@@ -70,7 +70,7 @@ function showLogin(note){if(!sb)return toast('Online features unavailable','Chec
   draw();document.body.appendChild(el)}
 async function onSession(session){const was=ME&&ME.id;ME=session?session.user:null;
   if(ME&&(/type=signup|access_token/.test(location.hash)||/[?&]code=/.test(location.search))){history.replaceState(null,'',location.pathname);(ME.app_metadata&&ME.app_metadata.provider&&ME.app_metadata.provider!=='email')?toast('Welcome to '+APP_NAME+'!'):toast('Email confirmed','Welcome to '+APP_NAME+'!')}
-  if(!ME){PROFILE=null;cloudReady=false;OWNED=new Set();IS_ADMIN=false;NT=null;CHAL=null;STREAK=null;try{renderMe();renderBell();renderQBtn()}catch(e){}return}
+  if(!ME){PROFILE=null;cloudReady=false;/* may run before the later scripts have declared these */try{OWNED=new Set();IS_ADMIN=false;NT=null;CHAL=null;STREAK=null;renderMe();renderBell();renderQBtn()}catch(e){}return}
   document.getElementById('login')?.remove();
   if(was===ME.id)return;
   await loadProfile();await cloudPull();if(S.settings.broker==='league')leaguePost();render();setTimeout(()=>{if(PROFILE&&!document.getElementById('scrim')?.classList.contains('on'))showTour()},600);setTimeout(socialTick,2500);setTimeout(()=>{questsPull().catch(()=>{});dailyCheck()},1800);alpFinish()}

@@ -6,7 +6,7 @@ V.perfil=v=>viewPerfil(v);V.replay=v=>viewReplay(v);V.loja=v=>viewShop(v);
 V.biblioteca=v=>viewLib(v);V.scanner=v=>viewScan(v);
 let tk={side:'buy',type:'lmt',qty:'',limit:'',stop:'',bracket:true,sl:'',tp:'',tif:'dia',estilo:null};
 let btab='posicoes';
-V.operar=v=>{
+V.operar=v=>{if(stage()===0)return V_start(v);
   tk.estilo=tk.estilo||S.settings.estiloPadrao;
   v.innerHTML=`<div class="trade">
     <section class="pane wl"><h4>Watchlist <span class="muted" style="text-transform:none;letter-spacing:0">${S.watchlist.length}</span></h4><div id="wl"></div>

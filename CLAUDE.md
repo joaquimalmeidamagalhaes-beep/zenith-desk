@@ -50,6 +50,7 @@ Paper-trading web app (English UI). Static site on GitHub Pages from `main`, no 
 | `js/settings.js` | Settings `V.ajustes`, simulator fixed rules `simRules`, reset, backup |
 | `js/simple.js` | Beginner mode: `uiMode`/`setUiMode` (`zenithdesk.ui`), simple ticket `buildSimple`/`updSimple`/`sendSimple`, company names `coName`, one-line term hints `GLOSS` + `term(key,label)` |
 | `js/quests.js` | First-week missions `QUESTS` (ids/XP must match `quest_xp()` in migration 12), `questsCheck` (runs on every save), header button `#qbtn`, daily box `dailyCheck`/`dailyModal`, streak `STREAK` |
+| `js/start.js` | Beginner first screen and unlocking screens: `stage()` (0 = no closed trade → starter screen `V_start` with money, next mission, company chips and the simple ticket; 1 = journal/reports; 9 = all), `navOk(route)`, `showAll` (`zenithdesk.full`), `unlockCheck` toast. Only in Simple mode |
 | `js/push.js` | Web push: `VAPID_PUBLIC`, `pushOn`/`pushOff`/`pushTest`, Settings card `pushCard`, prompt `pushPromptHTML` (server side: `supabase/functions/push`, `supabase/PUSH-SETUP.md`) |
 | `js/plus.js` | Zenith+ (free for all during the beta): `hasPlus`, `plusLoad`/`plusFetch`, badges `plusTag`/`founderTag` (shown via `creatorTag`), page `V.plus`, Reports patterns `plusInsights`, replay `plusScenarios`, trade-card brand `cardBrand`, frame `PLUS_FRAME` (14). Loads just before main.js |
 | `js/main.js` | Start-up: first render, WebSocket, service worker |

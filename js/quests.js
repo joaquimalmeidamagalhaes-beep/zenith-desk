@@ -84,7 +84,7 @@ function questGo(k){
   if(k==='journal'){location.hash='diario';return}
   if(k==='league'){location.hash='liga';return}
   if(route()!=='operar')location.hash='operar';
-  setTimeout(()=>{if(k==='buy'||k==='sell'){tk.side=k;if(isPhone())openTicket(k);else{buildTicket();document.getElementById('ticket')?.scrollIntoView({block:'nearest'})}}},150)}
+  setTimeout(()=>{if(k==='buy'||k==='sell'){tk.side=k;if(isPhone()&&!document.querySelector('.starter'))openTicket(k);else{buildTicket();document.getElementById('ticket')?.scrollIntoView({block:'nearest'})}}},150)}
 
 /* ---------- daily box: once per New York day, on opening the app signed in ---------- */
 const dailyKey=()=>'zenithdesk.daily.'+(ME&&ME.id);
