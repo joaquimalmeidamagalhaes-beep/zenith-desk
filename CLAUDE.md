@@ -1,6 +1,8 @@
 # Zenith Desk: map for Claude
 
 Paper-trading web app (English UI). Static site on GitHub Pages from `main`, no build step.
+Live at https://zenithdesk.github.io/ (repo `zenithdesk/zenithdesk.github.io`, served from the root path).
+The Edge Function `alpaca-oauth` hard-codes this address; everything else uses `location`.
 **Read this map first, then open only the files you need.** Find a function with
 `grep -n "function NAME\|NAME=" js/*.js`. Do not read all of `js/` to make a small change.
 
