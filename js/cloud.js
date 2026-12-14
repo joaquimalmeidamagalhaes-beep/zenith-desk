@@ -73,11 +73,13 @@ async function onSession(session){const was=ME&&ME.id;ME=session?session.user:nu
   if(!ME){PROFILE=null;cloudReady=false;/* may run before the later scripts have declared these */try{OWNED=new Set();IS_ADMIN=false;NT=null;CHAL=null;STREAK=null;renderMe();renderBell();renderQBtn()}catch(e){}return}
   document.getElementById('login')?.remove();
   if(was===ME.id)return;
-  await loadProfile();await cloudPull();if(S.settings.broker==='league')leaguePost();render();setTimeout(()=>{if(PROFILE&&!document.getElementById('scrim')?.classList.contains('on'))showTour()},600);setTimeout(socialTick,2500);setTimeout(()=>{questsPull().catch(()=>{});dailyCheck()},1800);alpFinish()}
+  await loadProfile();await cloudPull();inviteTry();if(S.settings.broker==='league')leaguePost();render();setTimeout(()=>{if(PROFILE&&!document.getElementById('scrim')?.classList.contains('on'))showTour()},600);setTimeout(socialTick,2500);setTimeout(()=>{questsPull().catch(()=>{});dailyCheck()},1800);alpFinish()}
+/* run after every script has loaded: auth can answer while later files are still downloading */
+const afterLoad=f=>document.readyState==='loading'?document.addEventListener('DOMContentLoaded',f,{once:true}):f();
 if(sb){
   sb.auth.onAuthStateChange((ev,session)=>{
     if(ev==='PASSWORD_RECOVERY')setTimeout(()=>modal(`<h2>Set a new password</h2><label class="f">New password<input name="p" type="password" autocomplete="new-password"></label><div class="acts"><button class="btn pri" id="ok">Save</button></div>`,m=>m.querySelector('#ok').onclick=async()=>{const p=val(m,'p');if(p.length<8)return toast('At least 8 characters','','down');const {error}=await sb.auth.updateUser({password:p});if(error)return toast('Could not save',error.message,'down');closeModal();toast('Password updated')}),300);
-    setTimeout(()=>onSession(session),0)});
-  sb.auth.getSession().then(({data})=>{if(!data.session&&localStorage.getItem('zenithdesk.skipLogin')!=='1')showLogin()});
+    afterLoad(()=>setTimeout(()=>onSession(session),0))});
+  sb.auth.getSession().then(({data})=>afterLoad(()=>{if(data.session)return;if(invitePending())inviteWelcome();else if(localStorage.getItem('zenithdesk.skipLogin')!=='1')showLogin()}));
 }
 document.addEventListener('visibilitychange',()=>{if(document.hidden)cloudPush();else if(ME){cloudPull();dailyCheck()}});

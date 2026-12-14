@@ -186,3 +186,7 @@ body.stage0 .kpi:not(:first-child),body.stage0 #feed{display:none}
 body.simple .kpi.k-opt,body.simple #manualBtn,body.simple #alertBtn,body.simple #flatAll,
 body.simple #btabs [data-t=exec],body.simple #btabs [data-t=alertas],body.simple #btabs [data-t=news],
 body.simple #qh>div:nth-of-type(n+3):nth-of-type(-n+6),body.simple .chart .ind,body.simple .chart .isep{display:none}
+/* invites (js/invite.js) */
+.inv-btns{display:flex;gap:8px;flex-wrap:wrap}.inv-btns .btn{flex:1;justify-content:center;text-align:center}
+.inv-quick{width:100%;margin-bottom:2px}
+.inv-ok{text-align:center}.inv-ok .inv-ic{font-size:44px;line-height:1;margin:4px 0 8px}.inv-ok p{margin:6px 0}.inv-ok .acts{justify-content:center}

@@ -25,6 +25,7 @@ Paper-trading web app (English UI). Static site on GitHub Pages from `main`, no 
 | `js/orders.js` | Simulator: `acct`, `validate`, `submit`, `processOrders`, `fill`, `cancelOrder`, `flatten`, risk checks, alerts |
 | `js/alpaca.js` | Alpaca paper broker: `alpReq`, submit/cancel/replace, `alpSync` every 4 s, `switchBroker` |
 | `js/cloud.js` | Supabase client `sb`, login screen, `ME`, state sync (`cloudPush`/`cloudPull`), `loadProfile`, `onSession` |
+| `js/invite.js` | Invite links `?join=CODE&by=<uid>` (`inviteLink`, `inviteShare`, pending invite in `zenithdesk.invite`, `inviteTry` after sign-in calls `join_by_invite`), invite card `inviteCard`, 2-tap league `quickLeague` |
 | `js/league.js` | League tab: private and public leagues, `leagueLoad`, `leaguePost`, `viewLiga`, rank card |
 | `js/league-social.js` | Season podium, league chat & lounge, shareable trade card image |
 | `js/logos.js` | Company logos by ticker (`LOGO_DOMAIN` overrides) |
@@ -92,5 +93,6 @@ Other files: `sw.js` (offline cache, network-first), `manifest.webmanifest`, ico
 (daily box/streak, first-week missions, push subscriptions and jobs; renames the previous `xp_parts` to `xp_parts_core`,
 so a later XP change edits `xp_parts_core`)., `-13-owner-earns-items`
 (the owner owns only earned/bought items plus the creator-exclusive ones; no automatic badges), `-14-zenith-plus`
-(Zenith+ switch: `select plus_set_beta(true|false)`; off = only `plus_subs` keep Plus and the Beta Founder cutoff is fixed; weekly box, monthly item, Zenith+ frame).
+(Zenith+ switch: `select plus_set_beta(true|false)`; off = only `plus_subs` keep Plus and the Beta Founder cutoff is fixed; weekly box, monthly item, Zenith+ frame), `-17-invites`
+(invite links: `invites` table, `join_by_invite`, `my_invites`; redefines the `xp_parts` wrapper from migration 12 to add 'invite'; numbers 15 and 16 are taken by other branches).
 New schema changes go in a new numbered `migration-N-*.sql`; add it to this list.
