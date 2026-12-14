@@ -7,7 +7,11 @@ self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(u.origin!==location.origin||e.request.method!=='GET')return;
   // always ask the server for the newest copy (skip the browser's HTTP cache); use the saved copy only when offline
-  e.respondWith(fetch(e.request.url,{cache:'no-cache',credentials:'same-origin'}).then(r=>{if(r.ok){const cp=r.clone();caches.open(C).then(c=>c.put(e.request,cp))}return r}).catch(()=>caches.match(e.request).then(m=>m||caches.match('./index.html'))))});
+  const net=fetch(e.request.url,{cache:'no-cache',credentials:'same-origin'}).then(r=>{if(r.ok){const cp=r.clone();caches.open(C).then(c=>c.put(e.request,cp))}return r});
+  const saved=()=>caches.match(e.request).then(m=>m||caches.match('./index.html'));
+  // slow network: after 2.5 s use the saved copy (if there is one) and let the download refresh the cache for next time
+  const slow=new Promise(res=>setTimeout(()=>caches.match(e.request).then(m=>m&&res(m)),2500));
+  e.respondWith(Promise.race([net.catch(()=>saved()),slow]))});
 // web push (see js/push.js and supabase/functions/push)
 self.addEventListener('push',e=>{let m={};try{m=e.data?e.data.json():{}}catch(_){m={title:'Zenith Desk',body:e.data&&e.data.text()}}
   e.waitUntil(self.registration.showNotification(m.title||'Zenith Desk',{body:m.body||'',icon:'icon-192.png',badge:'icon-64.png',tag:m.tag||'zd',data:{url:m.url||'./'}}))});

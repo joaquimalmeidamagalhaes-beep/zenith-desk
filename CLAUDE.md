@@ -1,6 +1,6 @@
 # Zenith Desk: map for Claude
 
-Paper-trading web app (English UI). Static site on GitHub Pages from `main`, no build step.
+Paper-trading web app (UI written in English, shown in Portuguese or English via `js/i18n.js`). Static site on GitHub Pages from `main`, no build step.
 **Read this map first, then open only the files you need.** Find a function with
 `grep -n "function NAME\|NAME=" js/*.js`. Do not read all of `js/` to make a small change.
 
@@ -13,6 +13,8 @@ Paper-trading web app (English UI). Static site on GitHub Pages from `main`, no 
   **before** it. Start-up code lives in `js/main.js`, which loads last.
 - No `import`/`export`, no bundler. To add a file: create it, add a `<script src>` in the right
   place in `index.html`, and add it to `FILES` in `sw.js`.
+- Every `<script>` has `defer` (the `#boot` loading screen in `index.html` paints first; `main.js` removes it). Code that must
+  wait for all files, like auth callbacks in `cloud.js`, uses `afterLoad(f)` (runs after DOMContentLoaded).
 - External libraries from jsdelivr: supabase-js@2 (script tag), lightweight-charts@4.2.0 (loaded on
   demand in `chart.js`).
 
