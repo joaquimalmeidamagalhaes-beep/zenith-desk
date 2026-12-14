@@ -15,7 +15,7 @@ function openTicket(side){if(side&&tk.side!==side){tk.side=side;buildTicket()}sh
 function renderMe(){const el=document.getElementById('mechip');if(!el)return;if(!sb){el.style.display='none';return}
   if(!ME||!PROFILE){el.href='#perfil';el.innerHTML=`<span class="av ph" style="width:30px;height:30px">${IC.user}</span><span class="nm">Sign in</span>`;el.onclick=e=>{if(!ME){e.preventDefault();showLogin()}};return}
   el.onclick=null;el.title='Your profile';fetchLevels([ME.id]);renderBell();el.innerHTML=avatarLv(PROFILE.avatar,ME.id,32)+`<span class="nm">${esc(PROFILE.username)}${creatorTag(ME.id)}${rkBadge(ME.id,14)}</span>`}
-function render(){simRules();renderRail();renderMkt();renderFeed();renderKPIs();renderMe();curView=V[route()]?route():'operar';V[curView](document.getElementById('view'))}
+function render(){simRules();renderRail();renderMkt();renderFeed();renderKPIs();renderMe();renderQBtn();curView=V[route()]?route():'operar';V[curView](document.getElementById('view'))}
 window.addEventListener('hashchange',()=>{sheet();render()});
 let uiPending=false;const uiSyms=new Set();
 function scheduleUI(s){if(s)uiSyms.add(s);if(uiPending)return;uiPending=true;requestAnimationFrame(()=>{uiPending=false;renderKPIs();if(curView==='operar'){renderWL();renderQHead();renderBottom();updTicket()}uiSyms.clear()})}
@@ -28,7 +28,7 @@ function renderFeed(){const e=document.getElementById('feed');let t,c='';
   else if(wsState==='connecting')t='Connecting…';else t='Polling quotes';
   e.className='pill '+c;e.lastElementChild.textContent=t;e.firstElementChild.className='dot'+(wsState==='on'&&session().k==='open'?' pulse':'');e.style.cursor='pointer';e.title='Market data: '+PROV_NAME[prov()]+(dataErr?' · '+dataErr:wsErr?' · '+wsErr:'')+' (Settings)';e.onclick=()=>location.hash='ajustes'}
 function renderKPIs(){const a=acct();
-  document.getElementById('kpis').innerHTML=[['Equity',$(a.eq),''],['Day P&L',s$(a.dayPL),cls(a.dayPL)],['Open P&L',s$(a.open),cls(a.open)],['Buying power',$(a.bp),'','k-opt'],['Trades today',`${a.tradesToday}/${S.settings.maxTradesDia}`,a.tradesToday>=S.settings.maxTradesDia?'down':'','k-opt']]
+  document.getElementById('kpis').innerHTML=[[term('equity','Equity'),$(a.eq),''],[term('daypl','Day P&L'),s$(a.dayPL),cls(a.dayPL)],[term('openpl','Open P&L'),s$(a.open),cls(a.open)],[term('bp','Buying power'),$(a.bp),'','k-opt'],['Trades today',`${a.tradesToday}/${S.settings.maxTradesDia}`,a.tradesToday>=S.settings.maxTradesDia?'down':'','k-opt']]
   .map(([l,v,c,k])=>`<div class="kpi ${k||''}"><div class="l">${l}</div><div class="v ${c}">${v}</div></div>`).join('')+(dayInfo().lock?'<span class="pill down" style="align-self:center">Daily lock</span>':'')+(S.settings.broker==='league'?`<span class="pill acc" style="align-self:center;cursor:pointer" onclick="location.hash='liga'">League</span>`:'')+(isAlp()?`<span class="pill ${S.alp?.err?'down':'acc'}" style="align-self:center;cursor:pointer" title="${esc(S.alp?.err||'Orders go to your Alpaca paper account'+(S.alp?.syncedAt?' · synced '+tBR(S.alp.syncedAt):''))}" onclick="location.hash='ajustes'">${S.alp?.err?'Alpaca: sync error':'Alpaca paper'}</span>`:'')}
 const symq=document.getElementById('symq');
 symq.addEventListener('input',()=>{const q=symq.value.trim();const dl=document.getElementById('symdl');if(q.length<1||!ASSETS){dl.innerHTML='';return}dl.innerHTML=libSearch(q,{}).slice(0,12).map(a=>`<option value="${a[0]}">${esc(a[1])}</option>`).join('')});

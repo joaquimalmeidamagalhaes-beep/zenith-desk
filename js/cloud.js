@@ -63,14 +63,14 @@ function showLogin(note){if(!sb)return toast('Online features unavailable','Chec
   draw();document.body.appendChild(el)}
 async function onSession(session){const was=ME&&ME.id;ME=session?session.user:null;
   if(ME&&(/type=signup|access_token/.test(location.hash)||/[?&]code=/.test(location.search))){history.replaceState(null,'',location.pathname);toast('Email confirmed','Welcome to '+APP_NAME+'!')}
-  if(!ME){PROFILE=null;cloudReady=false;OWNED=new Set();IS_ADMIN=false;NT=null;CHAL=null;try{renderMe();renderBell()}catch(e){}return}
+  if(!ME){PROFILE=null;cloudReady=false;OWNED=new Set();IS_ADMIN=false;NT=null;CHAL=null;STREAK=null;try{renderMe();renderBell();renderQBtn()}catch(e){}return}
   document.getElementById('login')?.remove();
   if(was===ME.id)return;
-  await loadProfile();await cloudPull();if(S.settings.broker==='league')leaguePost();render();setTimeout(()=>{if(PROFILE&&!document.getElementById('scrim')?.classList.contains('on'))showTour()},600);setTimeout(socialTick,2500);alpFinish()}
+  await loadProfile();await cloudPull();if(S.settings.broker==='league')leaguePost();render();setTimeout(()=>{if(PROFILE&&!document.getElementById('scrim')?.classList.contains('on'))showTour()},600);setTimeout(socialTick,2500);setTimeout(()=>{questsPull().catch(()=>{});dailyCheck()},1800);alpFinish()}
 if(sb){
   sb.auth.onAuthStateChange((ev,session)=>{
     if(ev==='PASSWORD_RECOVERY')setTimeout(()=>modal(`<h2>Set a new password</h2><label class="f">New password<input name="p" type="password" autocomplete="new-password"></label><div class="acts"><button class="btn pri" id="ok">Save</button></div>`,m=>m.querySelector('#ok').onclick=async()=>{const p=val(m,'p');if(p.length<8)return toast('At least 8 characters','','down');const {error}=await sb.auth.updateUser({password:p});if(error)return toast('Could not save',error.message,'down');closeModal();toast('Password updated')}),300);
     setTimeout(()=>onSession(session),0)});
   sb.auth.getSession().then(({data})=>{if(!data.session&&localStorage.getItem('zenithdesk.skipLogin')!=='1')showLogin()});
 }
-document.addEventListener('visibilitychange',()=>{if(document.hidden)cloudPush();else if(ME)cloudPull()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)cloudPush();else if(ME){cloudPull();dailyCheck()}});
