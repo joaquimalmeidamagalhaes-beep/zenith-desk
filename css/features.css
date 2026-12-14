@@ -182,3 +182,7 @@ details.card summary{cursor:pointer;list-style:none}details.card summary::-webki
 body.stage0 .kpi:not(:first-child),body.stage0 #feed{display:none}
 @media (max-width:900px){.st-top{grid-template-columns:1fr}.starter{padding:14px 12px 90px}.st-money b{font-size:30px}.st-chips{grid-template-columns:1fr 1fr}}
 @media (max-width:900px){body.stage0 .kpis{display:none}.st-money,.st-mis{padding:12px 14px}.st-money b{font-size:26px}}
+/* fewer controls in Simple (beginner) mode: body.simple is set in render() */
+body.simple .kpi.k-opt,body.simple #manualBtn,body.simple #alertBtn,body.simple #flatAll,
+body.simple #btabs [data-t=exec],body.simple #btabs [data-t=alertas],body.simple #btabs [data-t=news],
+body.simple #qh>div:nth-of-type(n+3):nth-of-type(-n+6),body.simple .chart .ind,body.simple .chart .isep{display:none}

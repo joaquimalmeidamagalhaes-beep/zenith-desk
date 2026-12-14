@@ -9,7 +9,7 @@ function sendTicket(){const s=S.sel,t=tk.type,q=parseInt(tk.qty)||0;const buy=tk
     if(sl){if(ref&&(buy?sl>=ref:sl<=ref))return toast('Invalid stop loss',`It must be ${buy?'below':'above'} the entry.`,'down');kids.push({side:buy?'sell':'buy',type:'stp',stop:sl})}
     if(tp){if(ref&&(buy?tp<=ref:tp>=ref))return toast('Invalid target',`It must be ${buy?'above':'below'} the entry.`,'down');kids.push({side:buy?'sell':'buy',type:'lmt',limit:tp})}}
   if(submit(o,kids)){if(isPhone())sheet();tk.qty='';tkChk=new Set();const i=document.getElementById('t_qty');if(i)i.value='';updTicket()}}
-function renderBottom(){const tb=document.getElementById('btabs');if(!tb)return;
+function renderBottom(){const tb=document.getElementById('btabs');if(!tb)return;if(uiMode()==='simple'&&btab!=='posicoes'&&btab!=='ordens')btab='posicoes';
   const openO=S.orders.filter(o=>o.status==='aberta'||o.status==='pendente');const today=todayNY();const fillsT=S.fills.filter(f=>ny(f.ts).date===today);const npos=Object.keys(S.positions).length;
   const T=[['posicoes',`Positions (${npos})`],['ordens',`Working orders (${openO.length})`],['exec',`Today’s fills (${fillsT.length})`],['alertas',`Alerts (${S.alerts.filter(a=>a.on).length})`],['news','News & earnings']];
   tb.innerHTML=T.map(([k,l])=>`<button class="${btab===k?'on':''}" data-t="${k}">${l}</button>`).join('')+`<div class="sp">${npos?'<button class="btn sm dangero" id="flatAll">Flatten all</button>':''}</div>`;

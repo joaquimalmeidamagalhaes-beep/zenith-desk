@@ -15,7 +15,7 @@ function openTicket(side){if(side&&tk.side!==side){tk.side=side;buildTicket()}sh
 function renderMe(){const el=document.getElementById('mechip');if(!el)return;if(!sb){el.style.display='none';return}
   if(!ME||!PROFILE){el.href='#perfil';el.innerHTML=`<span class="av ph" style="width:30px;height:30px">${IC.user}</span><span class="nm">Sign in</span>`;el.onclick=e=>{if(!ME){e.preventDefault();showLogin()}};return}
   el.onclick=null;el.title='Your profile';fetchLevels([ME.id]);renderBell();el.innerHTML=avatarLv(PROFILE.avatar,ME.id,32)+`<span class="nm">${esc(PROFILE.username)}${creatorTag(ME.id)}${rkBadge(ME.id,14)}</span>`}
-function render(){simRules();document.body.classList.toggle('stage0',stage()===0);unlockCheck();renderRail();renderMkt();renderFeed();renderKPIs();renderMe();renderQBtn();curView=V[route()]?route():'operar';V[curView](document.getElementById('view'))}
+function render(){simRules();document.body.classList.toggle('stage0',stage()===0);document.body.classList.toggle('simple',uiMode()==='simple');unlockCheck();renderRail();renderMkt();renderFeed();renderKPIs();renderMe();renderQBtn();curView=V[route()]?route():'operar';V[curView](document.getElementById('view'))}
 window.addEventListener('hashchange',()=>{sheet();render()});
 let uiPending=false;const uiSyms=new Set();
 function scheduleUI(s){if(s)uiSyms.add(s);if(uiPending)return;uiPending=true;requestAnimationFrame(()=>{uiPending=false;renderKPIs();if(curView==='operar'){renderWL();renderQHead();renderBottom();updTicket();stTick()}uiSyms.clear()})}
