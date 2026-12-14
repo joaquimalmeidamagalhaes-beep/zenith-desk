@@ -239,7 +239,7 @@ details.card summary{cursor:pointer;list-style:none}details.card summary::-webki
 <script>
 'use strict';
 /* ===== Change the app name here (also <title>, <meta apple-mobile-web-app-title> and manifest.webmanifest) ===== */
-const APP_NAME='Zenith Desk',APP_VER='2026.12.13-18';
+const APP_NAME='Zenith Desk',APP_VER='2026.12.14-2';
 document.title=APP_NAME;document.getElementById('brandName').innerHTML=APP_NAME.replace(/^(\S+)\s(.+)$/,'$1<span style="font-weight:400;color:var(--ink2)"> $2</span>');
 const IC={
  trade:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3v4M6 17v4M4 7h4v10H4zM18 3v6M18 15v6M16 9h4v6h-4zM12 6v3M12 15v3M10 9h4v6h-4z"/></svg>',
@@ -379,8 +379,21 @@ function onTick(s,p,ts,src){
   if(src==='ao vivo'&&q.h!=null){q.h=Math.max(q.h,p);q.l=Math.min(q.l||p,p)}
   if(src==='ao vivo'||src==='cotação')chartTick(s,p,ts);
   S.lastQuotes[s]={last:p,ts,pc:q.pc,o:q.o,h:q.h,l:q.l,d:q.d,dp:q.dp};
-  processOrders(s);checkAlerts(s);save();scheduleUI(s);
+  processOrders(s);floorCheck();checkAlerts(s);save();scheduleUI(s);
 }
+/* equity floor: equity can never end below $500. At $500 every position is closed (margin call);
+   if a gap closes it lower, the difference is covered so the account stays at $500. */
+const FLOOR=500;let floorBusy=0;
+function floorCheck(){if(isAlp())return;const pos=Object.keys(S.positions);
+  if(pos.length){if(acct().eq>FLOOR||Date.now()-floorBusy<4000)return;floorBusy=Date.now();
+    toast('Margin call at $'+FLOOR,'Your equity hit the $'+FLOOR+' floor, so every position was closed.','down');beep(200,.4);
+    const fh=S.settings.foraHorario;if(S.settings.broker!=='league')S.settings.foraHorario=true;
+    pos.forEach(s=>{if(!lastPx(s))return;S.orders.filter(o=>o.sym===s&&(o.status==='aberta'||o.status==='pendente')).forEach(o=>{o.status='cancelada';o.reason='Margin call'});
+      submit({sym:s,side:S.positions[s].qty>0?'sell':'buy',type:'mkt',qty:Math.abs(S.positions[s].qty),reduceOnly:true,tag:'margin call'})});
+    S.settings.foraHorario=fh;if(Object.keys(S.positions).length)return}
+  if(S.cash<FLOOR-0.005){const d=+(FLOOR-S.cash).toFixed(2);S.cash=FLOOR;const t=S.trades.filter(x=>x.closeTs).sort((a,b)=>b.closeTs-a.closeTs)[0];
+    if(t){t.pl+=d;t.floorAdj=(t.floorAdj||0)+d;t.notas=((t.notas||'')+' [Equity floor: loss capped by '+$(d)+' so equity stays at $'+FLOOR+']').trim()}
+    toast('Equity floor protected','The account stays at $'+FLOOR+' (the gap past the floor was covered).','warn');save()}}
 const lastPx=s=>Q[s]?.last;
 function srcLabel(s){const q=Q[s];if(!q||q.last==null)return hasData()?'waiting for quote':'no quote · use manual price';
   if(q.src==='manual')return'manual price · '+tBR(q.ts);if(q.src==='cache')return'last saved price · '+dtBR(q.ts);
@@ -417,6 +430,7 @@ function validate(o){
   const opening=Math.abs(nq)>Math.abs(cur)||Math.sign(nq)===-Math.sign(cur);
   if(opening){
     if(dayInfo().lock)return'Daily lock is on: you hit your max daily loss. You can only close positions today.';
+    if(!isAlp()&&a.eq<=FLOOR+100)return`Equity floor: your equity (${$(a.eq)}) is at the $${FLOOR} minimum. You can only close positions${S.settings.broker==='league'?' until next week’s reset':'. Reset the account in Settings to start over'}.`;
     if(cur===0&&a.tradesToday>=st.maxTradesDia)return`Daily limit of ${st.maxTradesDia} trades reached.`;
     if(cur===0&&Object.keys(S.positions).length>=st.maxPos)return`Maximum of ${st.maxPos} open positions reached.`;
     if(nq<0&&st.conta==='caixa')return'A cash account can’t sell short. Switch to a margin account in Settings.';
@@ -714,7 +728,10 @@ let lgBusy=false;
 async function leaguePost(){if(!ME||!sb||lgBusy||S.settings.broker!=='league')return;const todo=S.trades.filter(t=>t.closeTs&&!t.posted&&t.outQty>0);if(!todo.length)return;lgBusy=true;
   const rows=todo.map(t=>({client_id:t.id,season:seasonOf(t.openTs),sym:t.sym,dir:t.dir,qty:Math.round(t.outQty),entry:+(t.inVal/t.inQty).toFixed(4),exit:+(t.outVal/t.outQty).toFixed(4),pl:+(t.pl-t.fees).toFixed(2),open_ts:new Date(t.openTs).toISOString(),close_ts:new Date(t.closeTs).toISOString()}));
   const {error}=await sb.from('comp_trades').upsert(rows,{onConflict:'user_id,client_id',ignoreDuplicates:true});
-  if(!error){todo.forEach(t=>t.posted=true);save();lgAt=0}lgBusy=false}
+  if(!error){todo.forEach(t=>t.posted=true);save();lgAt=0}
+  else if(/leverage/i.test(error.message||'')){for(let i=0;i<rows.length;i++){const r=await sb.from('comp_trades').upsert([rows[i]],{onConflict:'user_id,client_id',ignoreDuplicates:true});
+    if(!r.error)todo[i].posted=true;else if(/leverage/i.test(r.error.message||'')){todo[i].posted=true;todo[i].leagueRejected=r.error.message;toast('Trade not counted in the League',todo[i].sym+': '+r.error.message,'down')}}save();lgAt=0}
+  lgBusy=false}
 let lgSel=localStorage.getItem('zenithdesk.leagueSel')||'',lgSeason=null,lgRows=null,lgList=null,lgAt=0,lgScope=localStorage.getItem('zenithdesk.lgScope')||'league',lgNoRank=false;
 let lgBots=null,lgInfo=null,lgFeed=null,lgAwards=null,lgAwWeek=null;
 const ago=ts=>{const m=Math.round((Date.now()-Date.parse(ts))/6e4);return m<60?m+' min ago':m<1440?Math.round(m/60)+' h ago':Math.round(m/1440)+' d ago'};
@@ -774,7 +791,7 @@ const viewLiga=v=>{const inL=S.settings.broker==='league';const cur=seasonOf();l
    </div>
    <details class="card" style="margin-top:14px"><summary><b>Rules</b> <span class="muted">· same for everyone, bots included</span></summary><ul class="ink2" style="margin:10px 0 0;padding-left:18px;line-height:1.8">
      <li>Each week (Mon–Fri) starts fresh with <b>$10,000</b>.</li><li>A <b>season</b> is ${lgInfo?lgInfo.weeks:4} weeks: the season ranking adds up your weekly P&L, then resets. 1st, 2nd and 3rd get +1,000, +500 and +250 XP, and the winner joins the hall of champions.</li><li>Day trades only: positions close automatically at 3:55 PM ET.</li>
-     <li>Orders fill only on live quotes during market hours. Manual prices are off.</li><li>2x margin, no commission, $0.01 slippage on market and stop orders.</li>
+     <li>Orders fill only on live quotes during market hours. Manual prices are off.</li><li>2x margin, no commission, $0.01 slippage on market and stop orders.</li><li>Equity floor: at $500 every position is closed automatically, and a week can never end below $500.</li>
      <li>Your own risk limits still apply. Ranking: % return from closed trades.</li><li>Bots post their trades after the close (4:05 PM ET), computed from the same IEX prices.</li></ul></details></div>`;
   const q=id=>v.querySelector('#'+id);const reload=async()=>{lgRows=null;await leagueLoad();if(route()==='liga')V.liga(v)};
   if(q('goL'))q('goL').onclick=async()=>{await switchBroker('league');location.hash='operar'};
@@ -1161,7 +1178,7 @@ function renderRail(){const r=route();document.getElementById('rail').innerHTML=
 function renderMe(){const el=document.getElementById('mechip');if(!el)return;if(!sb){el.style.display='none';return}
   if(!ME||!PROFILE){el.href='#perfil';el.innerHTML=`<span class="av ph" style="width:30px;height:30px">${IC.user}</span><span class="nm">Sign in</span>`;el.onclick=e=>{if(!ME){e.preventDefault();showLogin()}};return}
   el.onclick=null;el.title='Your profile';fetchLevels([ME.id]);el.innerHTML=avatarLv(PROFILE.avatar,ME.id,32)+`<span class="nm">${esc(PROFILE.username)}${creatorTag(ME.id)}</span>`}
-function render(){renderRail();renderMkt();renderFeed();renderKPIs();renderMe();curView=V[route()]?route():'operar';V[curView](document.getElementById('view'))}
+function render(){simRules();renderRail();renderMkt();renderFeed();renderKPIs();renderMe();curView=V[route()]?route():'operar';V[curView](document.getElementById('view'))}
 window.addEventListener('hashchange',render);
 let uiPending=false;const uiSyms=new Set();
 function scheduleUI(s){if(s)uiSyms.add(s);if(uiPending)return;uiPending=true;requestAnimationFrame(()=>{uiPending=false;renderKPIs();if(curView==='operar'){renderWL();renderQHead();renderBottom();updTicket()}uiSyms.clear()})}
@@ -1526,9 +1543,10 @@ V.ajustes=v=>{const st=S.settings;
      <div id="brkst" class="muted" style="font-size:12px;margin-top:8px">${isAlp()?(S.alp?.err?`<span class="down">${esc(S.alp.err)}</span>`:S.alp?.acct?`Connected · account ${esc(S.alp.acct.num||'')} · equity ${$(S.alp.acct.equity)} · synced ${tBR(S.alp.syncedAt)}${S.alp.acct.pdt?' · flagged as pattern day trader':''}`:'Connecting…'):'Each mode keeps its own journal. Switching back and forth loses nothing.'}</div>
      <div class="hint" style="margin-top:6px">Alpaca uses the Key ID and Secret from Market data. With Alpaca, balance, buying power and fills come from Alpaca; starting capital, leverage, commission and slippage below only apply to the simulator. To reset the Alpaca balance, use Reset in the Alpaca dashboard (it may give you new keys).</div></div>
    <div class="card"><h3>Account</h3><div class="fgrid">
-     <label class="f">Starting capital ($)<input id="cap" inputmode="decimal" value="${st.capital}"><span class="hint">Changing this resets the account</span></label>
-     <label class="f">Account type<select id="conta"><option value="margem" ${st.conta==='margem'?'selected':''}>Margin (allows shorting)</option><option value="caixa" ${st.conta==='caixa'?'selected':''}>Cash (no leverage)</option></select></label>
-     <label class="f">Leverage (margin)<select id="alav">${[1,2,4].map(x=>`<option ${st.alavancagem==x?'selected':''} value="${x}">${x}x</option>`).join('')}</select><span class="hint">2x is the Reg T standard</span></label>
+     ${IS_ADMIN?'':`<div class="hint" style="grid-column:1/-1;margin:0 0 4px">🔒 Same rules for everyone: $10,000 starting capital, margin account, 2x leverage, no commission, $0.01 slippage.${st.capital!==10000&&!isAlp()?` This account started with ${$(st.capital)}. Reset it below to start over with $10,000.`:''}</div>`}
+     <label class="f">Starting capital ($)<input id="cap" inputmode="decimal" value="${IS_ADMIN?st.capital:10000}" ${IS_ADMIN?'':'disabled'}><span class="hint">${IS_ADMIN?'Changing this resets the account':'Fixed at $10,000'}</span></label>
+     <label class="f">Account type<select id="conta" ${IS_ADMIN?'':'disabled'}><option value="margem" ${st.conta==='margem'?'selected':''}>Margin (allows shorting)</option><option value="caixa" ${st.conta==='caixa'?'selected':''}>Cash (no leverage)</option></select></label>
+     <label class="f">Leverage (margin)<select id="alav" ${IS_ADMIN?'':'disabled'}>${[1,2,4].map(x=>`<option ${st.alavancagem==x?'selected':''} value="${x}">${x}x</option>`).join('')}</select><span class="hint">2x is the Reg T standard</span></label>
      <label class="f">Default order style<select id="estp"><option value="day" ${st.estiloPadrao==='day'?'selected':''}>Day trade</option><option value="swing" ${st.estiloPadrao==='swing'?'selected':''}>Swing</option></select></label></div></div>
    <div class="card"><h3>Risk management</h3><div class="fgrid">
      <label class="f">Risk per trade (% of capital)<input id="rp" inputmode="decimal" value="${st.riscoPct}"><span class="hint">Used by “Size by risk”</span></label>
@@ -1539,8 +1557,8 @@ V.ajustes=v=>{const st=S.settings;
      <label class="chkl" style="margin-top:8px"><input type="checkbox" id="pdt" ${st.pdtAntigo?'checked':''}> Simulate the old PDT rule (3 day trades in 5 sessions under $25k)</label>
      <div class="hint" style="margin-top:4px">FINRA replaced the PDT rule in 2026; some brokers may keep it until Oct 2027.</div></div>
    <div class="card"><h3>Simulated execution</h3><div class="fgrid">
-     <label class="f">Commission per order ($)<input id="com" inputmode="decimal" value="${st.comissao}"></label>
-     <label class="f">Slippage on market &amp; stop orders ($ per share)<input id="slp" inputmode="decimal" value="${st.slippage}"></label></div>
+     <label class="f">Commission per order ($)<input id="com" inputmode="decimal" value="${st.comissao}" ${IS_ADMIN?'':'disabled'}></label>
+     <label class="f">Slippage on market &amp; stop orders ($ per share)<input id="slp" inputmode="decimal" value="${st.slippage}" ${IS_ADMIN?'':'disabled'}></label></div>
      <label class="chkl" style="margin-top:12px"><input type="checkbox" id="fh" ${st.foraHorario?'checked':''}> Fill orders outside regular market hours (practice mode)</label>
      <label class="chkl" style="margin-top:8px"><input type="checkbox" id="som" ${st.som?'checked':''}> Sounds for fills and alerts</label></div>
    <div class="card"><h3>Backup</h3><p class="ink2" style="margin-top:0">Clearing browser data erases the account. Download a backup now and then; it also lets you move the account to another device.</p>
@@ -1553,8 +1571,8 @@ V.ajustes=v=>{const st=S.settings;
   const upd=()=>{const cap=num(g('cap').value);
     Object.assign(st,{conta:g('conta').value,alavancagem:+g('alav').value,estiloPadrao:g('estp').value,riscoPct:num(g('rp').value)||1,perdaMaxDia:num(g('pmd').value)??0,maxTradesDia:parseInt(g('mtd').value)||10,maxPos:parseInt(g('mp').value)||5,autoZerar:g('az').checked,pdtAntigo:g('pdt').checked,comissao:num(g('com').value)||0,slippage:num(g('slp').value)??0,foraHorario:g('fh').checked,som:g('som').checked});
     if(st.broker==='league'){leagueRules();saveNow();render();toast('League rules are fixed','Starting cash, leverage, costs and day-trade rules are the same for everyone. Your risk limits still apply.');return}
-    tk.estilo=st.estiloPadrao;
-    if(cap&&cap!==st.capital){modal(`<h2>Change capital to ${$(cap)}?</h2><div class="subt">This resets the account (positions, orders and trades).</div><div class="acts"><button class="btn" id="no">Cancel</button><button class="btn pri" id="ok">Change &amp; reset</button></div>`,m=>{m.querySelector('#no').onclick=()=>{closeModal();render()};m.querySelector('#ok').onclick=()=>{st.capital=cap;resetAcct();closeModal();render()}});return}
+    tk.estilo=st.estiloPadrao;simRules();
+    if(IS_ADMIN&&cap&&cap!==st.capital){modal(`<h2>Change capital to ${$(cap)}?</h2><div class="subt">This resets the account (positions, orders and trades).</div><div class="acts"><button class="btn" id="no">Cancel</button><button class="btn pri" id="ok">Change &amp; reset</button></div>`,m=>{m.querySelector('#no').onclick=()=>{closeModal();render()};m.querySelector('#ok').onclick=()=>{st.capital=cap;resetAcct();closeModal();render()}});return}
     saveNow();renderKPIs();toast('Settings saved')};
   ['conta','alav','estp','rp','pmd','mtd','mp','az','pdt','com','slp','fh','som','cap'].forEach(id=>g(id).addEventListener('change',upd));
   if(g('out'))g('out').onclick=async()=>{await cloudPush(true);await sb.auth.signOut();ME=null;PROFILE=null;if(S.settings.broker==='league')await switchBroker('sim');localStorage.removeItem('zenithdesk.skipLogin');showLogin()};
@@ -1581,10 +1599,12 @@ V.ajustes=v=>{const st=S.settings;
     const k=g('k').value.trim();if(!k){r.textContent='Paste the key first.';return}
     try{const x=await fetch('https://finnhub.io/api/v1/quote?symbol=AAPL&token='+encodeURIComponent(k));if(!x.ok){r.innerHTML=`<span class="down">Failed (HTTP ${x.status}). Check the key.</span>`;return}const j=await x.json();r.innerHTML=`<span class="up">It works.</span> AAPL ${$(j.c)} (${pct(j.dp)}) · quote time ${dtBR(j.t*1000)}`}catch(e){r.innerHTML='<span class="down">Can’t reach Finnhub.</span>'}};
   g('bexp').onclick=()=>download(fileSlug()+'-backup-'+todayNY()+'.json',JSON.stringify(S),'application/json');
-  g('bimp').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(d.version!==2||!d.settings)throw 0;S=d;S.settings={...fresh().settings,...S.settings};saveNow();connectWS();render();toast('Backup restored')}catch(x){toast('Invalid file',`This isn’t a ${APP_NAME} backup.`,'down')}};r.readAsText(f)};
+  g('bimp').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(d.version!==2||!d.settings)throw 0;S=d;S.settings={...fresh().settings,...S.settings};if(!IS_ADMIN&&S.settings.broker!=='league')S.settings.capital=10000;simRules();saveNow();connectWS();render();toast('Backup restored')}catch(x){toast('Invalid file',`This isn’t a ${APP_NAME} backup.`,'down')}};r.readAsText(f)};
   g('rst').onclick=()=>modal(`<h2>Reset the account?</h2><div class="subt">This can’t be undone without a backup.</div><div class="acts"><button class="btn" onclick="closeModal()">Cancel</button><button class="btn sell" id="ok">Reset</button></div>`,m=>m.querySelector('#ok').onclick=()=>{resetAcct();closeModal();render();toast('Account reset')});
 };
-function resetAcct(){const keep={settings:S.settings,watchlist:S.watchlist,sel:S.sel,lastQuotes:S.lastQuotes};S={...fresh(),...keep};S.cash=S.settings.capital;saveNow();if(isAlp())alpSync()}
+const SIM_FIXED={conta:'margem',alavancagem:2,comissao:0,slippage:0.01};
+function simRules(){if(IS_ADMIN||!S.settings||S.settings.broker==='league')return;Object.assign(S.settings,SIM_FIXED)}
+function resetAcct(){if(!IS_ADMIN&&!isAlp())S.settings.capital=10000;floorBusy=0;const keep={settings:S.settings,watchlist:S.watchlist,sel:S.sel,lastQuotes:S.lastQuotes};S={...fresh(),...keep};S.cash=S.settings.capital;saveNow();if(isAlp())alpSync()}
 function download(name,data,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
 
 /* ---------- início ---------- */
