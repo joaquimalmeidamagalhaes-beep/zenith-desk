@@ -20,6 +20,7 @@ Paper-trading web app (English UI). Static site on GitHub Pages from `main`, no 
 | File | What is in it |
 |---|---|
 | `js/core.js` | `APP_NAME`, `APP_VER`, Beta badge, icons `IC`, `ROUTES`, state `S` + `saveNow`/localStorage keys, formatters (`$`, `pct`, `esc`, `num`), NY time and market session, `toast`, `modal` |
+| `js/i18n.js` | Language (English / Português): `LANG`, `setLang`, `langPick()`; dictionary `PT` (exact text) + `PT_RX` (patterns), applied to every text node by a MutationObserver. New UI text: write it in English and add its Portuguese to `PT`. Wrap user text in `.notr`; canvas text uses `tr()`. Loads right after core.js |
 | `js/market.js` | Market data: Finnhub / Alpaca quotes, WebSocket `connectWS`, `applyQuote`, `onTick`, $500 equity floor |
 | `js/orders.js` | Simulator: `acct`, `validate`, `submit`, `processOrders`, `fill`, `cancelOrder`, `flatten`, risk checks, alerts |
 | `js/alpaca.js` | Alpaca paper broker: `alpReq`, submit/cancel/replace, `alpSync` every 4 s, `switchBroker` |

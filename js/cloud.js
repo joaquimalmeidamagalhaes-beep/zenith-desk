@@ -32,7 +32,7 @@ function askUsername(msg){modal(`<h2>Pick a username</h2><div class="subt">${msg
     if(error)return askUsername(error.code==='23505'?'That username is taken.':error.message);PROFILE=data;closeModal();render();toast('Welcome, '+u)})}
 function showLogin(note){if(!sb)return toast('Online features unavailable','Check your connection and reload.','warn');
   document.getElementById('login')?.remove();let tab='in',pending='';const el=document.createElement('div');el.className='login';el.id='login';
-  const draw=()=>{el.innerHTML=`<div class="box">${IC.logo}<h1>${esc(APP_NAME)}</h1><div class="ink2">Paper trading practice. Compete with friends in weekly day-trading leagues.</div>
+  const draw=()=>{el.innerHTML=`<div class="box">${langPick()}${IC.logo}<h1>${esc(APP_NAME)}</h1><div class="ink2">Paper trading practice. Compete with friends in weekly day-trading leagues.</div>
    <div class="tabs"><button data-t="in" class="${tab==='in'?'on':''}">Sign in</button><button data-t="up" class="${tab==='up'?'on':''}">Create account</button></div>
    ${tab==='up'?'<label>Username<input id="lu" maxlength="20" autocomplete="username" spellcheck="false" placeholder="shown on the leaderboard"></label>':''}
    <label>Email<input id="le" type="email" autocomplete="email" spellcheck="false"></label>
